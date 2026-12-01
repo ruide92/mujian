@@ -2321,6 +2321,11 @@ class Translations$sessions$zh extends Translations$sessions$en {
 	@override String get paused => '已暂停';
 	@override String get localNetwork => '局域网';
 	@override String get loadFailed => '这台服务器没有响应';
+	@override String get stop => '停止播放';
+	@override String get stopTitle => '停止这次播放？';
+	@override String stopBody({required Object who}) => '${who} 正在看，停止会直接中断对方。';
+	@override String get stopBodyAnonymous => '停止会直接中断对方的播放。';
+	@override String get stopFailed => '停止失败，服务器没有接受这个请求';
 }
 
 // Path: trakt
@@ -5605,6 +5610,11 @@ extension on TranslationsZh {
 			'sessions.paused' => '已暂停',
 			'sessions.localNetwork' => '局域网',
 			'sessions.loadFailed' => '这台服务器没有响应',
+			'sessions.stop' => '停止播放',
+			'sessions.stopTitle' => '停止这次播放？',
+			'sessions.stopBody' => ({required Object who}) => '${who} 正在看，停止会直接中断对方。',
+			'sessions.stopBodyAnonymous' => '停止会直接中断对方的播放。',
+			'sessions.stopFailed' => '停止失败，服务器没有接受这个请求',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => '已连接',
 			'trakt.connectedAs' => ({required Object username}) => '已以 @${username} 身份连接',

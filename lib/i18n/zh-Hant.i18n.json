@@ -2395,7 +2395,12 @@
     "direct": "直連",
     "paused": "已暫停",
     "localNetwork": "區域網路",
-    "loadFailed": "這台伺服器沒有回應"
+    "loadFailed": "這台伺服器沒有回應",
+    "stop": "停止播放",
+    "stopTitle": "停止這次播放？",
+    "stopBody": "${who} 正在看，停止會直接中斷對方。",
+    "stopBodyAnonymous": "停止會直接中斷對方的播放。",
+    "stopFailed": "停止失敗，伺服器沒有接受這個請求"
   },
   "trakt": {
     "title": "Trakt",

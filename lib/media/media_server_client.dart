@@ -966,6 +966,15 @@ abstract class MediaServerClient {
   /// server did not tell us" render the same and neither is an error the user
   /// can act on. Genuine auth failures propagate.
   Future<List<ActiveSession>> fetchActiveSessions();
+
+  /// Ask the server to stop one session, addressed by [ActiveSession.id].
+  ///
+  /// Returns true when the request was accepted. It is *not* a promise that the
+  /// stream stopped: Plex's terminate route answers 200 even when it matched
+  /// nothing, so callers must refresh the session list afterwards and let the
+  /// rows say what actually happened. Both backends report a session that ended
+  /// on its own as success — the state the caller wanted is already true.
+  Future<bool> terminateSession(String sessionId);
 }
 
 /// Optional interface for backends whose public server id is not specific

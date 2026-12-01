@@ -2407,7 +2407,12 @@
     "direct": "Direct",
     "paused": "Paused",
     "localNetwork": "LAN",
-    "loadFailed": "Could not read this server"
+    "loadFailed": "Could not read this server",
+    "stop": "Stop playback",
+    "stopTitle": "Stop this stream?",
+    "stopBody": "${who} is watching — stopping cuts them off mid-stream.",
+    "stopBodyAnonymous": "Stopping cuts whoever is watching off mid-stream.",
+    "stopFailed": "Could not stop it — the server rejected the request"
   },
   "trakt": {
     "title": "Trakt",

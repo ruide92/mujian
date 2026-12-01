@@ -1,4 +1,5 @@
 import 'ids.dart';
+import 'media_kind.dart';
 
 /// How the server is delivering a stream to one device.
 ///
@@ -26,6 +27,7 @@ class ActiveSession {
     this.title,
     this.subtitle,
     this.itemId,
+    this.kind = MediaKind.unknown,
     this.artworkPath,
     this.position = Duration.zero,
     this.duration = Duration.zero,
@@ -58,6 +60,15 @@ class ActiveSession {
   final String? subtitle;
 
   final String? itemId;
+
+  /// What the now-playing item is, as far as the backend told us.
+  ///
+  /// Needed to open the item's detail page from a session row: the screen lays
+  /// itself out differently per kind and would render a movie as an empty
+  /// container if it were told nothing. [MediaKind.unknown] means the backend
+  /// reported a type we do not model, and the row stays un-clickable rather
+  /// than opening a page guessed at.
+  final MediaKind kind;
 
   /// Backend-relative artwork path, resolved through the server's client
   /// (`MediaImageHelper.getOptimizedImageUrl` knows which endpoint to hit).

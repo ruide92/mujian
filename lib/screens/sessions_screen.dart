@@ -7,19 +7,48 @@ import 'package:provider/provider.dart';
 import '../i18n/strings.g.dart';
 import '../media/active_session.dart';
 import '../media/ids.dart';
+import '../media/media_backend.dart';
+import '../media/media_item.dart';
+import '../media/media_kind.dart';
 import '../providers/multi_server_provider.dart';
 import '../theme/mono_tokens.dart';
+import '../utils/dialogs.dart';
 import '../utils/media_image_helper.dart';
 import '../utils/provider_extensions.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/focused_scroll_scaffold.dart';
+import 'media_detail_screen.dart';
+
+/// Build the item stub a session row opens, or null when the row cannot name
+/// what it is playing.
+///
+/// Kept out of the screen so the mapping — which is the part that can be wrong
+/// — is testable without standing up the whole detail route. The detail screen
+/// re-fetches from here, so identity is all that has to be right.
+MediaItem? sessionDetailStub(ActiveSession session, MediaBackend backend) {
+  final itemId = session.itemId;
+  if (itemId == null || session.kind == MediaKind.unknown) return null;
+  return MediaItem(
+    id: itemId,
+    backend: backend,
+    kind: session.kind,
+    title: session.title,
+    thumbPath: session.artworkPath,
+    serverId: session.serverId,
+    serverName: session.serverName,
+  );
+}
 
 /// What every server is streaming right now, across all accounts.
 ///
-/// Read-only by design: this answers "is someone using the NAS, and on what",
-/// which is the question a household actually asks. Stopping someone else's
-/// stream needs a confirmation flow and a per-backend route we do not have yet,
-/// so the page does not offer it rather than pretending.
+/// This answers "is someone using the NAS, and on what", which is the question
+/// a household actually asks — and when the answer is "someone left a stream
+/// running on the bedroom TV", it lets you stop that stream or open the item to
+/// see what it is.
+///
+/// Stopping is destructive for whoever is watching, so it goes through a
+/// confirmation and then *optimistically* removes the row: the poll that
+/// follows is the only thing allowed to say whether the stream actually ended.
 ///
 /// The list is polled while the page is open — a snapshot that silently ages is
 /// worse than no snapshot, since "正在播放" past tense is indistinguishable from
@@ -40,6 +69,14 @@ class _SessionsScreenState extends State<SessionsScreen> {
   bool _isLoading = true;
   Timer? _pollTimer;
   int _generation = 0;
+
+  /// Sessions we asked the server to stop.
+  ///
+  /// Servers take a beat to drop a stream they have been told to kill, so the
+  /// row would otherwise flash back for a poll or two. An id stays in here
+  /// until the server stops reporting it — at which point there is nothing left
+  /// to hide — and leaves immediately if the stop request itself failed.
+  final Set<String> _stoppedIds = {};
 
   @override
   void initState() {
@@ -84,11 +121,65 @@ class _SessionsScreenState extends State<SessionsScreen> {
     ]);
 
     if (!mounted || generation != _generation) return;
+    // Forget stops the server has acted on: once it no longer reports the
+    // session there is nothing left to keep hidden.
+    final reported = sessions.map((s) => s.id).toSet();
+    _stoppedIds.removeWhere((id) => !reported.contains(id));
     setState(() {
-      _sessions = sessions;
+      _sessions = sessions.where((s) => !_stoppedIds.contains(s.id)).toList();
       _failedServers = failed;
       _isLoading = false;
     });
+  }
+
+  /// Open the item a session is playing.
+  ///
+  /// The detail screen fetches everything below the fold itself, so a stub item
+  /// carrying only the identity is enough — but it must know the kind, or it
+  /// lays out as an empty container.
+  Future<void> _openItem(ActiveSession session) async {
+    final provider = Provider.of<MultiServerProvider>(context, listen: false);
+    final client = provider.getClientForServer(ServerId(session.serverId));
+    if (client == null) return;
+    final metadata = sessionDetailStub(session, client.backend);
+    if (metadata == null) return;
+
+    await Navigator.of(context).push(mediaDetailRoute(metadata: metadata));
+    // Coming back from the detail page is a natural moment to re-ask: the item
+    // may have been marked watched, which changes what is playing here.
+    if (mounted) unawaited(_load(silent: true));
+  }
+
+  /// Ask the server to cut one stream, after saying whose it is.
+  Future<void> _stopSession(ActiveSession session) async {
+    final who = [session.userName, session.deviceName].whereType<String>().join(' · ');
+    final confirmed = await showDeleteConfirmation(
+      context,
+      title: t.sessions.stopTitle,
+      message: who.isEmpty ? t.sessions.stopBodyAnonymous : t.sessions.stopBody(who: who),
+      confirmText: t.sessions.stop,
+    );
+    if (!confirmed || !mounted) return;
+
+    final provider = Provider.of<MultiServerProvider>(context, listen: false);
+    final client = provider.getClientForServer(ServerId(session.serverId));
+    if (client == null) return;
+
+    setState(() => _stoppedIds.add(session.id));
+    var accepted = false;
+    try {
+      accepted = await client.terminateSession(session.id);
+    } catch (_) {
+      accepted = false;
+    }
+    if (!mounted) return;
+    if (!accepted) {
+      // The stream is untouched — put the row back rather than letting a failed
+      // request look like a successful one.
+      setState(() => _stoppedIds.remove(session.id));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.sessions.stopFailed)));
+    }
+    unawaited(_load(silent: true));
   }
 
   @override
@@ -119,7 +210,16 @@ class _SessionsScreenState extends State<SessionsScreen> {
               separatorBuilder: (_, _) => SizedBox(height: tokens?.space ?? 8),
               itemBuilder: (context, index) {
                 if (index == _sessions.length) return _buildFailedRow(colorScheme);
-                return _SessionTile(session: _sessions[index]);
+                final session = _sessions[index];
+                return _SessionTile(
+                  session: session,
+                  // Only offer the jump when we actually know what we would be
+                  // opening; an unknown kind would land on an empty page.
+                  onOpen: session.itemId != null && session.kind != MediaKind.unknown
+                      ? () => unawaited(_openItem(session))
+                      : null,
+                  onStop: () => unawaited(_stopSession(session)),
+                );
               },
             ),
           ),
@@ -175,9 +275,14 @@ class _SessionsScreenState extends State<SessionsScreen> {
 }
 
 class _SessionTile extends StatelessWidget {
-  const _SessionTile({required this.session});
+  const _SessionTile({required this.session, this.onOpen, this.onStop});
 
   final ActiveSession session;
+
+  /// Null when the row cannot name the item well enough to open it.
+  final VoidCallback? onOpen;
+
+  final VoidCallback? onStop;
 
   @override
   Widget build(BuildContext context) {
@@ -186,20 +291,35 @@ class _SessionTile extends StatelessWidget {
     final tokens = maybeTokens(context);
     final radius = BorderRadius.circular(tokens?.radiusMd ?? 12);
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.onSurface.withValues(alpha: 0.06),
+    return Material(
+      color: colorScheme.onSurface.withValues(alpha: 0.06),
+      borderRadius: radius,
+      child: InkWell(
         borderRadius: radius,
-        border: Border.all(color: colorScheme.onSurface.withValues(alpha: 0.06)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _SessionArtwork(session: session),
-          const SizedBox(width: 12),
-          Expanded(child: _buildBody(theme, colorScheme)),
-        ],
+        onTap: onOpen,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: colorScheme.onSurface.withValues(alpha: 0.06)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SessionArtwork(session: session),
+              const SizedBox(width: 12),
+              Expanded(child: _buildBody(theme, colorScheme)),
+              if (onStop != null)
+                IconButton(
+                  icon: const AppIcon(Symbols.stop_circle_rounded, size: 20),
+                  color: colorScheme.onSurfaceVariant,
+                  tooltip: t.sessions.stop,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onStop,
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
