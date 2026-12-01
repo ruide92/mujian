@@ -56,6 +56,7 @@ void main() {
             initialErrorMessage: t.auth.localDataRecoveryRequired,
             initializeServices: false,
             databaseRecoveryRequired: true,
+            discoveryFactory: () async => const [],
           ),
         ),
       ),
@@ -63,20 +64,22 @@ void main() {
     await tester.pump();
 
     expect(find.text(t.auth.localDataRecoveryRequired), findsOneWidget);
-    expect(find.text(t.auth.chooseServer), findsOneWidget);
+    expect(find.text(t.auth.enterAddress), findsOneWidget);
     expect(find.text(t.auth.pairTitle), findsOneWidget);
-    expect(find.text('Jellyfin'), findsOneWidget);
-    expect(find.text('Emby'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
   });
 
   testWidgets('fresh AuthScreen has normal actions without recovery notice', (tester) async {
-    await tester.pumpWidget(TranslationProvider(child: const MaterialApp(home: AuthScreen(initializeServices: false))));
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MaterialApp(home: AuthScreen(initializeServices: false, discoveryFactory: () async => const [])),
+      ),
+    );
     await tester.pump();
 
     expect(find.text(t.auth.localDataRecoveryRequired), findsNothing);
-    expect(find.text(t.auth.chooseServer), findsOneWidget);
+    expect(find.text(t.auth.enterAddress), findsOneWidget);
     expect(find.text(t.auth.pairTitle), findsOneWidget);
-    expect(find.text('Jellyfin'), findsOneWidget);
-    expect(find.text('Emby'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
   });
 }
