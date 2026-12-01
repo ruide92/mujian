@@ -668,6 +668,9 @@ class SettingsService extends BaseSharedPreferencesService {
   /// server-side would silently vanish for everyone who has ever reordered.
   static const homeHubOrder = StringListPref('home_hub_order');
   static const homeHubHidden = StringListPref('home_hub_hidden');
+
+  /// Recent search queries, newest first — see [withSearchQuery].
+  static const searchHistory = StringListPref('search_history');
   static const groupLibrariesByServer = BoolPref('group_libraries_by_server', defaultValue: true);
   static const sleepTimerDuration = IntPref('sleep_timer_duration', defaultValue: 30);
   static const audioSyncOffset = IntPref('audio_sync_offset');
@@ -1506,6 +1509,7 @@ class SettingsService extends BaseSharedPreferencesService {
     showHeroSection,
     homeHubOrder,
     homeHubHidden,
+    searchHistory,
     sleepTimerDuration,
     audioSyncOffset,
     subtitleSyncOffset,

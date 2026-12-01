@@ -681,6 +681,8 @@ class Translations$search$zh extends Translations$search$en {
 	@override String get hint => '搜索电影、剧集、音乐…';
 	@override String get tryDifferentTerm => '尝试不同的搜索词';
 	@override String get searchYourMedia => '搜索媒体';
+	@override String get recent => '最近搜索';
+	@override String get clearRecent => '清除';
 	@override String get enterTitleActorOrKeyword => '输入标题、演员或关键词';
 	@override String get people => '人物';
 }
@@ -3992,6 +3994,8 @@ extension on TranslationsZh {
 			'search.hint' => '搜索电影、剧集、音乐…',
 			'search.tryDifferentTerm' => '尝试不同的搜索词',
 			'search.searchYourMedia' => '搜索媒体',
+			'search.recent' => '最近搜索',
+			'search.clearRecent' => '清除',
 			'search.enterTitleActorOrKeyword' => '输入标题、演员或关键词',
 			'search.people' => '人物',
 			'hotkeys.setShortcutFor' => ({required Object actionName}) => '为 ${actionName} 设置快捷键',
@@ -4456,10 +4460,10 @@ extension on TranslationsZh {
 			'profiles.plexAccountChip' => ({required Object account}) => 'Plex 账户：${account}',
 			'profiles.plexAccountUserChip' => ({required Object account, required Object user}) => '${account} 账户下的 ${user}',
 			'profiles.connectionDefault' => '默认',
-			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身份',
-			'profiles.makeDefault' => '设为默认',
 			_ => null,
 		} ?? switch (path) {
+			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身份',
+			'profiles.makeDefault' => '设为默认',
 			'profiles.removeConnection' => '移除',
 			'profiles.profileRenamed' => '用户资料已重命名。',
 			'profiles.borrowAddTo' => ({required Object displayName}) => '添加到 ${displayName}',
@@ -4970,10 +4974,10 @@ extension on TranslationsZh {
 			'liveTv.deleteRuleTitle' => '删除录制规则？',
 			'liveTv.deleteRuleMessage' => ({required Object title}) => '今后将不再录制 ${title} 的剧集。',
 			'liveTv.recordingScheduled' => '录制已安排',
-			'liveTv.alreadyScheduled' => '此节目已安排录制',
-			'liveTv.dvrAdminRequired' => 'DVR 设置需要管理员账户',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.alreadyScheduled' => '此节目已安排录制',
+			'liveTv.dvrAdminRequired' => 'DVR 设置需要管理员账户',
 			'liveTv.recordingFailed' => '无法安排录制',
 			'liveTv.recordingTargetMissing' => '无法确定录制库',
 			'liveTv.recordNotAvailable' => '此节目无法录制',
@@ -5484,10 +5488,10 @@ extension on TranslationsZh {
 			'performanceOverlay.hwFormat' => '硬件格式',
 			'performanceOverlay.matrix' => '矩阵',
 			'performanceOverlay.primaries' => '基色',
-			'performanceOverlay.transfer' => '传递特性',
-			'performanceOverlay.renderFps' => '渲染 FPS',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.transfer' => '传递特性',
+			'performanceOverlay.renderFps' => '渲染 FPS',
 			'performanceOverlay.displayFps' => '显示 FPS',
 			'performanceOverlay.avSync' => 'A/V 同步',
 			'performanceOverlay.dropped' => '丢帧',

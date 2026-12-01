@@ -60,6 +60,57 @@ void main() {
 
   tearDown(_resetGlobalTestState);
 
+  testWidgets('a query that found something is remembered and re-runs from its chip', (tester) async {
+    final (client, key) = await _pumpTvSearchScreen(tester);
+    await tester.pumpAndSettle();
+
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('movie');
+    await tester.pumpAndSettle();
+    expect(find.text('Movie 1'), findsOneWidget);
+    expect(SettingsService.instance.read(SettingsService.searchHistory), ['movie']);
+
+    // Emptying the field returns to the "search something" state, which is
+    // where the list of what worked last time belongs.
+    _searchController(tester).clear();
+    await tester.pumpAndSettle();
+    expect(find.text(t.search.recent), findsOneWidget);
+
+    final chip = find.widgetWithText(ActionChip, 'movie');
+    expect(chip, findsOneWidget);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    expect(client.queries, ['movie', 'movie']);
+    expect(find.text('Movie 1'), findsOneWidget);
+  });
+
+  testWidgets('a query that found nothing is not remembered', (tester) async {
+    final (client, key) = await _pumpTvSearchScreen(tester, items: const []);
+    await tester.pumpAndSettle();
+
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('zzzz');
+    await tester.pumpAndSettle();
+    expect(client.queries, ['zzzz']);
+    // A typo is not a shortcut worth offering back.
+    expect(SettingsService.instance.read(SettingsService.searchHistory), isEmpty);
+  });
+
+  testWidgets('clearing the list forgets every recent query', (tester) async {
+    final (_, key) = await _pumpTvSearchScreen(tester);
+    await tester.pumpAndSettle();
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('movie');
+    await tester.pumpAndSettle();
+    _searchController(tester).clear();
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ActionChip, 'movie'), findsOneWidget);
+    await tester.tap(find.text(t.search.clearRecent));
+    await tester.pumpAndSettle();
+
+    expect(SettingsService.instance.read(SettingsService.searchHistory), isEmpty);
+    expect(find.text(t.search.recent), findsNothing);
+  });
+
   testWidgets('stale callbacks are no-ops after SearchScreen is disposed', (tester) async {
     final key = GlobalKey<State<SearchScreen>>();
     final item = testMediaItem(

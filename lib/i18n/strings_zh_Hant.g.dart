@@ -682,6 +682,8 @@ class _Translations$search$zh_Hant extends Translations$search$zh {
 	@override String get hint => '搜尋電影、影集、音樂…';
 	@override String get tryDifferentTerm => '嘗試不同的關鍵字';
 	@override String get searchYourMedia => '搜尋媒體庫';
+	@override String get recent => '最近搜尋';
+	@override String get clearRecent => '清除';
 	@override String get enterTitleActorOrKeyword => '輸入標題、演員或關鍵字';
 	@override String get people => '人物';
 }
@@ -3993,6 +3995,8 @@ extension on TranslationsZhHant {
 			'search.hint' => '搜尋電影、影集、音樂…',
 			'search.tryDifferentTerm' => '嘗試不同的關鍵字',
 			'search.searchYourMedia' => '搜尋媒體庫',
+			'search.recent' => '最近搜尋',
+			'search.clearRecent' => '清除',
 			'search.enterTitleActorOrKeyword' => '輸入標題、演員或關鍵字',
 			'search.people' => '人物',
 			'hotkeys.setShortcutFor' => ({required Object actionName}) => '為 ${actionName} 設定快速鍵',
@@ -4457,10 +4461,10 @@ extension on TranslationsZhHant {
 			'profiles.plexAccountChip' => ({required Object account}) => 'Plex 帳戶：${account}',
 			'profiles.plexAccountUserChip' => ({required Object account, required Object user}) => '${account} 帳戶下的 ${user}',
 			'profiles.connectionDefault' => '預設',
-			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身分',
-			'profiles.makeDefault' => '設為預設值',
 			_ => null,
 		} ?? switch (path) {
+			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身分',
+			'profiles.makeDefault' => '設為預設值',
 			'profiles.removeConnection' => '移除',
 			'profiles.profileRenamed' => '使用者設定檔已重新命名。',
 			'profiles.borrowAddTo' => ({required Object displayName}) => '新增至 ${displayName}',
@@ -4971,10 +4975,10 @@ extension on TranslationsZhHant {
 			'liveTv.deleteRuleTitle' => '刪除錄製規則？',
 			'liveTv.deleteRuleMessage' => ({required Object title}) => '將不再錄製 ${title} 的後續單集。',
 			'liveTv.recordingScheduled' => '錄製已排程',
-			'liveTv.alreadyScheduled' => '此節目已安排排程錄製',
-			'liveTv.dvrAdminRequired' => 'DVR 設定需要管理員帳戶',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.alreadyScheduled' => '此節目已安排排程錄製',
+			'liveTv.dvrAdminRequired' => 'DVR 設定需要管理員帳戶',
 			'liveTv.recordingFailed' => '無法安排錄製任務',
 			'liveTv.recordingTargetMissing' => '無法確定錄製媒體庫',
 			'liveTv.recordNotAvailable' => '此節目無法錄製',
@@ -5485,10 +5489,10 @@ extension on TranslationsZhHant {
 			'performanceOverlay.hwFormat' => '硬體格式',
 			'performanceOverlay.matrix' => '矩陣',
 			'performanceOverlay.primaries' => '基色',
-			'performanceOverlay.transfer' => '傳輸特性',
-			'performanceOverlay.renderFps' => '渲染 FPS',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.transfer' => '傳輸特性',
+			'performanceOverlay.renderFps' => '渲染 FPS',
 			'performanceOverlay.displayFps' => '螢幕 FPS',
 			'performanceOverlay.avSync' => '影音同步（A/V Sync）',
 			'performanceOverlay.dropped' => '丟格數（Dropped）',

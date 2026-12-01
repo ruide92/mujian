@@ -1672,6 +1672,12 @@ class Translations$search$en {
 	/// en: 'Search your media'
 	String get searchYourMedia => 'Search your media';
 
+	/// en: 'Recent searches'
+	String get recent => 'Recent searches';
+
+	/// en: 'Clear'
+	String get clearRecent => 'Clear';
+
 	/// en: 'Enter a title, actor, or keyword'
 	String get enterTitleActorOrKeyword => 'Enter a title, actor, or keyword';
 
@@ -8800,6 +8806,8 @@ extension on Translations {
 			'search.hint' => 'Search movies, shows, music...',
 			'search.tryDifferentTerm' => 'Try a different search term',
 			'search.searchYourMedia' => 'Search your media',
+			'search.recent' => 'Recent searches',
+			'search.clearRecent' => 'Clear',
 			'search.enterTitleActorOrKeyword' => 'Enter a title, actor, or keyword',
 			'search.people' => 'People',
 			'hotkeys.setShortcutFor' => ({required Object actionName}) => 'Set Shortcut for ${actionName}',
@@ -9264,10 +9272,10 @@ extension on Translations {
 			'profiles.deleteProfileButton' => 'Delete profile',
 			'profiles.noConnectionsHint' => 'No connections — add one to use this profile.',
 			'profiles.noConnections' => 'No connections',
-			'profiles.plexHomeAccount' => 'Plex Home account',
-			'profiles.plexAccountChip' => ({required Object account}) => 'Plex account: ${account}',
 			_ => null,
 		} ?? switch (path) {
+			'profiles.plexHomeAccount' => 'Plex Home account',
+			'profiles.plexAccountChip' => ({required Object account}) => 'Plex account: ${account}',
 			'profiles.plexAccountUserChip' => ({required Object user, required Object account}) => '${user} via ${account}',
 			'profiles.connectionDefault' => 'Default',
 			'profiles.connectionAs' => ({required Object displayName}) => 'as ${displayName}',
@@ -9778,10 +9786,10 @@ extension on Translations {
 			'liveTv.recordings' => 'Recordings',
 			'liveTv.scheduledRecordings' => 'Scheduled',
 			'liveTv.recordingRules' => 'Recording Rules',
-			'liveTv.noScheduledRecordings' => 'Nothing scheduled to record',
-			'liveTv.manageRecording' => 'Manage recording',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.noScheduledRecordings' => 'Nothing scheduled to record',
+			'liveTv.manageRecording' => 'Manage recording',
 			'liveTv.cancelRecording' => 'Cancel recording',
 			'liveTv.cancelRecordingTitle' => 'Cancel this recording?',
 			'liveTv.cancelRecordingMessage' => ({required Object title}) => '${title} will no longer be recorded.',
@@ -10292,10 +10300,10 @@ extension on Translations {
 			'performanceOverlay.dvRouteDecoderP81' => 'Dolby Vision decoder (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Base layer',
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'HDR10 base layer',
-			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG base layer',
-			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR base layer',
 			_ => null,
 		} ?? switch (path) {
+			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG base layer',
+			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR base layer',
 			'performanceOverlay.dvRouteReshaped' => 'RPU reshaped (gpu-next)',
 			'performanceOverlay.p7Conversion' => 'P7 Conv',
 			'performanceOverlay.sampleRate' => 'Sample Rate',
