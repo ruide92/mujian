@@ -161,8 +161,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/licenses/SpatialAudioBridge.txt
-    - assets/plezy.png
-    - assets/plezy_adaptive_foreground.svg
+    - assets/mujian.png
+    - assets/mujian_adaptive_foreground.svg
     - assets/plex_chevron.svg
     - assets/jellyfin_icon.svg
     - assets/emby_icon.svg
