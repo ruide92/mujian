@@ -54,8 +54,7 @@
     "quickConnectCancel": "取消",
     "quickConnectExpired": "快速連線代碼已過期。請重試。",
     "localDataRecoveryRequired": "幕間 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。",
-    "pinCheckRejected": "Plex PIN 檢查遭到拒絕",
-    "tagline": "把你的片庫接進來"
+    "pinCheckRejected": "Plex PIN 檢查遭到拒絕"
   },
   "common": {
     "cancel": "取消",

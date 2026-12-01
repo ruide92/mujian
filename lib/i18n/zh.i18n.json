@@ -54,8 +54,7 @@
     "quickConnectCancel": "取消",
     "quickConnectExpired": "Quick Connect 已过期。请重试。",
     "localDataRecoveryRequired": "幕间 无法安全恢复本地登录状态和待处理的播放数据。请重新登录。",
-    "pinCheckRejected": "Plex PIN 检查被拒绝",
-    "tagline": "把你的片库接进来"
+    "pinCheckRejected": "Plex PIN 检查被拒绝"
   },
   "common": {
     "cancel": "取消",

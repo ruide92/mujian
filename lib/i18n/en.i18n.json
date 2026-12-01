@@ -54,8 +54,7 @@
     "quickConnectCancel": "Cancel",
     "quickConnectExpired": "Quick Connect expired. Try again.",
     "localDataRecoveryRequired": "Mujian could not safely recover local sign-in and pending playback data. Please sign in again.",
-    "pinCheckRejected": "The Plex PIN check was rejected",
-    "tagline": "Bring your library in"
+    "pinCheckRejected": "The Plex PIN check was rejected"
   },
   "common": {
     "cancel": "Cancel",
