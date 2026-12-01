@@ -242,6 +242,60 @@ class Translations$auth$en {
 
 	/// en: 'This platform cannot start the LAN pairing service.'
 	String get pairUnsupported => 'This platform cannot start the LAN pairing service.';
+
+	/// en: 'Who's watching?'
+	String get whoIsWatching => 'Who\'s watching?';
+
+	/// en: 'Tap a picture to sign in'
+	String get tapAvatarHint => 'Tap a picture to sign in';
+
+	/// en: 'Other user'
+	String get otherUser => 'Other user';
+
+	/// en: 'Type a username'
+	String get otherUserHint => 'Type a username';
+
+	/// en: 'Password'
+	String get userHasPassword => 'Password';
+
+	/// en: 'No password'
+	String get userNoPassword => 'No password';
+
+	/// en: 'Password for ${user}'
+	String passwordFor({required Object user}) => 'Password for ${user}';
+
+	/// en: 'Someone else'
+	String get useAnotherUser => 'Someone else';
+
+	/// en: 'Back to the pictures'
+	String get backToUsers => 'Back to the pictures';
+
+	/// en: 'Couldn't read this server's user list. Sign in with your username and password.'
+	String get usersUnavailable => 'Couldn\'t read this server\'s user list. Sign in with your username and password.';
+
+	/// en: 'Choose another server'
+	String get changeServer => 'Choose another server';
+
+	/// en: 'Already signed in on your phone or on the web? Enter a short code there instead of a password.'
+	String get quickConnectEntryHint => 'Already signed in on your phone or on the web? Enter a short code there instead of a password.';
+
+	/// en: 'Saved servers'
+	String get savedServers => 'Saved servers';
+
+	/// en: '${count} account(s)'
+	String accountsCount({required Object count}) => '${count} account(s)';
+
+	/// en: 'Looking for servers on your network…'
+	String get searchingLan => 'Looking for servers on your network…';
+
+	/// en: 'Found on your network'
+	String get foundOnLan => 'Found on your network';
+
+	/// en: 'Or enter an address'
+	String get enterAddress => 'Or enter an address';
+
+	/// en: 'http://192.168.1.10:8096'
+	String get addressHint => 'http://192.168.1.10:8096';
 }
 
 // Path: common
@@ -8344,6 +8398,24 @@ extension on Translations {
 			'auth.pairCodeLabel' => 'Or enter the pairing code',
 			'auth.pairRegenerate' => 'New code',
 			'auth.pairUnsupported' => 'This platform cannot start the LAN pairing service.',
+			'auth.whoIsWatching' => 'Who\'s watching?',
+			'auth.tapAvatarHint' => 'Tap a picture to sign in',
+			'auth.otherUser' => 'Other user',
+			'auth.otherUserHint' => 'Type a username',
+			'auth.userHasPassword' => 'Password',
+			'auth.userNoPassword' => 'No password',
+			'auth.passwordFor' => ({required Object user}) => 'Password for ${user}',
+			'auth.useAnotherUser' => 'Someone else',
+			'auth.backToUsers' => 'Back to the pictures',
+			'auth.usersUnavailable' => 'Couldn\'t read this server\'s user list. Sign in with your username and password.',
+			'auth.changeServer' => 'Choose another server',
+			'auth.quickConnectEntryHint' => 'Already signed in on your phone or on the web? Enter a short code there instead of a password.',
+			'auth.savedServers' => 'Saved servers',
+			'auth.accountsCount' => ({required Object count}) => '${count} account(s)',
+			'auth.searchingLan' => 'Looking for servers on your network…',
+			'auth.foundOnLan' => 'Found on your network',
+			'auth.enterAddress' => 'Or enter an address',
+			'auth.addressHint' => 'http://192.168.1.10:8096',
 			'common.cancel' => 'Cancel',
 			'common.save' => 'Save',
 			'common.close' => 'Close',
@@ -8776,6 +8848,8 @@ extension on Translations {
 			'settings.quality' => 'Quality',
 			'settings.subtitles' => 'Subtitles',
 			'settings.seekAndTiming' => 'Seek & Timing',
+			_ => null,
+		} ?? switch (path) {
 			'settings.behavior' => 'Behavior',
 			'settings.gestures' => 'Gestures',
 			'settings.gestureBrightnessSwipe' => 'Brightness Swipe',
@@ -8794,8 +8868,6 @@ extension on Translations {
 			'settings.scopeAspectRatio' => 'Aspect Ratio',
 			'settings.scopeZoom' => 'Zoom',
 			'settings.scopeSyncOffsets' => 'Audio & Subtitle Sync',
-			_ => null,
-		} ?? switch (path) {
 			'settings.playerScopeOff' => 'Don\'t save',
 			'settings.playerScopeGlobal' => 'Everywhere',
 			'settings.playerScopeLibrary' => 'Per library',
@@ -9290,6 +9362,8 @@ extension on Translations {
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profiles · active: ${activeName}',
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profiles',
 			'profiles.removeConnectionTitle' => 'Remove connection?',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Remove ${displayName}\'s access to ${connectionLabel}. Other profiles keep it.',
 			'profiles.deleteProfileTitle' => 'Delete profile?',
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => 'Remove ${displayName} and its connections. Servers stay available.',
@@ -9308,8 +9382,6 @@ extension on Translations {
 			'profiles.deleteProfileButton' => 'Delete profile',
 			'profiles.noConnectionsHint' => 'No connections — add one to use this profile.',
 			'profiles.noConnections' => 'No connections',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.plexHomeAccount' => 'Plex Home account',
 			'profiles.plexAccountChip' => ({required Object account}) => 'Plex account: ${account}',
 			'profiles.plexAccountUserChip' => ({required Object user, required Object account}) => '${user} via ${account}',
@@ -9804,6 +9876,8 @@ extension on Translations {
 			'liveTv.whatsOn' => 'What\'s On',
 			'liveTv.watchChannel' => 'Watch Channel',
 			'liveTv.favorites' => 'Favorites',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.reorderFavorites' => 'Reorder Favorites',
 			'liveTv.noFavoriteChannels' => 'No favorite channels',
 			'liveTv.noFavoriteChannelsHint' => 'Show all channels, then long-press a channel to add it to your favorites.',
@@ -9822,8 +9896,6 @@ extension on Translations {
 			'liveTv.recordings' => 'Recordings',
 			'liveTv.scheduledRecordings' => 'Scheduled',
 			'liveTv.recordingRules' => 'Recording Rules',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.noScheduledRecordings' => 'Nothing scheduled to record',
 			'liveTv.manageRecording' => 'Manage recording',
 			'liveTv.cancelRecording' => 'Cancel recording',
@@ -10318,6 +10390,8 @@ extension on Translations {
 			'videoSettings.audioOutputSurround' => 'Surround',
 			'videoSettings.audioOutputSpatial' => 'Spatial Audio',
 			'videoSettings.audioOutputStereo' => 'Stereo',
+			_ => null,
+		} ?? switch (path) {
 			'videoSettings.audioNormalization' => 'Normalize Loudness',
 			'videoSettings.audioNormalizationDisablesPassthrough' => 'Decodes audio to PCM; passthrough is off while this is on',
 			'performanceOverlay.color' => 'Color',
@@ -10336,8 +10410,6 @@ extension on Translations {
 			'performanceOverlay.dvRouteDecoderP81' => 'Dolby Vision decoder (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Base layer',
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'HDR10 base layer',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG base layer',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR base layer',
 			'performanceOverlay.dvRouteReshaped' => 'RPU reshaped (gpu-next)',

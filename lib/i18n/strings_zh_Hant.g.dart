@@ -162,6 +162,24 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get pairCodeLabel => '或在手機上輸入配對碼';
 	@override String get pairRegenerate => '重新產生';
 	@override String get pairUnsupported => '目前平台無法啟動區域網路配對服務。';
+	@override String get whoIsWatching => '誰來用？';
+	@override String get tapAvatarHint => '點頭像進入';
+	@override String get otherUser => '其他使用者';
+	@override String get otherUserHint => '輸入帳號名稱';
+	@override String get userHasPassword => '需要密碼';
+	@override String get userNoPassword => '直接進入';
+	@override String passwordFor({required Object user}) => '輸入 ${user} 的密碼';
+	@override String get useAnotherUser => '換一個人';
+	@override String get backToUsers => '回到頭像列表';
+	@override String get usersUnavailable => '讀不到這台伺服器的使用者列表，直接用帳號密碼登入。';
+	@override String get changeServer => '換一台伺服器';
+	@override String get quickConnectEntryHint => '手機或網頁端已經登入過？在那邊輸入一組短碼，這裡就不用輸密碼。';
+	@override String get savedServers => '已儲存的伺服器';
+	@override String accountsCount({required Object count}) => '${count} 個帳號';
+	@override String get searchingLan => '正在區域網路裡找伺服器…';
+	@override String get foundOnLan => '區域網路裡發現的伺服器';
+	@override String get enterAddress => '或輸入位址';
+	@override String get addressHint => 'http://192.168.1.10:8096';
 }
 
 // Path: common
@@ -3509,6 +3527,24 @@ extension on TranslationsZhHant {
 			'auth.pairCodeLabel' => '或在手機上輸入配對碼',
 			'auth.pairRegenerate' => '重新產生',
 			'auth.pairUnsupported' => '目前平台無法啟動區域網路配對服務。',
+			'auth.whoIsWatching' => '誰來用？',
+			'auth.tapAvatarHint' => '點頭像進入',
+			'auth.otherUser' => '其他使用者',
+			'auth.otherUserHint' => '輸入帳號名稱',
+			'auth.userHasPassword' => '需要密碼',
+			'auth.userNoPassword' => '直接進入',
+			'auth.passwordFor' => ({required Object user}) => '輸入 ${user} 的密碼',
+			'auth.useAnotherUser' => '換一個人',
+			'auth.backToUsers' => '回到頭像列表',
+			'auth.usersUnavailable' => '讀不到這台伺服器的使用者列表，直接用帳號密碼登入。',
+			'auth.changeServer' => '換一台伺服器',
+			'auth.quickConnectEntryHint' => '手機或網頁端已經登入過？在那邊輸入一組短碼，這裡就不用輸密碼。',
+			'auth.savedServers' => '已儲存的伺服器',
+			'auth.accountsCount' => ({required Object count}) => '${count} 個帳號',
+			'auth.searchingLan' => '正在區域網路裡找伺服器…',
+			'auth.foundOnLan' => '區域網路裡發現的伺服器',
+			'auth.enterAddress' => '或輸入位址',
+			'auth.addressHint' => 'http://192.168.1.10:8096',
 			'common.cancel' => '取消',
 			'common.save' => '儲存',
 			'common.close' => '關閉',
@@ -3941,6 +3977,8 @@ extension on TranslationsZhHant {
 			'settings.quality' => '畫質',
 			'settings.subtitles' => '字幕',
 			'settings.seekAndTiming' => '跳轉與計時',
+			_ => null,
+		} ?? switch (path) {
 			'settings.behavior' => '行為',
 			'settings.gestures' => '手勢',
 			'settings.gestureBrightnessSwipe' => '亮度滑動手勢',
@@ -3959,8 +3997,6 @@ extension on TranslationsZhHant {
 			'settings.scopeAspectRatio' => '顯示比例',
 			'settings.scopeZoom' => '縮放',
 			'settings.scopeSyncOffsets' => '音訊與字幕同步',
-			_ => null,
-		} ?? switch (path) {
 			'settings.playerScopeOff' => '不要儲存',
 			'settings.playerScopeGlobal' => '全部',
 			'settings.playerScopeLibrary' => '依媒體庫',
@@ -4455,6 +4491,8 @@ extension on TranslationsZhHant {
 			'profiles.deleteProfileTitle' => '刪除使用者設定檔？',
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => '將移除 ${displayName} 及其連線資訊。伺服器仍維持可用狀態。',
 			'profiles.profileNameLabel' => '使用者設定檔名稱',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.pinProtectionLabel' => 'PIN 碼保護',
 			'profiles.pinManagedByPlex' => 'PIN 碼由 Plex 管理。請至 plex.tv 進行編輯。',
 			'profiles.noPinSetEditOnPlex' => '未設定 PIN 碼。如需啟用 PIN 碼限制，請在 plex.tv 編輯 Home 使用者設定。',
@@ -4473,8 +4511,6 @@ extension on TranslationsZhHant {
 			'profiles.plexAccountChip' => ({required Object account}) => 'Plex 帳戶：${account}',
 			'profiles.plexAccountUserChip' => ({required Object account, required Object user}) => '${account} 帳戶下的 ${user}',
 			'profiles.connectionDefault' => '預設',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身分',
 			'profiles.makeDefault' => '設為預設值',
 			'profiles.removeConnection' => '移除',
@@ -4969,6 +5005,8 @@ extension on TranslationsZhHant {
 			'liveTv.joinSession' => '加入進行中的「一起看」',
 			'liveTv.watchFromStart' => ({required Object minutes}) => '從頭觀看（自 ${minutes} 分鐘前開始）',
 			'liveTv.watchLive' => '觀看直播',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.goToLive' => '跳至直播點',
 			'liveTv.record' => '錄製',
 			'liveTv.recordEpisode' => '錄製單集',
@@ -4987,8 +5025,6 @@ extension on TranslationsZhHant {
 			'liveTv.deleteRuleTitle' => '刪除錄製規則？',
 			'liveTv.deleteRuleMessage' => ({required Object title}) => '將不再錄製 ${title} 的後續單集。',
 			'liveTv.recordingScheduled' => '錄製已排程',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.alreadyScheduled' => '此節目已安排排程錄製',
 			'liveTv.dvrAdminRequired' => 'DVR 設定需要管理員帳戶',
 			'liveTv.recordingFailed' => '無法安排錄製任務',
@@ -5483,6 +5519,8 @@ extension on TranslationsZhHant {
 			'performanceOverlay.decoder' => '解碼器',
 			'performanceOverlay.rawDecoder' => '原始解碼器',
 			'performanceOverlay.tunneling' => '通道模式',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.passthrough' => '直通',
 			'performanceOverlay.aspect' => '寬高比',
 			'performanceOverlay.rotation' => '旋轉角度',
@@ -5501,8 +5539,6 @@ extension on TranslationsZhHant {
 			'performanceOverlay.hwFormat' => '硬體格式',
 			'performanceOverlay.matrix' => '矩陣',
 			'performanceOverlay.primaries' => '基色',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.transfer' => '傳輸特性',
 			'performanceOverlay.renderFps' => '渲染 FPS',
 			'performanceOverlay.displayFps' => '螢幕 FPS',

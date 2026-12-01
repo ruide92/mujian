@@ -161,6 +161,24 @@ class Translations$auth$zh extends Translations$auth$en {
 	@override String get pairCodeLabel => '或在手机上输入配对码';
 	@override String get pairRegenerate => '重新生成';
 	@override String get pairUnsupported => '当前平台无法启动局域网配对服务。';
+	@override String get whoIsWatching => '谁来用？';
+	@override String get tapAvatarHint => '点头像进入';
+	@override String get otherUser => '其他用户';
+	@override String get otherUserHint => '输入账号名';
+	@override String get userHasPassword => '需要密码';
+	@override String get userNoPassword => '直接进入';
+	@override String passwordFor({required Object user}) => '输入 ${user} 的密码';
+	@override String get useAnotherUser => '换一个人';
+	@override String get backToUsers => '回到头像列表';
+	@override String get usersUnavailable => '读不到这台服务器的用户列表，直接用账号密码登录。';
+	@override String get changeServer => '换一台服务器';
+	@override String get quickConnectEntryHint => '手机或网页端已经登录过？在那边输入一串短码，这里就不用输密码。';
+	@override String get savedServers => '已保存的服务器';
+	@override String accountsCount({required Object count}) => '${count} 个账号';
+	@override String get searchingLan => '正在局域网里找服务器…';
+	@override String get foundOnLan => '局域网里发现的服务器';
+	@override String get enterAddress => '或输入地址';
+	@override String get addressHint => 'http://192.168.1.10:8096';
 }
 
 // Path: common
@@ -3508,6 +3526,24 @@ extension on TranslationsZh {
 			'auth.pairCodeLabel' => '或在手机上输入配对码',
 			'auth.pairRegenerate' => '重新生成',
 			'auth.pairUnsupported' => '当前平台无法启动局域网配对服务。',
+			'auth.whoIsWatching' => '谁来用？',
+			'auth.tapAvatarHint' => '点头像进入',
+			'auth.otherUser' => '其他用户',
+			'auth.otherUserHint' => '输入账号名',
+			'auth.userHasPassword' => '需要密码',
+			'auth.userNoPassword' => '直接进入',
+			'auth.passwordFor' => ({required Object user}) => '输入 ${user} 的密码',
+			'auth.useAnotherUser' => '换一个人',
+			'auth.backToUsers' => '回到头像列表',
+			'auth.usersUnavailable' => '读不到这台服务器的用户列表，直接用账号密码登录。',
+			'auth.changeServer' => '换一台服务器',
+			'auth.quickConnectEntryHint' => '手机或网页端已经登录过？在那边输入一串短码，这里就不用输密码。',
+			'auth.savedServers' => '已保存的服务器',
+			'auth.accountsCount' => ({required Object count}) => '${count} 个账号',
+			'auth.searchingLan' => '正在局域网里找服务器…',
+			'auth.foundOnLan' => '局域网里发现的服务器',
+			'auth.enterAddress' => '或输入地址',
+			'auth.addressHint' => 'http://192.168.1.10:8096',
 			'common.cancel' => '取消',
 			'common.save' => '保存',
 			'common.close' => '关闭',
@@ -3940,6 +3976,8 @@ extension on TranslationsZh {
 			'settings.quality' => '画质',
 			'settings.subtitles' => '字幕',
 			'settings.seekAndTiming' => '跳转与计时',
+			_ => null,
+		} ?? switch (path) {
 			'settings.behavior' => '行为',
 			'settings.gestures' => '手势',
 			'settings.gestureBrightnessSwipe' => '亮度滑动',
@@ -3958,8 +3996,6 @@ extension on TranslationsZh {
 			'settings.scopeAspectRatio' => '宽高比',
 			'settings.scopeZoom' => '缩放',
 			'settings.scopeSyncOffsets' => '音频和字幕同步',
-			_ => null,
-		} ?? switch (path) {
 			'settings.playerScopeOff' => '不保存',
 			'settings.playerScopeGlobal' => '所有位置',
 			'settings.playerScopeLibrary' => '按媒体库',
@@ -4454,6 +4490,8 @@ extension on TranslationsZh {
 			'profiles.deleteProfileTitle' => '删除用户资料？',
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => '移除 ${displayName} 及其连接。服务器仍可供其他用户资料使用。',
 			'profiles.profileNameLabel' => '用户资料名称',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.pinProtectionLabel' => 'PIN 保护',
 			'profiles.pinManagedByPlex' => 'PIN 由 Plex 管理。在 plex.tv 上编辑。',
 			'profiles.noPinSetEditOnPlex' => '未设置 PIN。如需设置，请在 plex.tv 上编辑 Plex Home 用户。',
@@ -4472,8 +4510,6 @@ extension on TranslationsZh {
 			'profiles.plexAccountChip' => ({required Object account}) => 'Plex 账户：${account}',
 			'profiles.plexAccountUserChip' => ({required Object account, required Object user}) => '${account} 账户下的 ${user}',
 			'profiles.connectionDefault' => '默认',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身份',
 			'profiles.makeDefault' => '设为默认',
 			'profiles.removeConnection' => '移除',
@@ -4968,6 +5004,8 @@ extension on TranslationsZh {
 			'liveTv.joinSession' => '加入正在进行的会话',
 			'liveTv.watchFromStart' => ({required Object minutes}) => '从头观看（${minutes}分钟前开始）',
 			'liveTv.watchLive' => '观看直播',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.goToLive' => '跳至直播',
 			'liveTv.record' => '录制',
 			'liveTv.recordEpisode' => '录制单集',
@@ -4986,8 +5024,6 @@ extension on TranslationsZh {
 			'liveTv.deleteRuleTitle' => '删除录制规则？',
 			'liveTv.deleteRuleMessage' => ({required Object title}) => '今后将不再录制 ${title} 的剧集。',
 			'liveTv.recordingScheduled' => '录制已安排',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.alreadyScheduled' => '此节目已安排录制',
 			'liveTv.dvrAdminRequired' => 'DVR 设置需要管理员账户',
 			'liveTv.recordingFailed' => '无法安排录制',
@@ -5482,6 +5518,8 @@ extension on TranslationsZh {
 			'performanceOverlay.decoder' => '解码器',
 			'performanceOverlay.rawDecoder' => '原始解码器',
 			'performanceOverlay.tunneling' => '隧道',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.passthrough' => '直通',
 			'performanceOverlay.aspect' => '宽高比',
 			'performanceOverlay.rotation' => '旋转',
@@ -5500,8 +5538,6 @@ extension on TranslationsZh {
 			'performanceOverlay.hwFormat' => '硬件格式',
 			'performanceOverlay.matrix' => '矩阵',
 			'performanceOverlay.primaries' => '基色',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.transfer' => '传递特性',
 			'performanceOverlay.renderFps' => '渲染 FPS',
 			'performanceOverlay.displayFps' => '显示 FPS',
