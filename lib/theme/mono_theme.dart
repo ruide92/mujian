@@ -401,6 +401,13 @@ ThemeData _buildMonoTheme(MonoPalette c, {required TargetPlatform platform}) {
         text: c.text,
         textMuted: c.textMuted,
         accent: c.accent,
+        // Player chrome sits on its own dark scrim; it must not follow a
+        // light palette's dark text colour.
+        playerText: const Color(0xFFFFFFFF),
+        playerTextMuted: const Color(0xB3FFFFFF),
+        playerTextSubtle: const Color(0x8AFFFFFF),
+        playerAccent: const Color(0xFFFFC107),
+        playerScrim: const Color(0xFF000000),
       ),
     ],
   );

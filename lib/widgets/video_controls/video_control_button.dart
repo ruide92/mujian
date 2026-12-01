@@ -3,6 +3,7 @@ import 'package:plezy/widgets/app_icon.dart';
 
 import '../../focus/focus_theme.dart';
 import '../../focus/focusable_wrapper.dart';
+import '../../theme/mono_tokens.dart';
 import 'widgets/player_focus_disc.dart';
 
 /// A standardized icon button for the video player's control rows.
@@ -76,7 +77,8 @@ class VideoControlButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final idleColor = color ?? (isActive ? Colors.amber : Colors.white);
+    final chrome = playerTokens(context);
+    final idleColor = color ?? (isActive ? chrome.playerAccent : chrome.playerText);
     final label = this.label;
     final effectiveSemanticLabel = semanticLabel ?? label ?? tooltip;
 
@@ -134,7 +136,7 @@ class VideoControlButton extends StatelessWidget {
         child: PlayerFocusDisc(
           iconColor: idleColor,
           isActive: isActive,
-          borderRadius: label == null ? null : const BorderRadius.all(Radius.circular(20)),
+          borderRadius: label == null ? null : const BorderRadius.all(Radius.circular(MonoTokens.radiusFull)),
           builder: (context, iconColor) => button(iconColor),
         ),
       );

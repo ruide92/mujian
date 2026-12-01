@@ -10,6 +10,7 @@ import '../../../services/video_volume_controller.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../focus/focus_theme.dart';
 import '../../../focus/focusable_wrapper.dart';
+import '../../../theme/mono_tokens.dart';
 import 'player_focus_disc.dart';
 
 /// A volume control widget that displays a mute/unmute button and volume slider.
@@ -120,6 +121,7 @@ class _VolumeControlState extends State<VolumeControl> {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = playerTokens(context);
     return ValueListenableBuilder<int>(
       valueListenable: _settings.listenable(SettingsService.maxVolume),
       builder: (context, maxVolume, _) {
@@ -155,12 +157,12 @@ class _VolumeControlState extends State<VolumeControl> {
                     focusScale: FocusTheme.playerControlFocusScale,
                     semanticLabel: _isAdjustMode ? t.videoControls.volumeSlider : muteLabel,
                     child: PlayerFocusDisc(
-                      iconColor: Colors.white,
+                      iconColor: chrome.playerText,
                       builder: (context, iconColor) => muteButton(iconColor),
                     ),
                   )
                 else
-                  muteButton(Colors.white),
+                  muteButton(chrome.playerText),
                 const SizedBox(width: 8),
                 _buildVolumeSlider(volume, maxVolume),
               ],
@@ -172,6 +174,7 @@ class _VolumeControlState extends State<VolumeControl> {
   }
 
   Widget _buildVolumeSlider(double volume, int maxVolume) {
+    final chrome = playerTokens(context);
     final maxVolumeDouble = maxVolume.toDouble();
 
     // Calculate 100% marker position as fraction of slider width
@@ -191,7 +194,7 @@ class _VolumeControlState extends State<VolumeControl> {
                 width: 2,
                 height: 12,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: chrome.playerText.withValues(alpha: 0.6),
                   borderRadius: const BorderRadius.all(Radius.circular(1)),
                 ),
               ),
@@ -217,8 +220,8 @@ class _VolumeControlState extends State<VolumeControl> {
                 label: '${volume.round()}%',
                 onChanged: widget.volumeController.preview,
                 onChangeEnd: widget.volumeController.commit,
-                activeColor: Colors.white,
-                inactiveColor: Colors.white.withValues(alpha: 0.3),
+                activeColor: chrome.playerText,
+                inactiveColor: chrome.playerText.withValues(alpha: 0.3),
               ),
             ),
           ),

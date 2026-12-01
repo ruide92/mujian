@@ -10,8 +10,16 @@ class BufferRangePainter extends CustomPainter {
   final List<BufferRange> ranges;
   final Duration duration;
   final List<MediaChapter> chapters;
+  final Color trackColor;
+  final Color bufferColor;
 
-  BufferRangePainter({required this.ranges, required this.duration, this.chapters = const []});
+  BufferRangePainter({
+    required this.ranges,
+    required this.duration,
+    this.chapters = const [],
+    this.trackColor = Colors.white,
+    this.bufferColor = Colors.white,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -21,7 +29,7 @@ class BufferRangePainter extends CustomPainter {
     final y = (size.height - trackHeight) / 2;
 
     final bgPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.3)
+      ..color = trackColor.withValues(alpha: 0.3)
       ..style = PaintingStyle.fill;
 
     final durationMs = duration.inMilliseconds.toDouble();
@@ -56,7 +64,7 @@ class BufferRangePainter extends CustomPainter {
     if (durationMs <= 0) return;
 
     final bufPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.5)
+      ..color = bufferColor.withValues(alpha: 0.5)
       ..style = PaintingStyle.fill;
 
     for (final range in ranges) {
@@ -83,6 +91,8 @@ class BufferRangePainter extends CustomPainter {
   @override
   bool shouldRepaint(BufferRangePainter oldDelegate) {
     return oldDelegate.duration != duration ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.bufferColor != bufferColor ||
         !listEquals(oldDelegate.ranges, ranges) ||
         !_chapterSplitsEqual(oldDelegate.chapters, chapters);
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../mpv/mpv.dart';
 import '../../../media/media_source_info.dart';
 import '../../../services/scrub_preview_source.dart';
+import '../../../theme/mono_tokens.dart';
 import '../../../utils/formatters.dart';
 import 'finish_time_builder.dart';
 import 'timeline_slider.dart';
@@ -93,8 +94,8 @@ class VideoTimelineBar extends StatelessWidget {
 
                 return RepaintBoundary(
                   child: horizontalLayout
-                      ? _buildHorizontalLayout(position, duration, remaining, bufferRanges)
-                      : _buildVerticalLayout(position, duration, remaining, bufferRanges),
+                      ? _buildHorizontalLayout(context, position, duration, remaining, bufferRanges)
+                      : _buildVerticalLayout(context, position, duration, remaining, bufferRanges),
                 );
               },
             );
@@ -111,6 +112,7 @@ class VideoTimelineBar extends StatelessWidget {
   }
 
   Widget _buildHorizontalLayout(
+    BuildContext context,
     Duration position,
     Duration duration,
     Duration remaining,
@@ -118,16 +120,17 @@ class VideoTimelineBar extends StatelessWidget {
   ) {
     return Row(
       children: [
-        _buildTimestamp(position),
+        _buildTimestamp(context, position),
         const SizedBox(width: 12),
         Expanded(child: _buildSlider(position, duration, bufferRanges)),
         const SizedBox(width: 12),
-        _buildTimestamp(remaining),
+        _buildTimestamp(context, remaining),
       ],
     );
   }
 
   Widget _buildVerticalLayout(
+    BuildContext context,
     Duration position,
     Duration duration,
     Duration remaining,
@@ -140,31 +143,31 @@ class VideoTimelineBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisAlignment: .spaceBetween,
-            children: [_buildTimestamp(position), _buildRemainingTimestamp(remaining)],
+            children: [_buildTimestamp(context, position), _buildRemainingTimestamp(context, remaining)],
           ),
         ),
       ],
     );
   }
 
-  static const _timestampStyle = TextStyle(
-    color: Colors.white,
+  TextStyle _timestampStyle(BuildContext context) => TextStyle(
+    color: playerTokens(context).playerText,
     fontSize: 14,
-    fontFeatures: [FontFeature.tabularFigures()],
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 
-  Widget _buildTimestamp(Duration time) {
-    return Text(formatDurationTimestamp(time), style: _timestampStyle);
+  Widget _buildTimestamp(BuildContext context, Duration time) {
+    return Text(formatDurationTimestamp(time), style: _timestampStyle(context));
   }
 
-  Widget _buildRemainingTimestamp(Duration remaining) {
-    if (!showFinishTime) return _buildTimestamp(remaining);
+  Widget _buildRemainingTimestamp(BuildContext context, Duration remaining) {
+    if (!showFinishTime) return _buildTimestamp(context, remaining);
     return FinishTimeBuilder(
       player: player,
       builder: (context, finishTime) {
-        if (finishTime == null) return _buildTimestamp(remaining);
+        if (finishTime == null) return _buildTimestamp(context, remaining);
         final clock = formatClockTime(finishTime, is24Hour: MediaQuery.alwaysUse24HourFormatOf(context));
-        return Text('${formatDurationTimestamp(remaining)} · $clock', style: _timestampStyle);
+        return Text('${formatDurationTimestamp(remaining)} · $clock', style: _timestampStyle(context));
       },
     );
   }

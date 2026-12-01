@@ -6,6 +6,7 @@ import '../../../media/media_item.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../watch_together/widgets/watch_together_overlay.dart';
 import '../../../watch_together/providers/watch_together_provider.dart';
+import '../../../theme/mono_tokens.dart';
 import '../../app_bar_back_button.dart';
 import '../../system_clock.dart';
 
@@ -53,14 +54,15 @@ class VideoControlsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final itemTitle = metadata.title ?? t.common.unknown;
+    final chrome = playerTokens(context);
     return Row(
       children: [
         AppBarBackButton(style: BackButtonStyle.video, onPressed: onBack ?? () => Navigator.of(context).pop(true)),
         const SizedBox(width: 16),
         Expanded(
           child: style == VideoHeaderStyle.singleLine
-              ? _buildSingleLineTitle(itemTitle)
-              : _buildMultiLineTitle(itemTitle),
+              ? _buildSingleLineTitle(context, itemTitle)
+              : _buildMultiLineTitle(context, itemTitle),
         ),
         Selector<WatchTogetherProvider, bool>(
           selector: (_, p) => p.isInSession,
@@ -76,10 +78,10 @@ class VideoControlsHeader extends StatelessWidget {
           },
         ),
         if (showClock)
-          const Padding(
-            padding: EdgeInsets.only(right: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
             child: SystemClock(
-              style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: .w500),
+              style: TextStyle(color: chrome.playerTextMuted, fontSize: 14, fontWeight: .w500),
             ),
           ),
         ?trailing,
@@ -87,7 +89,7 @@ class VideoControlsHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildSingleLineTitle(String itemTitle) {
+  Widget _buildSingleLineTitle(BuildContext context, String itemTitle) {
     final seriesName = metadata.grandparentTitle ?? itemTitle;
     final hasEpisodeInfo = metadata.parentIndex != null && metadata.index != null;
 
@@ -100,13 +102,13 @@ class VideoControlsHeader extends StatelessWidget {
 
     return Text(
       toBulletedString(parts),
-      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: .w500),
+      style: TextStyle(color: playerTokens(context).playerText, fontSize: 15, fontWeight: .w500),
       maxLines: 1,
       overflow: .ellipsis,
     );
   }
 
-  Widget _buildMultiLineTitle(String itemTitle) {
+  Widget _buildMultiLineTitle(BuildContext context, String itemTitle) {
     final List<String> secondLineParts = [];
 
     if (metadata.parentIndex != null && metadata.index != null) {
@@ -124,14 +126,14 @@ class VideoControlsHeader extends StatelessWidget {
       children: [
         Text(
           metadata.grandparentTitle ?? itemTitle,
-          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: .bold),
+          style: TextStyle(color: playerTokens(context).playerText, fontSize: 16, fontWeight: .bold),
           maxLines: 1,
           overflow: .ellipsis,
         ),
         if (secondLineParts.isNotEmpty)
           Text(
             toBulletedString(secondLineParts),
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: TextStyle(color: playerTokens(context).playerTextMuted, fontSize: 14),
             maxLines: 1,
             overflow: .ellipsis,
           ),

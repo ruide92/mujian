@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../i18n/strings.g.dart';
+import '../../../theme/mono_tokens.dart';
 import '../../../utils/formatters.dart';
 import '../../../utils/platform_detector.dart';
 import '../../app_icon.dart';
@@ -110,9 +111,12 @@ class _DoubleTapFeedbackState extends State<DoubleTapFeedback> with SingleTicker
   /// Share of the cycle spent travelling outward, the rest returning.
   static const double _outwardFraction = 0.7;
 
-  static const List<Shadow> _legibility = [Shadow(color: Colors.black87, blurRadius: 6)];
+  List<Shadow> _legibility(BuildContext context) => [
+    Shadow(color: playerTokens(context).playerScrim.withValues(alpha: 0.87), blurRadius: 6),
+  ];
 
   Widget _buildChevron(BuildContext context) {
+    final chrome = playerTokens(context);
     return AnimatedBuilder(
       animation: _drift,
       builder: (context, child) {
@@ -133,9 +137,9 @@ class _DoubleTapFeedbackState extends State<DoubleTapFeedback> with SingleTicker
       child: AppIcon(
         widget.isForward ? Symbols.chevron_right_rounded : Symbols.chevron_left_rounded,
         fill: 1,
-        color: Colors.white,
+        color: chrome.playerText,
         size: DoubleTapFeedback._chevronSize(context),
-        shadows: _legibility,
+        shadows: _legibility(context),
       ),
     );
   }
@@ -143,11 +147,12 @@ class _DoubleTapFeedbackState extends State<DoubleTapFeedback> with SingleTicker
   @override
   Widget build(BuildContext context) {
     final isForward = widget.isForward;
+    final chrome = playerTokens(context);
     final amountStyle = TextStyle(
-      color: Colors.white,
+      color: chrome.playerText,
       fontSize: DoubleTapFeedback._labelSize(context),
       fontWeight: .bold,
-      shadows: _legibility,
+      shadows: _legibility(context),
     );
 
     return Align(

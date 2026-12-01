@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../../i18n/strings.g.dart';
 import '../../../../mpv/mpv.dart';
+import '../../../../theme/mono_tokens.dart';
 import '../../../../widgets/app_icon.dart';
 import 'performance_stats.dart';
 import 'performance_stats_service.dart';
@@ -143,6 +144,7 @@ class _PlayerPerformanceOverlayState extends State<PlayerPerformanceOverlay> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final chrome = playerTokens(context);
         // On height-limited screens (landscape phones) widen the card so the Wrap
         // packs sections side by side instead of stacking into an off-screen column.
         final compactHeight = constraints.hasBoundedHeight && constraints.maxHeight < 500;
@@ -162,9 +164,9 @@ class _PlayerPerformanceOverlayState extends State<PlayerPerformanceOverlay> {
               constraints: BoxConstraints(maxWidth: cardMaxWidth),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.8),
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 4)],
+                color: chrome.playerScrim.withValues(alpha: 0.8),
+                borderRadius: BorderRadius.all(Radius.circular(chrome.radiusSm)),
+                boxShadow: [BoxShadow(color: chrome.playerScrim.withValues(alpha: 0.3), blurRadius: 4)],
               ),
               child: Wrap(spacing: 24, runSpacing: 12, children: sections),
             ),
@@ -175,6 +177,7 @@ class _PlayerPerformanceOverlayState extends State<PlayerPerformanceOverlay> {
   }
 
   Widget _buildSection(IconData icon, String title, List<_Metric> metrics) {
+    final chrome = playerTokens(context);
     return Column(
       crossAxisAlignment: .start,
       mainAxisSize: .min,
@@ -182,11 +185,11 @@ class _PlayerPerformanceOverlayState extends State<PlayerPerformanceOverlay> {
         Row(
           mainAxisSize: .min,
           children: [
-            AppIcon(icon, fill: 1, color: Colors.white70, size: 12),
+            AppIcon(icon, fill: 1, color: chrome.playerTextMuted, size: 12),
             const SizedBox(width: 4),
             Text(
               title,
-              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: .w600),
+              style: TextStyle(color: chrome.playerText, fontSize: 11, fontWeight: .w600),
             ),
           ],
         ),
@@ -197,16 +200,17 @@ class _PlayerPerformanceOverlayState extends State<PlayerPerformanceOverlay> {
   }
 
   Widget _buildMetricRow(_Metric metric) {
+    final chrome = playerTokens(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Row(
         mainAxisSize: .min,
         children: [
-          Text('${metric.label}: ', style: const TextStyle(color: Colors.white60, fontSize: 10)),
+          Text('${metric.label}: ', style: TextStyle(color: chrome.playerText.withValues(alpha: 0.6), fontSize: 10)),
           Flexible(
             child: Text(
               metric.value,
-              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: .w500, fontFamily: 'monospace'),
+              style: TextStyle(color: chrome.playerText, fontSize: 10, fontWeight: .w500, fontFamily: 'monospace'),
               overflow: .ellipsis,
             ),
           ),

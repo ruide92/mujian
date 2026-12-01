@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:plezy/theme/mono_tokens.dart';
 import 'package:plezy/widgets/app_icon.dart';
 
 /// A circular semi-transparent button used in the mobile video controls.
@@ -22,8 +23,9 @@ class CircularControlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null;
+    final chrome = playerTokens(context);
     return Container(
-      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.5), shape: BoxShape.circle),
+      decoration: BoxDecoration(color: chrome.playerScrim.withValues(alpha: 0.5), shape: BoxShape.circle),
       child: Semantics(
         label: semanticLabel,
         button: true,
@@ -34,7 +36,7 @@ class CircularControlButton extends StatelessWidget {
           icon: AppIcon(
             icon,
             fill: 1,
-            color: isEnabled ? Colors.white : Colors.white.withValues(alpha: 0.3),
+            color: isEnabled ? chrome.playerText : chrome.playerText.withValues(alpha: 0.3),
             size: iconSize,
           ),
           iconSize: iconSize,
