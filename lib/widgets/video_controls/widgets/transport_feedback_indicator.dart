@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../theme/mono_tokens.dart';
 import '../../app_icon.dart';
 
 /// Centre-screen confirmation of an accepted play/pause command, in the shape
@@ -96,6 +97,7 @@ class _TransportFeedbackIndicatorState extends State<TransportFeedbackIndicator>
 
   @override
   Widget build(BuildContext context) {
+    final chrome = playerTokens(context);
     // Own semantics node: without it the label merges into the full-screen
     // "show playback controls" target behind it, corrupting that button's name
     // and hiding the status. liveRegion announces the transition.
@@ -112,9 +114,14 @@ class _TransportFeedbackIndicatorState extends State<TransportFeedbackIndicator>
             child: Container(
               width: TransportFeedbackIndicator.diameter,
               height: TransportFeedbackIndicator.diameter,
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: chrome.playerScrim.withValues(alpha: 0.55), shape: BoxShape.circle),
               child: Center(
-                child: AppIcon(widget.icon, fill: 1, color: Colors.white, size: TransportFeedbackIndicator.iconSize),
+                child: AppIcon(
+                  widget.icon,
+                  fill: 1,
+                  color: chrome.playerText,
+                  size: TransportFeedbackIndicator.iconSize,
+                ),
               ),
             ),
           ),

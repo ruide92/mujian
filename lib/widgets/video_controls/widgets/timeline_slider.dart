@@ -6,6 +6,7 @@ import '../../../i18n/strings.g.dart';
 import '../../../focus/focusable_wrapper.dart';
 import '../../../focus/input_mode_tracker.dart';
 import '../../../services/scrub_preview_source.dart';
+import '../../../theme/mono_tokens.dart';
 import '../../../utils/formatters.dart';
 import '../helpers/eager_horizontal_drag_recognizer.dart';
 import '../helpers/render_geometry.dart';
@@ -236,6 +237,7 @@ class _TimelineSliderState extends State<TimelineSlider> {
   Widget _buildTooltip(double sliderWidth, double pixelX, Duration time, {ScrubFrame? frame}) {
     final resolvedFrame = frame ?? widget.thumbnailDataBuilder?.call(time);
     final hasThumbnail = resolvedFrame != null;
+    final chrome = playerTokens(context);
 
     final tooltipWidth = hasThumbnail ? _thumbWidth : 64.0;
     final tooltipHeight = hasThumbnail ? _thumbWidth / resolvedFrame.aspectRatio : 26.0;
@@ -247,13 +249,13 @@ class _TimelineSliderState extends State<TimelineSlider> {
     final timeLabel = Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.6),
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
+        color: chrome.playerScrim.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.all(Radius.circular(chrome.radiusXs)),
       ),
       child: Text(
         formatDurationTimestamp(time),
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: chrome.playerText,
           fontSize: 12,
           height: 1.0,
           fontFeatures: [FontFeature.tabularFigures()],
@@ -270,9 +272,11 @@ class _TimelineSliderState extends State<TimelineSlider> {
                 width: tooltipWidth,
                 height: tooltipHeight,
                 decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: const BorderRadius.all(Radius.circular(6)),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 8, spreadRadius: 1)],
+                  color: chrome.playerScrim,
+                  borderRadius: BorderRadius.all(Radius.circular(chrome.radiusSm)),
+                  boxShadow: [
+                    BoxShadow(color: chrome.playerScrim.withValues(alpha: 0.5), blurRadius: 8, spreadRadius: 1),
+                  ],
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
@@ -290,6 +294,7 @@ class _TimelineSliderState extends State<TimelineSlider> {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = playerTokens(context);
     final durationMs = widget.duration.inMilliseconds;
     final max = durationMs > 0 ? durationMs.toDouble() : 0.0;
     final displayValue = max > 0
@@ -345,6 +350,8 @@ class _TimelineSliderState extends State<TimelineSlider> {
                       chapters: widget.chaptersLoaded && widget.showChapterMarkersOnTimeline
                           ? widget.chapters
                           : const [],
+                      trackColor: chrome.playerText,
+                      bufferColor: chrome.playerText,
                     ),
                   ),
                 ),
@@ -375,7 +382,7 @@ class _TimelineSliderState extends State<TimelineSlider> {
                       // D-pad focus swaps the 4x20 handle for a shadowed knob
                       // (#2383); in pointer mode the handle always shows, and
                       // an unfocused timeline in D-pad mode shows none.
-                      thumbShape: showFocus ? const _FocusKnobThumbShape() : null,
+                      thumbShape: showFocus ? _FocusKnobThumbShape(chrome.playerText) : null,
                       thumbSize: WidgetStatePropertyAll(
                         (!isKeyboardMode || _isFocused) ? const Size(4, 20) : Size.zero,
                       ),
@@ -385,7 +392,7 @@ class _TimelineSliderState extends State<TimelineSlider> {
                       min: 0.0,
                       max: max,
                       onChanged: _noopSliderChanged,
-                      activeColor: Colors.white,
+                      activeColor: chrome.playerText,
                       inactiveColor: Colors.transparent,
                     ),
                   ),
@@ -511,7 +518,8 @@ class _ScrubFrameView extends StatelessWidget {
 }
 
 class _FocusKnobThumbShape extends SliderComponentShape {
-  const _FocusKnobThumbShape();
+  final Color color;
+  const _FocusKnobThumbShape(this.color);
 
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size.fromRadius(playerFocusKnobRadius);
@@ -530,5 +538,5 @@ class _FocusKnobThumbShape extends SliderComponentShape {
     required double value,
     required double textScaleFactor,
     required Size sizeWithOverflow,
-  }) => paintPlayerFocusKnob(context.canvas, center);
+  }) => paintPlayerFocusKnob(context.canvas, center, color: color);
 }

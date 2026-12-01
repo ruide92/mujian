@@ -37,6 +37,7 @@ class SkipMarkerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = playerTokens(context);
     final isCredits = marker.isCredits;
     final creditsAtEnd =
         isCredits && playerDuration > Duration.zero && (playerDuration - marker.endTime).inMilliseconds <= 1000;
@@ -84,10 +85,14 @@ class SkipMarkerButton extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: chrome.playerText.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(tokens(context).radiusSm),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2)),
+                    BoxShadow(
+                      color: chrome.playerScrim.withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
                   ],
                 ),
                 child: Row(
@@ -95,10 +100,10 @@ class SkipMarkerButton extends StatelessWidget {
                   children: [
                     Text(
                       buttonText,
-                      style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: .w600),
+                      style: TextStyle(color: chrome.playerScrim, fontSize: 16, fontWeight: .w600),
                     ),
                     const SizedBox(width: 8),
-                    AppIcon(buttonIcon, fill: 1, color: Colors.black, size: 20),
+                    AppIcon(buttonIcon, fill: 1, color: chrome.playerScrim, size: 20),
                   ],
                 ),
               ),

@@ -6,6 +6,7 @@ import '../../mpv/mpv.dart';
 import '../../models/livetv_capture_buffer.dart';
 import '../../media/media_source_info.dart';
 import '../../services/scrub_preview_source.dart';
+import '../../theme/mono_tokens.dart';
 import '../../utils/desktop_window_padding.dart';
 import '../../utils/platform_detector.dart';
 import '../../i18n/strings.g.dart';
@@ -144,10 +145,19 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
   @override
   void initState() {
     super.initState();
-    _stripAnim = AnimationController(vsync: this, duration: const Duration(milliseconds: 250));
+    // Theme lookup is deferred to didChangeDependencies: reading an inherited
+    // widget in initState makes a theme swap mid-inflate throw, and the strip
+    // animation is the only place the player needs a token before build.
+    _stripAnim = AnimationController(vsync: this, duration: MonoTokens.playerFallback.normal);
     _stripAnim.addListener(_onStripAnimChanged);
     _lastControlsVisible = widget.chromeController?.controlsVisible ?? true;
     widget.chromeController?.addListener(_onChromeVisibilityChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stripAnim.duration = playerTokens(context).normal;
   }
 
   @override
@@ -393,7 +403,8 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
     );
   }
 
-  Widget _buildBottomBar(BuildContext _) {
+  Widget _buildBottomBar(BuildContext context) {
+    final chrome = playerTokens(context);
     if (widget.isLive) {
       if (widget.captureBuffer != null) {
         // Live TV with time-shift: show seekable timeline
@@ -417,10 +428,13 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: const BoxDecoration(color: Colors.red, borderRadius: BorderRadius.all(Radius.circular(4))),
+              decoration: BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.all(Radius.circular(chrome.radiusXs)),
+              ),
               child: Text(
                 t.liveTv.live,
-                style: const TextStyle(color: Colors.white, fontWeight: .bold, fontSize: 12),
+                style: TextStyle(color: chrome.playerText, fontWeight: .bold, fontSize: 12),
               ),
             ),
           ],

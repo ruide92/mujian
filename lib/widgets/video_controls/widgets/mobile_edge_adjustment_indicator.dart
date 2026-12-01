@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../theme/mono_tokens.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:plezy/widgets/app_icon.dart';
 
@@ -36,36 +38,41 @@ class _FilledPillIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = playerTokens(context);
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: value),
-      duration: const Duration(milliseconds: 90),
+      duration: tokens(context).fast,
       curve: Curves.easeOutCubic,
       builder: (context, animatedValue, _) {
         return Container(
           width: 54,
           height: 184,
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.60),
+            color: chrome.playerScrim.withValues(alpha: 0.60),
             borderRadius: const BorderRadius.all(Radius.circular(27)),
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ColoredBox(color: Colors.white.withValues(alpha: 0.14)),
+              ColoredBox(color: chrome.playerText.withValues(alpha: 0.14)),
               Align(
                 alignment: .bottomCenter,
                 child: FractionallySizedBox(
                   heightFactor: animatedValue,
                   widthFactor: 1,
                   alignment: .bottomCenter,
-                  child: ColoredBox(color: Colors.white.withValues(alpha: 0.74)),
+                  child: ColoredBox(color: chrome.playerText.withValues(alpha: 0.74)),
                 ),
               ),
-              _IndicatorContent(icon: icon, value: animatedValue, color: Colors.white),
+              _IndicatorContent(icon: icon, value: animatedValue, color: chrome.playerText),
               ClipRect(
                 clipper: _BottomFractionClipper(animatedValue),
-                child: _IndicatorContent(icon: icon, value: animatedValue, color: Colors.black.withValues(alpha: 0.86)),
+                child: _IndicatorContent(
+                  icon: icon,
+                  value: animatedValue,
+                  color: chrome.playerScrim.withValues(alpha: 0.86),
+                ),
               ),
             ],
           ),

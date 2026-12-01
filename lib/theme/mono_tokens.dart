@@ -8,6 +8,14 @@ MonoTokens tokens(BuildContext context) => Theme.of(context).extension<MonoToken
 /// navigator that never received the extension. Prefer [tokens] in app code.
 MonoTokens? maybeTokens(BuildContext context) => Theme.of(context).extension<MonoTokens>();
 
+/// Tokens for chrome painted over video.
+///
+/// Player overlays sit on a black scrim even under a light app theme, so they
+/// cannot use [MonoTokens.text] (which would turn the controls black on a
+/// bright frame). The fallback keeps widget tests with a bare `MaterialApp`
+/// readable and matches the production overlay palette.
+MonoTokens playerTokens(BuildContext context) => maybeTokens(context) ?? MonoTokens.playerFallback;
+
 /// M3E connected-group geometry for item [index] of a [count]-item group:
 /// large radii on the group's outer corners, small radii between adjacent
 /// items. Pair with `MonoTokens.groupGap` spacing for the hairline gaps.
@@ -24,6 +32,26 @@ class MonoTokens extends ThemeExtension<MonoTokens> {
   /// Effectively-stadium radius for pill shapes; the renderer proportionally
   /// clamps oversized RRect radii (same trick as FocusableButton).
   static const double radiusFull = 100;
+
+  /// Player chrome palette used when no themed extension is available.
+  static const MonoTokens playerFallback = MonoTokens(
+    radiusSm: 8,
+    radiusMd: 12,
+    radiusLg: 20,
+    radiusXs: 5,
+    groupGap: 2,
+    space: 12,
+    fast: Duration(milliseconds: 120),
+    normal: Duration(milliseconds: 200),
+    slow: Duration(milliseconds: 300),
+    expressive: Duration(milliseconds: 350),
+    bg: Color(0xFF0E0F12),
+    surface: Color(0xFF15171C),
+    outline: Color(0x1FFFFFFF),
+    text: Color(0xFFEDEDED),
+    textMuted: Color(0x99EDEDED),
+    accent: Color(0xFFEDEDED),
+  );
 
   final double radiusSm;
   final double radiusMd;
@@ -54,6 +82,14 @@ class MonoTokens extends ThemeExtension<MonoTokens> {
   /// themes. Mirrors `colorScheme.primary`.
   final Color accent;
 
+  /// Chrome painted over the video scrim. These stay light under a light app
+  /// theme: the scrim is dark regardless of the surrounding palette.
+  final Color playerText;
+  final Color playerTextMuted;
+  final Color playerTextSubtle;
+  final Color playerAccent;
+  final Color playerScrim;
+
   const MonoTokens({
     required this.radiusSm,
     required this.radiusMd,
@@ -71,6 +107,11 @@ class MonoTokens extends ThemeExtension<MonoTokens> {
     required this.text,
     required this.textMuted,
     required this.accent,
+    this.playerText = const Color(0xFFFFFFFF),
+    this.playerTextMuted = const Color(0xB3FFFFFF),
+    this.playerTextSubtle = const Color(0x8AFFFFFF),
+    this.playerAccent = const Color(0xFFFFC107),
+    this.playerScrim = const Color(0xFF000000),
   });
 
   @override
@@ -91,6 +132,11 @@ class MonoTokens extends ThemeExtension<MonoTokens> {
     Color? text,
     Color? textMuted,
     Color? accent,
+    Color? playerText,
+    Color? playerTextMuted,
+    Color? playerTextSubtle,
+    Color? playerAccent,
+    Color? playerScrim,
   }) => MonoTokens(
     radiusSm: radiusSm ?? this.radiusSm,
     radiusMd: radiusMd ?? this.radiusMd,
@@ -108,6 +154,11 @@ class MonoTokens extends ThemeExtension<MonoTokens> {
     text: text ?? this.text,
     textMuted: textMuted ?? this.textMuted,
     accent: accent ?? this.accent,
+    playerText: playerText ?? this.playerText,
+    playerTextMuted: playerTextMuted ?? this.playerTextMuted,
+    playerTextSubtle: playerTextSubtle ?? this.playerTextSubtle,
+    playerAccent: playerAccent ?? this.playerAccent,
+    playerScrim: playerScrim ?? this.playerScrim,
   );
 
   @override
@@ -133,6 +184,11 @@ class MonoTokens extends ThemeExtension<MonoTokens> {
       text: lerpC(text, other.text),
       textMuted: lerpC(textMuted, other.textMuted),
       accent: lerpC(accent, other.accent),
+      playerText: lerpC(playerText, other.playerText),
+      playerTextMuted: lerpC(playerTextMuted, other.playerTextMuted),
+      playerTextSubtle: lerpC(playerTextSubtle, other.playerTextSubtle),
+      playerAccent: lerpC(playerAccent, other.playerAccent),
+      playerScrim: lerpC(playerScrim, other.playerScrim),
     );
   }
 }

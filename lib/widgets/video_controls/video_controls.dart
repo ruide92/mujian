@@ -1296,7 +1296,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                               descendantsAreFocusable: true,
                               child: AnimatedOpacity(
                                 opacity: _controlsOpaque ? 1.0 : 0.0,
-                                duration: const Duration(milliseconds: 200),
+                                duration: tokens(context).normal,
                                 onEnd: () {
                                   if (!_showControls) {
                                     widget.chromeController.markControlsHidden();
@@ -1333,14 +1333,19 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                                                     begin: Alignment.topCenter,
                                                     end: Alignment.bottomCenter,
                                                     colors: [
-                                                      Colors.black.withValues(alpha: 0.7),
+                                                      playerTokens(context).playerScrim.withValues(alpha: 0.7),
                                                       Colors.transparent,
                                                       Colors.transparent,
-                                                      Colors.black.withValues(alpha: 0.7),
+                                                      playerTokens(context).playerScrim.withValues(alpha: 0.7),
                                                     ],
                                                     stops: const [0.0, 0.2, 0.8, 1.0],
                                                   )
-                                                : const LinearGradient(colors: [Colors.black, Colors.black]),
+                                                : LinearGradient(
+                                                    colors: [
+                                                      playerTokens(context).playerScrim,
+                                                      playerTokens(context).playerScrim,
+                                                    ],
+                                                  ),
                                             child: child,
                                           );
                                         },
@@ -1445,7 +1450,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                               pulse: toast.pulse,
                             ),
                             PlayerToastKind.notice => AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 150),
+                              duration: tokens(context).fast,
                               child: PlayerToastIndicator(
                                 key: ValueKey('${toast.icon.codePoint}:${toast.text}'),
                                 icon: toast.icon,
@@ -1469,7 +1474,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                             }
                             return AnimatedOpacity(
                               opacity: indicator.visible ? 1.0 : 0.0,
-                              duration: const Duration(milliseconds: 160),
+                              duration: tokens(context).fast,
                               child: RepaintBoundary(
                                 child: MobileEdgeAdjustmentIndicator(
                                   key: ValueKey(side),
@@ -1485,7 +1490,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                   // Skip intro/credits button (auto-dismisses after 7s, then only shows with controls)
                   if (_isSkipMarkerButtonVisible)
                     AnimatedPositioned(
-                      duration: const Duration(milliseconds: 200),
+                      duration: tokens(context).normal,
                       curve: Curves.easeInOut,
                       right: 24,
                       bottom: () {
@@ -1503,7 +1508,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                     ),
                   if (_showPerformanceOverlay)
                     AnimatedPositioned(
-                      duration: const Duration(milliseconds: 200),
+                      duration: tokens(context).normal,
                       curve: Curves.easeInOut,
                       top: _showControls ? (isMobile ? 100.0 : 60.0) : 16.0,
                       left: 16,
@@ -1517,7 +1522,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                         alignment: Alignment.topLeft,
                         child: AnimatedOpacity(
                           opacity: performanceOverlayVisible ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 200),
+                          duration: tokens(context).normal,
                           child: IgnorePointer(
                             child: PlayerPerformanceOverlay(
                               player: widget.player,

@@ -14,6 +14,7 @@ import '../../services/fullscreen_state_manager.dart';
 import '../../services/live_seek_accumulator.dart';
 import '../../services/scrub_preview_source.dart';
 import '../../services/video_volume_controller.dart';
+import '../../theme/mono_tokens.dart';
 import '../../utils/desktop_window_padding.dart';
 import '../../utils/platform_detector.dart';
 import '../../utils/formatters.dart';
@@ -689,7 +690,8 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
     );
   }
 
-  Widget _buildTopBarContent(BuildContext _, double leftPadding) {
+  Widget _buildTopBarContent(BuildContext context, double leftPadding) {
+    final chrome = playerTokens(context);
     final topBar = Padding(
       padding: .only(left: leftPadding, right: 16),
       child: Row(
@@ -707,10 +709,13 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: const BoxDecoration(color: Colors.red, borderRadius: BorderRadius.all(Radius.circular(4))),
+              decoration: BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.all(Radius.circular(chrome.radiusXs)),
+              ),
               child: Text(
                 t.liveTv.live,
-                style: const TextStyle(color: Colors.white, fontWeight: .bold, fontSize: 12),
+                style: TextStyle(color: chrome.playerText, fontWeight: .bold, fontSize: 12),
               ),
             ),
           ],
@@ -721,8 +726,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
     return DesktopAppBarHelper.wrapWithGestureDetector(_absorbMissedClicks(topBar), opaque: true);
   }
 
-  Widget _buildBottomControlsContent(BuildContext _, {required bool hasFrame}) {
+  Widget _buildBottomControlsContent(BuildContext context, {required bool hasFrame}) {
     final canInteract = _canControl && hasFrame;
+    final chrome = playerTokens(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
@@ -772,7 +778,7 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       focusNode: _prevItemFocusNode,
                       index: 0,
                       icon: Symbols.skip_previous_rounded,
-                      color: widget.onPrevious != null && _canControl ? Colors.white : Colors.white54,
+                      color: widget.onPrevious != null && _canControl ? chrome.playerText : chrome.playerTextSubtle,
                       onPressed: _canControl ? widget.onPrevious : null,
                       semanticLabel: t.videoControls.previousButton,
                     ),
@@ -788,7 +794,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                           focusNode: _prevChapterFocusNode,
                           index: 1,
                           icon: Symbols.fast_rewind_rounded,
-                          color: widget.chapters.isNotEmpty && _canControl ? Colors.white : Colors.white54,
+                          color: widget.chapters.isNotEmpty && _canControl
+                              ? chrome.playerText
+                              : chrome.playerTextSubtle,
                           onPressed: _canControl && widget.chapters.isNotEmpty ? widget.onSeekToPreviousChapter : null,
                           semanticLabel: t.videoControls.previousChapterButton,
                           tooltip: prevLabelSnapshot.data,
@@ -852,7 +860,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                           focusNode: _nextChapterFocusNode,
                           index: 5,
                           icon: Symbols.fast_forward_rounded,
-                          color: widget.chapters.isNotEmpty && _canControl ? Colors.white : Colors.white54,
+                          color: widget.chapters.isNotEmpty && _canControl
+                              ? chrome.playerText
+                              : chrome.playerTextSubtle,
                           onPressed: _canControl && widget.chapters.isNotEmpty ? widget.onSeekToNextChapter : null,
                           semanticLabel: t.videoControls.nextChapterButton,
                           tooltip: nextLabelSnapshot.data,
@@ -867,7 +877,7 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       focusNode: _nextItemFocusNode,
                       index: 6,
                       icon: Symbols.skip_next_rounded,
-                      color: widget.onNext != null && _canControl ? Colors.white : Colors.white54,
+                      color: widget.onNext != null && _canControl ? chrome.playerText : chrome.playerTextSubtle,
                       onPressed: _canControl ? widget.onNext : null,
                       semanticLabel: t.videoControls.nextButton,
                     ),
@@ -906,7 +916,7 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                         final text = t.videoControls.endsAt(
                           time: formatClockTime(finishTime, is24Hour: MediaQuery.alwaysUse24HourFormatOf(context)),
                         );
-                        const style = TextStyle(color: Colors.white70, fontSize: 13);
+                        final style = TextStyle(color: chrome.playerTextMuted, fontSize: 13);
 
                         return Padding(
                           padding: const EdgeInsets.only(left: 8),
@@ -974,15 +984,16 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
     required IconData icon,
     required VoidCallback? onPressed,
     required String semanticLabel,
-    Color color = Colors.white,
+    Color? color,
     double iconSize = 24,
     String? tooltip,
     String? label,
   }) {
+    final chrome = playerTokens(context);
     return VideoControlButton(
       icon: icon,
       iconSize: iconSize,
-      color: color,
+      color: color ?? chrome.playerText,
       tooltip: tooltip,
       label: label,
       semanticLabel: semanticLabel,

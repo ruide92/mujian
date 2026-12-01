@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:plezy/theme/mono_tokens.dart';
 import 'package:plezy/widgets/app_icon.dart';
 
 import 'transport_feedback_indicator.dart';
@@ -15,6 +16,7 @@ class PlayerToastIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = playerTokens(context);
     // Own semantics node: without it the pill's text merges into whatever
     // full-screen control sits behind it (the "show playback controls" tap
     // target), corrupting that button's name and hiding the status. liveRegion
@@ -32,20 +34,20 @@ class PlayerToastIndicator extends StatelessWidget {
             margin: const EdgeInsets.only(top: 20),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.7),
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
+              color: chrome.playerScrim.withValues(alpha: 0.7),
+              borderRadius: const BorderRadius.all(Radius.circular(MonoTokens.radiusFull)),
             ),
             child: Row(
               mainAxisSize: .min,
               children: [
-                AppIcon(icon, fill: 1, color: Colors.white, size: 16),
+                AppIcon(icon, fill: 1, color: chrome.playerText, size: 16),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
                     text,
                     maxLines: 1,
                     overflow: .ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: .bold),
+                    style: TextStyle(color: chrome.playerText, fontSize: 14, fontWeight: .bold),
                   ),
                 ),
               ],

@@ -19,6 +19,7 @@ import '../../../media/media_source_info.dart';
 import '../../../providers/playback_state_provider.dart';
 import '../../../services/settings_service.dart';
 import '../../../services/download_storage_service.dart';
+import '../../../theme/mono_tokens.dart';
 import '../../../utils/formatters.dart';
 import '../../../utils/player_utils.dart';
 import '../../../utils/provider_extensions.dart';
@@ -184,16 +185,12 @@ class ContentStripState extends State<ContentStrip> {
   }
 
   void _scrollToFocusedNode(FocusNode node) {
+    final scrollDuration = playerTokens(context).fast;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final context = node.context;
       if (context == null) return;
-      Scrollable.ensureVisible(
-        context,
-        alignment: 0.5,
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-      );
+      Scrollable.ensureVisible(context, alignment: 0.5, duration: scrollDuration, curve: Curves.easeOut);
     });
   }
 
@@ -339,7 +336,7 @@ class ContentStripState extends State<ContentStrip> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   _activeTab == _StripTab.chapters ? t.videoControls.chapters : t.videoControls.queue,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: .w500),
+                  style: TextStyle(color: playerTokens(context).playerTextMuted, fontSize: 12, fontWeight: .w500),
                 ),
               ),
             if (!widget.useFocusNavigation) const SizedBox(height: 8),
@@ -366,6 +363,7 @@ class ContentStripState extends State<ContentStrip> {
 
   Widget _buildTabLabel(String label, _StripTab tab) {
     final isActive = _activeTab == tab;
+    final chrome = playerTokens(context);
     return ClickableCursor(
       child: GestureDetector(
         onTap: () => _selectTab(tab),
@@ -375,13 +373,13 @@ class ContentStripState extends State<ContentStrip> {
             Text(
               label,
               style: TextStyle(
-                color: isActive ? Colors.white : Colors.white54,
+                color: isActive ? chrome.playerText : chrome.playerTextSubtle,
                 fontSize: 13,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
               ),
             ),
             const SizedBox(height: 4),
-            Container(height: 2, width: 40, color: isActive ? Colors.white : Colors.transparent),
+            Container(height: 2, width: 40, color: isActive ? chrome.playerText : Colors.transparent),
           ],
         ),
       ),
@@ -568,7 +566,8 @@ class ContentStripState extends State<ContentStrip> {
       width: isTablet ? 200.0 : 120.0,
       height: isTablet ? 112.0 : 68.0,
       fit: BoxFit.cover,
-      errorWidget: (_, _, _) => const AppIcon(Symbols.image_rounded, fill: 1, color: Colors.white54, size: 34),
+      errorWidget: (_, _, _) =>
+          AppIcon(Symbols.image_rounded, fill: 1, color: playerTokens(context).playerTextSubtle, size: 34),
     );
   }
 
@@ -586,6 +585,7 @@ class ContentStripState extends State<ContentStrip> {
     final thumbHeight = isTablet ? 112.0 : 68.0;
     final titleFontSize = isTablet ? 13.0 : 11.0;
     final subtitleFontSize = isTablet ? 12.0 : 10.0;
+    final chrome = playerTokens(context);
 
     final verticalMargin = widget.useFocusNavigation ? 4.0 : 0.0;
     return ClickableCursor(
@@ -604,15 +604,15 @@ class ContentStripState extends State<ContentStrip> {
                 height: thumbHeight,
                 thumbnail: thumbnail,
                 isCurrent: isCurrent,
-                borderColor: Colors.white,
-                radius: 6,
+                borderColor: chrome.playerText,
+                radius: chrome.radiusSm,
                 blurThumbnail: blurThumbnail,
               ),
               const SizedBox(height: 4),
               Text(
                 title,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: chrome.playerText,
                   fontSize: titleFontSize,
                   fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
                 ),
@@ -622,7 +622,7 @@ class ContentStripState extends State<ContentStrip> {
               Text(
                 subtitle,
                 style: TextStyle(
-                  color: isCurrent ? Colors.white70 : Colors.white60,
+                  color: isCurrent ? chrome.playerTextMuted : chrome.playerText.withValues(alpha: 0.6),
                   fontSize: subtitleFontSize,
                   fontWeight: isCurrent ? FontWeight.w500 : FontWeight.normal,
                 ),

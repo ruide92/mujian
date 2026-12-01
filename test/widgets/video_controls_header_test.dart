@@ -9,6 +9,8 @@ import 'package:plezy/watch_together/providers/watch_together_provider.dart';
 import 'package:plezy/widgets/video_controls/widgets/video_controls_header.dart';
 import 'package:provider/provider.dart';
 
+import '../test_helpers/theme.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -70,6 +72,24 @@ void main() {
       expect(find.text(t.common.unknown), findsNothing, reason: style.name);
     }
   });
+
+  testWidgets('title colours come from player tokens, not the page palette', (tester) async {
+    final tokens = testMonoTokens.copyWith(
+      playerText: const Color(0xFF11AA22),
+      playerTextMuted: const Color(0xFF334455),
+    );
+    final item = _mappedItem({'Id': 'token-title', 'Type': 'Movie', 'Name': 'Token Title'});
+
+    await _pumpHeader(
+      tester,
+      metadata: item,
+      style: VideoHeaderStyle.multiLine,
+      theme: ThemeData(extensions: [tokens]),
+    );
+
+    final title = tester.widget<Text>(find.text('Token Title'));
+    expect(title.style?.color, tokens.playerText);
+  });
 }
 
 MediaItem _mappedItem(Map<String, dynamic> json) {
@@ -81,7 +101,12 @@ MediaItem _mappedItem(Map<String, dynamic> json) {
   )!;
 }
 
-Future<void> _pumpHeader(WidgetTester tester, {required MediaItem metadata, required VideoHeaderStyle style}) async {
+Future<void> _pumpHeader(
+  WidgetTester tester, {
+  required MediaItem metadata,
+  required VideoHeaderStyle style,
+  ThemeData? theme,
+}) async {
   final watchTogether = WatchTogetherProvider();
   addTearDown(watchTogether.dispose);
 
@@ -90,6 +115,7 @@ Future<void> _pumpHeader(WidgetTester tester, {required MediaItem metadata, requ
       child: ChangeNotifierProvider<WatchTogetherProvider>.value(
         value: watchTogether,
         child: MaterialApp(
+          theme: theme,
           home: Scaffold(
             backgroundColor: Colors.black,
             body: SizedBox(

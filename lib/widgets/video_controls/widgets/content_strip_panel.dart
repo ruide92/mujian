@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../theme/mono_tokens.dart';
 import '../../app_icon.dart';
 
 /// Gradient scrim that hosts the content strip once it is on screen.
@@ -16,20 +17,25 @@ class ContentStripPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chrome = playerTokens(context);
     return Container(
       padding: padding,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.65), Colors.black.withValues(alpha: 0.7)],
+          colors: [
+            Colors.transparent,
+            chrome.playerScrim.withValues(alpha: 0.65),
+            chrome.playerScrim.withValues(alpha: 0.7),
+          ],
           stops: const [0.0, 0.42, 1.0],
         ),
       ),
       child: Column(
         mainAxisSize: .min,
         children: [
-          AppIcon(chevron, color: Colors.white38, size: 20),
+          AppIcon(chevron, color: chrome.playerText.withValues(alpha: 0.38), size: 20),
           const SizedBox(height: 4),
           child,
         ],
@@ -47,6 +53,12 @@ class ContentStripHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(left: 0, right: 0, bottom: 12, child: AppIcon(chevron, color: Colors.white24, size: 24));
+    final chrome = playerTokens(context);
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 12,
+      child: AppIcon(chevron, color: chrome.playerText.withValues(alpha: 0.24), size: 24),
+    );
   }
 }

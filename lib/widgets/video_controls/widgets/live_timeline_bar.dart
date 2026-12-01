@@ -6,6 +6,7 @@ import '../../../models/livetv_capture_buffer.dart';
 import '../../../mpv/mpv.dart';
 import '../../../focus/card_focus_scope.dart';
 import '../../../focus/focusable_wrapper.dart';
+import '../../../theme/mono_tokens.dart';
 import '../../../utils/formatters.dart';
 import '../../clickable_cursor.dart';
 import '../helpers/eager_horizontal_drag_recognizer.dart';
@@ -145,7 +146,11 @@ class _LiveTimelineBarState extends State<LiveTimelineBar> {
         ExcludeSemantics(
           child: Text(
             _formatEpochTime(context, displayPos),
-            style: const TextStyle(color: Colors.white70, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]),
+            style: TextStyle(
+              color: playerTokens(context).playerTextMuted,
+              fontSize: 13,
+              fontFeatures: [const FontFeature.tabularFigures()],
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -166,10 +171,10 @@ class _LiveTimelineBarState extends State<LiveTimelineBar> {
             child: ExcludeSemantics(
               child: Text(
                 _formatEpochTime(context, displayPos),
-                style: const TextStyle(
-                  color: Colors.white70,
+                style: TextStyle(
+                  color: playerTokens(context).playerTextMuted,
                   fontSize: 12,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: [const FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -238,6 +243,7 @@ class _LiveTimelineBarState extends State<LiveTimelineBar> {
                       painter: _LiveTimelinePainter(
                         positionFraction: positionFraction,
                         showFocusKnob: CardFocusScope.maybeOf(context) ?? false,
+                        trackColor: playerTokens(context).playerText,
                       ),
                     ),
                   ),
@@ -285,8 +291,9 @@ class _LiveTimelinePainter extends CustomPainter {
 
   /// D-pad focus: draw the shared focus knob instead of the handle (#2383).
   final bool showFocusKnob;
+  final Color trackColor;
 
-  _LiveTimelinePainter({required this.positionFraction, required this.showFocusKnob});
+  _LiveTimelinePainter({required this.positionFraction, required this.showFocusKnob, this.trackColor = Colors.white});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -301,7 +308,7 @@ class _LiveTimelinePainter extends CustomPainter {
         Rect.fromCenter(center: Offset(w / 2, trackY), width: w, height: trackHeight),
         trackRadius,
       ),
-      Paint()..color = Colors.white.withValues(alpha: 0.15),
+      Paint()..color = trackColor.withValues(alpha: 0.15),
     );
 
     if (posX > 0) {
@@ -315,7 +322,7 @@ class _LiveTimelinePainter extends CustomPainter {
     }
 
     if (showFocusKnob) {
-      paintPlayerFocusKnob(canvas, Offset(posX, trackY));
+      paintPlayerFocusKnob(canvas, Offset(posX, trackY), color: trackColor);
       return;
     }
 
@@ -333,5 +340,7 @@ class _LiveTimelinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LiveTimelinePainter oldDelegate) =>
-      positionFraction != oldDelegate.positionFraction || showFocusKnob != oldDelegate.showFocusKnob;
+      positionFraction != oldDelegate.positionFraction ||
+      showFocusKnob != oldDelegate.showFocusKnob ||
+      trackColor != oldDelegate.trackColor;
 }
