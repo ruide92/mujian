@@ -27,9 +27,7 @@ class PairingSubmission {
 /// Result the desktop reports back to the phone so the pairing page can show
 /// either a checkmark or the same error the desktop is showing.
 class PairingOutcome {
-  const PairingOutcome.success()
-    : ok = true,
-      message = null;
+  const PairingOutcome.success() : ok = true, message = null;
 
   const PairingOutcome.failure(this.message) : ok = false;
 

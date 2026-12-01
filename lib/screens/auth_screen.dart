@@ -312,10 +312,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        t.auth.pairTitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                      ),
+                      Text(t.auth.pairTitle, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(
                         t.auth.pairShortHint,
@@ -375,28 +372,26 @@ class _ServerTileState extends State<_ServerTile> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onPressed,
         child: AnimatedContainer(
-        duration: maybeTokens(context)?.fast ?? const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          color: surface,
-          borderRadius: radius,
-          border: Border.all(
-            color: theme.colorScheme.onSurface.withValues(alpha: _hovered ? 0.22 : 0.1),
+          duration: maybeTokens(context)?.fast ?? const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: radius,
+            border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: _hovered ? 0.22 : 0.1)),
           ),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BackendBadge(backend: widget.backend, size: 26),
-            const SizedBox(height: 10),
-            Text(
-              widget.label,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BackendBadge(backend: widget.backend, size: 26),
+              const SizedBox(height: 10),
+              Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
         ),
       ),
     );

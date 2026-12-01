@@ -139,9 +139,7 @@ void main() {
         handler: (_) async => jsonResponse({
           'MediaContainer': {
             'size': 1,
-            'Video': [
-              _plexVideo(transcoding: true, paused: true, location: 'wan'),
-            ],
+            'Video': [_plexVideo(transcoding: true, paused: true, location: 'wan')],
           },
         }),
       );
@@ -230,9 +228,7 @@ void main() {
 
     test('maps ticks, series context, and the parent thumb', () async {
       final client = testJellyfinClient(
-        handler: (_) async => jsonResponse([
-          _jellyfinSession(nowPlaying: _jellyfinEpisode()),
-        ]),
+        handler: (_) async => jsonResponse([_jellyfinSession(nowPlaying: _jellyfinEpisode())]),
       );
       addTearDown(client.close);
 
@@ -254,9 +250,8 @@ void main() {
 
     test('DirectStream is not transcoding', () async {
       final client = testJellyfinClient(
-        handler: (_) async => jsonResponse([
-          _jellyfinSession(playMethod: 'DirectStream', nowPlaying: _jellyfinEpisode()),
-        ]),
+        handler: (_) async =>
+            jsonResponse([_jellyfinSession(playMethod: 'DirectStream', nowPlaying: _jellyfinEpisode())]),
       );
       addTearDown(client.close);
 

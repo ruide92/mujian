@@ -362,11 +362,7 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
 
         return FocusableListTile(
           focusNode: index == 0 ? _firstResultFocusNode : null,
-          title: Text(
-            result.title.isEmpty ? t.common.unknown : result.title,
-            maxLines: 1,
-            overflow: .ellipsis,
-          ),
+          title: Text(result.title.isEmpty ? t.common.unknown : result.title, maxLines: 1, overflow: .ellipsis),
           subtitle: Text(
             result.description,
             maxLines: 1,

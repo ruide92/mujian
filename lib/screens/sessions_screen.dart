@@ -110,10 +110,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
         if (_isLoading && _sessions.isEmpty)
           const SliverFillRemaining(hasScrollBody: false, child: Center(child: CircularProgressIndicator()))
         else if (_sessions.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: _buildEmptyState(colorScheme, tokens),
-          )
+          SliverFillRemaining(hasScrollBody: false, child: _buildEmptyState(colorScheme, tokens))
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -155,11 +152,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppIcon(
-              Symbols.sensors_off_rounded,
-              size: 44,
-              color: colorScheme.onSurface.withValues(alpha: 0.35),
-            ),
+            AppIcon(Symbols.sensors_off_rounded, size: 44, color: colorScheme.onSurface.withValues(alpha: 0.35)),
             const SizedBox(height: 16),
             Text(
               t.sessions.empty,
@@ -172,9 +165,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
             Text(
               t.sessions.emptyHint,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.5),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.5),
             ),
           ],
         ),
@@ -215,10 +206,11 @@ class _SessionTile extends StatelessWidget {
 
   Widget _buildBody(ThemeData theme, ColorScheme colorScheme) {
     final muted = TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant);
-    final meta = [session.userName, session.deviceName, session.clientName]
-        .whereType<String>()
-        .where((part) => part.isNotEmpty)
-        .join(' · ');
+    final meta = [
+      session.userName,
+      session.deviceName,
+      session.clientName,
+    ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,15 +237,12 @@ class _SessionTile extends StatelessWidget {
             if (session.isPaused) const SizedBox(width: 6),
             if (session.playMethod != SessionPlayMethod.unknown)
               _SessionBadge(
-                label: session.playMethod == SessionPlayMethod.transcode
-                    ? t.sessions.transcoding
-                    : t.sessions.direct,
+                label: session.playMethod == SessionPlayMethod.transcode ? t.sessions.transcoding : t.sessions.direct,
                 tone: session.playMethod == SessionPlayMethod.transcode
                     ? const Color(0xFFCC7B19)
                     : colorScheme.onSurfaceVariant,
               ),
-            if (session.playMethod != SessionPlayMethod.unknown && session.videoLabel != null)
-              const SizedBox(width: 6),
+            if (session.playMethod != SessionPlayMethod.unknown && session.videoLabel != null) const SizedBox(width: 6),
             if (session.videoLabel != null)
               Text(session.videoLabel!, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
             if (session.isLocal) ...[
@@ -298,7 +287,10 @@ class _SessionBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: tone.withValues(alpha: 0.5)),
       ),
-      child: Text(label, style: TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w600, color: tone)),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 10, height: 1.2, fontWeight: FontWeight.w600, color: tone),
+      ),
     );
   }
 }

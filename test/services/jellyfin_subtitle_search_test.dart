@@ -141,9 +141,7 @@ void main() {
   });
 
   test('surfaces an auth rejection from the provider route', () async {
-    final client = testJellyfinClient(
-      handler: (_) async => jsonResponse({'error': 'denied'}, status: 401),
-    );
+    final client = testJellyfinClient(handler: (_) async => jsonResponse({'error': 'denied'}, status: 401));
     addTearDown(client.close);
 
     await expectLater(client.searchExternalSubtitles('item-1', language: 'zh'), throwsA(isA<Exception>()));

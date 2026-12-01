@@ -948,11 +948,7 @@ abstract class MediaServerClient {
   /// one (Plex's `title` parameter, used when a release is filed under a name
   /// the provider does not know). Backends that search by their own item
   /// metadata ignore it.
-  Future<List<SubtitleSearchResult>> searchExternalSubtitles(
-    String itemId, {
-    required String language,
-    String? title,
-  });
+  Future<List<SubtitleSearchResult>> searchExternalSubtitles(String itemId, {required String language, String? title});
 
   /// Ask the server to fetch the candidate [result] and attach it to [itemId]
   /// as a new subtitle stream. Returns `true` once the server accepted the

@@ -114,7 +114,11 @@ void main() {
     final sub = session.submissions.listen(submissions.add);
     addTearDown(sub.cancel);
 
-    final response = await send('POST', endpoint(session, '/pair?t=$token'), form: {'kind': 'emby', 'url': ' ', 'user': ''});
+    final response = await send(
+      'POST',
+      endpoint(session, '/pair?t=$token'),
+      form: {'kind': 'emby', 'url': ' ', 'user': ''},
+    );
     expect(response.status, 400);
     await Future<void>.delayed(const Duration(milliseconds: 150));
     expect(submissions, isEmpty);
