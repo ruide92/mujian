@@ -18,6 +18,7 @@ import 'package:plezy/media/media_hub.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_rating.dart';
+import 'package:plezy/media/media_role.dart';
 import 'package:plezy/media/media_version.dart';
 import 'package:plezy/media/media_source_info.dart';
 import 'package:plezy/media/media_server_client.dart';
@@ -3325,6 +3326,211 @@ void main() {
       // empty navigator.
       expect(find.byType(MediaDetailScreen), findsOneWidget);
       expectUnavailable();
+    });
+  });
+
+  // The wide composition and the section bar are the two pieces of the detail
+  // page that only exist off TV, so nothing above this group builds them.
+  group('non-TV detail layout', () {
+    setUp(() => TvDetectionService.debugSetAppleTVOverride(false));
+
+    MediaItem movie() => testMediaItem(
+      id: 'movie_1',
+      backend: MediaBackend.jellyfin,
+      kind: MediaKind.movie,
+      title: 'A Movie',
+      summary: 'A synopsis long enough that the overview section renders and the page scrolls.',
+      year: 2019,
+      durationMs: 7200000,
+      contentRating: 'PG-13',
+      studio: 'Studio Nine',
+      directors: const ['Ada Director'],
+      thumbPath: '/Items/movie_1/Images/Primary',
+      roles: const [MediaRole(tag: 'Lead Actor', role: 'Hero')],
+      serverId: 'server_1',
+      serverName: 'Server',
+    );
+
+    Future<void> pumpDetail(
+      WidgetTester tester,
+      MediaItem item, {
+      required Size size,
+      Map<String, List<MediaItem>> childrenByParent = const {},
+    }) async {
+      await SettingsService.getInstance();
+      // The breakpoint reads MediaQuery, so the surface — not a SizedBox — is
+      // what decides which composition is built.
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = size;
+      addTearDown(() {
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetPhysicalSize();
+      });
+
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      PlexApiCache.initialize(database);
+      JellyfinApiCache.initialize(database);
+      final client = _FakeMediaServerClient(show: item, childrenByParent: childrenByParent);
+      final manager = MultiServerManager()..debugRegisterClientForTesting(client);
+      final provider = testMultiServerProvider(manager);
+      final downloadManager = DownloadManagerService(
+        database: database,
+        storageService: DownloadStorageService.instance,
+        clientResolver: (serverId, {clientScopeId}) => null,
+      )..recoveryFuture = Future<void>.value();
+      final downloads = DownloadProvider.forTesting(downloadManager: downloadManager, database: database);
+      await downloads.ensureInitialized();
+      addTearDown(() async {
+        downloads.dispose();
+        downloadManager.dispose();
+        provider.dispose();
+        manager.dispose();
+        await database.close();
+      });
+
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<MultiServerProvider>.value(value: provider),
+              ChangeNotifierProvider<DownloadProvider>.value(value: downloads),
+            ],
+            child: MaterialApp(
+              theme: monoTheme(MonoPalette.dark),
+              home: withProfileNavigationScope(child: MediaDetailScreen(metadata: item)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    testWidgets('a wide page puts the poster and the facts in a rail', (tester) async {
+      await pumpDetail(tester, movie(), size: const Size(1280, 800));
+
+      expect(find.byKey(const ValueKey('detail_info_rail')), findsOneWidget);
+      // The rail owns the facts now; the trailing block that used to repeat
+      // them below the related rows is gone.
+      expect(find.text('Studio Nine'), findsOneWidget);
+      expect(find.text('Ada Director'), findsOneWidget);
+    });
+
+    testWidgets('a narrow page keeps the single column and the trailing facts', (tester) async {
+      await pumpDetail(tester, movie(), size: const Size(520, 900));
+
+      expect(find.byKey(const ValueKey('detail_info_rail')), findsNothing);
+      expect(find.text('Studio Nine'), findsOneWidget);
+    });
+
+    testWidgets('the section bar appears once the hero scrolls away and jumps to a section', (tester) async {
+      // A show, not a movie: its page is long enough that a jump has somewhere
+      // to go. On a one-screen movie the target section is already visible and
+      // there is nothing to prove.
+      final show = testMediaItem(
+        id: 'show_1',
+        backend: MediaBackend.jellyfin,
+        kind: MediaKind.show,
+        title: 'The Show',
+        summary: 'A synopsis that takes a few lines so the overview section renders.',
+        studio: 'Studio Nine',
+        roles: const [MediaRole(tag: 'Lead Actor', role: 'Hero')],
+        serverId: 'server_1',
+        serverName: 'Server',
+      );
+      final season = testMediaItem(
+        id: 'season_1',
+        backend: MediaBackend.jellyfin,
+        kind: MediaKind.season,
+        title: 'Season 1',
+        index: 1,
+        parentId: show.id,
+        serverId: show.serverId,
+        serverName: show.serverName,
+      );
+      final episodes = [
+        for (var i = 1; i <= 12; i++)
+          testMediaItem(
+            id: 'episode_$i',
+            backend: MediaBackend.jellyfin,
+            kind: MediaKind.episode,
+            title: 'Episode $i',
+            index: i,
+            parentId: season.id,
+            parentIndex: season.index,
+            grandparentId: show.id,
+            serverId: show.serverId,
+            serverName: show.serverName,
+          ),
+      ];
+
+      await pumpDetail(
+        tester,
+        show,
+        size: const Size(1280, 800),
+        childrenByParent: {
+          show.id: [season],
+          season.id: episodes,
+        },
+      );
+
+      expect(find.byKey(const ValueKey('detail_section_bar')), findsNothing);
+
+      // Regression: the chips share a band with the hero title, so they must
+      // never cross it on the way in. Tying the reveal to a fraction of the
+      // hero's height did exactly that — the row appeared a third of the way
+      // down while the title was still sliding past it. Scan the whole reveal
+      // zone at a fine step instead of guessing one offset, so the assertion
+      // cannot pass by stopping just short of the interesting frames.
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first,
+          )
+          .position;
+
+      var sawBar = false;
+      for (var offset = 100.0; offset <= 520.0; offset += 5) {
+        position.jumpTo(offset);
+        await tester.pump();
+        final bar = find.byKey(const ValueKey('detail_section_bar'));
+        if (bar.evaluate().isEmpty) continue;
+        sawBar = true;
+        final barRect = tester.getRect(bar);
+        for (final element in find.byType(Text).evaluate()) {
+          final widget = element.widget as Text;
+          if (widget.data != 'The Show') continue;
+          expect(
+            tester.getRect(find.byWidget(widget).first).overlaps(barRect),
+            isFalse,
+            reason: 'at offset $offset the chips sit on top of the hero title',
+          );
+        }
+      }
+
+      final bar = find.byKey(const ValueKey('detail_section_bar'));
+      expect(sawBar, isTrue, reason: 'scrolling the hero away brings the bar in');
+      expect(bar, findsOneWidget, reason: 'the bar is a shortcut for what the hero no longer shows');
+
+      final castChip = find.descendant(of: bar, matching: find.text(t.discover.cast));
+      expect(castChip, findsOneWidget);
+
+      // Scoped to the scroll view: the chip carries the same label.
+      final castHeader = find.descendant(of: find.byType(CustomScrollView), matching: find.text(t.discover.cast)).first;
+      final before = tester.getTopLeft(castHeader).dy;
+
+      await tester.tap(castChip);
+      // The jump is a post-frame callback that starts a 200ms scroll animation,
+      // so it needs more than one frame to land.
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(
+        tester.getTopLeft(castHeader).dy,
+        lessThan(before),
+        reason: 'tapping the chip scrolls the section it names into view',
+      );
     });
   });
 }

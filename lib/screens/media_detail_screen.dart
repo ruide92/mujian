@@ -354,6 +354,15 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   /// Public input alias — used as the live source of truth until the detail
   /// fetch returns. Holds backend-neutral [MediaItem] data.
   MediaItem get _metadata => _fullMetadata ?? widget.metadata;
+
+  /// Below this width the page stays a single column. A poster rail plus a
+  /// readable measure of text needs roughly a thousand pixels before either
+  /// side stops feeling cramped — the same threshold the home screen uses to
+  /// pick its wide composition.
+  static const double _wideDetailBreakpoint = 1000;
+  static const double _infoRailWidth = 280;
+  static const double _railGap = 32;
+
   List<MediaItem> _seasons = [];
   bool _isLoadingSeasons = false;
   bool _seasonsLoadFailed = false; // the seasons fetch threw (vs. a genuinely empty show)
@@ -2412,6 +2421,181 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     scrollContextToCenter(key.currentContext);
   }
 
+  // ── Section navigation ───────────────────────────────────────────
+
+  /// Jump targets for the section bar, in the same order the D-pad walks them.
+  ///
+  /// Built from the conditions that decide whether a section renders at all, so
+  /// the bar can never offer a jump to something that is not on the page. Two
+  /// sections are absent on purpose: the hero (there is no "back to top" chip
+  /// because the bar only exists once the hero is gone) and the trailing info
+  /// rows on a wide layout (they move into the rail, which is always on screen).
+  List<_DetailSection> _detailSections(MediaItem metadata, {required bool infoRowsInPage}) {
+    return [
+      if (metadata.summary?.isNotEmpty == true) _DetailSection(label: t.discover.overview, anchor: _overviewSectionKey),
+      if (metadata.isShow || metadata.isSeason)
+        _DetailSection(label: t.libraries.groupings.episodes, anchor: _seasonsSectionKey),
+      if (metadata.roles?.isNotEmpty == true) _DetailSection(label: t.discover.cast, anchor: _castSectionKey),
+      if (_extras?.isNotEmpty == true) _DetailSection(label: t.discover.extras, anchor: _extrasSectionKey),
+      if (_relatedHubs.isNotEmpty) _DetailSection(label: t.discover.moreLikeThis, anchor: _relatedHubKeys.first),
+      if (infoRowsInPage && _hasInfoRows) _DetailSection(label: t.common.details, anchor: _infoRowsSectionKey),
+    ];
+  }
+
+  /// Index of the section currently under the bar, for highlighting.
+  ///
+  /// Reads the laid-out positions of the anchors rather than tracking offsets
+  /// per section: the sections live in two different columns on a wide layout,
+  /// so a single "distance scrolled" number cannot describe them, while the
+  /// on-screen position of each anchor still does.
+  int _activeSectionIndex(List<_DetailSection> sections, double threshold) {
+    var active = 0;
+    for (var i = 0; i < sections.length; i++) {
+      final renderObject = sections[i].anchor.currentContext?.findRenderObject();
+      if (renderObject is! RenderBox || !renderObject.attached) continue;
+      if (renderObject.localToGlobal(Offset.zero).dy <= threshold) active = i;
+    }
+    return active;
+  }
+
+  /// Distance from the top of the screen to the bar, and the bar's own height.
+  ///
+  /// The bar keeps clear of the back button, which owns the top-left corner at
+  /// every size; [AppBarBackButton] is 40px tall inside a 8px inset, so a 52px
+  /// offset puts the chips just under it.
+  static const double _sectionBarTopInset = 52;
+  static const double _sectionBarHeight = 36;
+
+  /// The chip row that appears once the hero has scrolled away.
+  ///
+  /// Non-focusable on purpose: it is a shortcut for a pointer, and letting it
+  /// into the traversal order would wedge a row of chips between the back
+  /// button and the Play button for every keyboard and remote user.
+  Widget _buildSectionBar(MediaItem metadata, {required bool infoRowsInPage, required double headerHeight}) {
+    final sections = _detailSections(metadata, infoRowsInPage: infoRowsInPage);
+    if (sections.length < 2) return const SizedBox.shrink();
+
+    final top = MediaQuery.paddingOf(context).top + _sectionBarTopInset;
+    // Reveal the chips exactly as the first section heading reaches them.
+    //
+    // This used to be a fraction of the hero's height, which showed the chips
+    // while the hero title was still crossing the same band — the row landed
+    // on top of the title on the way out of frame. Tying it to the content's
+    // own offset (the header ends at `headerHeight`, the content starts there)
+    // means there is nothing left to collide with by construction, at any
+    // window size.
+    final revealAfter = headerHeight - top - _sectionBarHeight;
+    return Positioned(
+      top: top,
+      left: 0,
+      right: 0,
+      child: ValueListenableBuilder<double>(
+        valueListenable: _scrollOffset,
+        builder: (context, offset, _) {
+          final opacity = ((offset - revealAfter) / 80).clamp(0.0, 1.0);
+          if (opacity <= 0.01) return const SizedBox.shrink();
+          final active = _activeSectionIndex(sections, top + 64);
+          return IgnorePointer(
+            ignoring: opacity < 0.02,
+            child: Opacity(
+              opacity: opacity,
+              child: SizedBox(
+                key: const ValueKey('detail_section_bar'),
+                height: _sectionBarHeight,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  // Clear the back button, which owns the same band.
+                  padding: const EdgeInsets.symmetric(horizontal: 64),
+                  itemCount: sections.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final section = sections[index];
+                    return _DetailSectionChip(
+                      label: section.label,
+                      isActive: index == active,
+                      onTap: () => _scrollSectionIntoView(section.anchor),
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // ── Wide layout ──────────────────────────────────────────────────
+
+  /// The poster rail that turns the wide layout into two columns.
+  ///
+  /// Holds what the page otherwise has nowhere to put on a desktop: the poster
+  /// itself (on a wide screen the hero backdrop is the only art, which says
+  /// "cinematic" but never shows the cover a user recognises in a grid) and the
+  /// dry facts that were previously buried below the related rows, where nobody
+  /// scrolls to find them.
+  Widget _buildInfoRail(BuildContext context, MediaItem metadata) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final serverId = metadata.serverId;
+    final client = serverId == null ? null : context.tryGetMediaClientForServer(ServerId(serverId));
+
+    final facts = <(String, String)>[
+      if (metadata.studio != null) (t.discover.studio, metadata.studio!),
+      if (metadata.directors?.isNotEmpty == true)
+        (metadata.directors!.length > 1 ? t.discover.directors : t.discover.director, metadata.directors!.join(', ')),
+      if (metadata.contentRating != null) (t.discover.rating, formatContentRating(metadata.contentRating!)),
+    ];
+
+    final secondary = [
+      if (metadata.year != null) '${metadata.year}',
+      // A show's runtime lives on its episodes, so the total would be a lie.
+      if (metadata.durationMs != null && !metadata.isShow) formatDurationTextual(metadata.durationMs!),
+    ].join(' · ');
+
+    return Column(
+      key: const ValueKey('detail_info_rail'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: AspectRatio(
+            aspectRatio: 2 / 3,
+            child: OptimizedMediaImage.poster(
+              client: client,
+              imagePath: metadata.thumbPath,
+              width: _infoRailWidth,
+              height: _infoRailWidth * 1.5,
+            ),
+          ),
+        ),
+        if (secondary.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(secondary, style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant)),
+        ],
+        if (facts.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Divider(color: colorScheme.onSurface.withValues(alpha: 0.08), height: 1),
+          const SizedBox(height: 16),
+          for (final (label, value) in facts) ...[
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 0.3,
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(value, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
+            const SizedBox(height: 14),
+          ],
+        ],
+      ],
+    );
+  }
+
   bool get _hasInitialDetailFocusTarget =>
       widget.initialEpisodeId != null || widget.initialSeasonId != null || widget.initialSeasonIndex != null;
 
@@ -3510,6 +3694,9 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
               _heroBottomInset;
     final headerHeight = isTv ? size.height : math.max(size.height * 0.6, heroFloor);
 
+    // Wide layouts get the poster rail; TV has its own composition entirely.
+    final isWideDetail = !isTv && size.width >= _wideDetailBreakpoint;
+
     if (isTv) {
       return _buildTvDetailScreen(context, metadata, _handleMediaDetailBackKey);
     }
@@ -3559,141 +3746,170 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                             isTv ? TvLayoutConstants.horizontalInset : 16,
                             isTv ? 8 : 16,
                           ),
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              // Summary
-                              if (!isTv && metadata.summary != null && metadata.summary!.isNotEmpty) ...[
-                                Text(key: _overviewSectionKey, t.discover.overview, style: sectionTitleStyle),
-                                const SizedBox(height: 12),
-                                CollapsibleText(
-                                  text: metadata.summary!,
-                                  maxLines: isMobile ? 6 : 4,
-                                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
-                                  focusNode: _overviewFocusNode,
-                                  skipTraversal: false,
-                                  onNavigateUp: () {
-                                    _scrollController.animateTo(
-                                      0,
-                                      duration: const Duration(milliseconds: 200),
-                                      curve: Curves.easeOut,
-                                    );
-                                    _playButtonFocusNode.requestFocus();
-                                  },
-                                  onNavigateDown: _focusBelowOverview,
-                                  onNavigateLeft: () {},
-                                  onNavigateRight: () {},
-                                ),
-                                const SizedBox(height: 12),
-                              ],
+                          child: Builder(
+                            builder: (context) {
+                              // The sections themselves are identical in both
+                              // compositions — only their container changes, so
+                              // the D-pad chain (which is driven by focus nodes,
+                              // not by widget order) keeps working unchanged.
+                              final mainColumn = Column(
+                                crossAxisAlignment: .start,
+                                children: [
+                                  // Summary
+                                  if (!isTv && metadata.summary != null && metadata.summary!.isNotEmpty) ...[
+                                    Text(key: _overviewSectionKey, t.discover.overview, style: sectionTitleStyle),
+                                    const SizedBox(height: 12),
+                                    CollapsibleText(
+                                      text: metadata.summary!,
+                                      maxLines: isMobile ? 6 : 4,
+                                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
+                                      focusNode: _overviewFocusNode,
+                                      skipTraversal: false,
+                                      onNavigateUp: () {
+                                        _scrollController.animateTo(
+                                          0,
+                                          duration: const Duration(milliseconds: 200),
+                                          curve: Curves.easeOut,
+                                        );
+                                        _playButtonFocusNode.requestFocus();
+                                      },
+                                      onNavigateDown: _focusBelowOverview,
+                                      onNavigateLeft: () {},
+                                      onNavigateRight: () {},
+                                    ),
+                                    const SizedBox(height: 12),
+                                  ],
 
-                              // Seasons / Episodes (for TV shows and seasons)
-                              if (isShow && !_showEpisodesDirectly) ...[
-                                // Season tabs + inline episodes
-                                if (_isLoadingSeasons)
-                                  _sectionLoading
-                                else if (_seasonsLoadFailed)
-                                  _sectionError(t.messages.seasonsLoadFailed, () => unawaited(_loadSeasons()))
-                                else if (_seasons.isEmpty)
-                                  _sectionEmpty(context, t.messages.noSeasonsFound)
-                                else ...[
-                                  Text(
-                                    key: _seasonsSectionKey,
-                                    t.libraries.groupings.episodes,
-                                    style: sectionTitleStyle,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  _buildSeasonTabs(),
-                                  const SizedBox(height: 16),
-                                  if (_isLoadingSeasonEpisodes)
-                                    _sectionLoading
-                                  else if (_seasonEpisodesFirstPageError && _episodes.isEmpty)
-                                    _sectionError(
-                                      t.messages.episodesLoadFailed,
-                                      () => unawaited(_fetchSeasonEpisodes(_selectedSeasonIndex)),
-                                    )
-                                  else if (_episodes.isNotEmpty)
-                                    _buildEpisodesList()
-                                  else
-                                    _sectionEmpty(context, t.messages.noEpisodesFoundGeneral),
-                                ],
-                                SizedBox(height: isTv ? 24 : 12),
-                              ] else if ((isShow && _showEpisodesDirectly) || metadata.isSeason) ...[
-                                // Server says flatten — existing behavior unchanged
-                                Text(key: _seasonsSectionKey, t.libraries.groupings.episodes, style: sectionTitleStyle),
-                                const SizedBox(height: 12),
-                                if (_isLoadingSeasons || _isLoadingEpisodes)
-                                  _sectionLoading
-                                else if (_allEpisodesPageError && _episodes.isEmpty)
-                                  _sectionError(t.messages.episodesLoadFailed, () => unawaited(_fetchAllEpisodes()))
-                                else if (_episodes.isNotEmpty)
-                                  _buildEpisodesList()
-                                else
-                                  _sectionEmpty(context, t.messages.noEpisodesFoundGeneral),
-                                SizedBox(height: isTv ? 24 : 12),
-                              ],
-
-                              // Cast
-                              if (metadata.roles != null && metadata.roles!.isNotEmpty) ...[
-                                Text(key: _castSectionKey, t.discover.cast, style: sectionTitleStyle),
-                                const SizedBox(height: 12),
-                                _buildCastSection(metadata),
-                                SizedBox(height: isTv ? 24 : 12),
-                              ],
-
-                              // Trailers & Extras Section
-                              if (!widget.isOffline && _extras != null && _extras!.isNotEmpty) ...[
-                                Text(key: _extrasSectionKey, t.discover.extras, style: sectionTitleStyle),
-                                const SizedBox(height: 12),
-                                _buildExtrasSection(),
-                                SizedBox(height: isTv ? 24 : 12),
-                              ],
-
-                              // Related Hubs (Collections, Similar, More From...)
-                              for (int i = 0; i < _relatedHubs.length; i++) ...[
-                                HubSection(
-                                  key: _relatedHubKeys[i],
-                                  hub: _relatedHubs[i],
-                                  focusMemory: _hubFocusMemory,
-                                  icon: _getRelatedHubIcon(_relatedHubs[i]),
-                                  inset: true,
-                                  onVerticalNavigation: (isUp) => _handleRelatedHubNavigation(i, isUp),
-                                ),
-                                // 8 on mobile: an inset HubSection already carries ~2px of internal
-                                // bottom padding and the next section ~2px on top, so 8 lands on the
-                                // same ~12px rhythm as the sections above.
-                                SizedBox(height: isTv ? 28 : 8),
-                              ],
-
-                              // Additional info — wrapped in Focus so DPAD DOWN from the
-                              // last focusable section lands here and scrolls it into view.
-                              if (_hasInfoRows)
-                                Focus(
-                                  focusNode: _infoRowsFocusNode,
-                                  onKeyEvent: _handleInfoRowsKeyEvent,
-                                  child: Column(
-                                    key: _infoRowsSectionKey,
-                                    crossAxisAlignment: .start,
-                                    children: [
-                                      if (metadata.studio != null) ...[
-                                        _buildInfoRow(t.discover.studio, metadata.studio!),
-                                        const SizedBox(height: 12),
-                                      ],
-                                      if (metadata.directors?.isNotEmpty == true) ...[
-                                        _buildInfoRow(
-                                          metadata.directors!.length > 1 ? t.discover.directors : t.discover.director,
-                                          metadata.directors!.join(', '),
-                                        ),
-                                        const SizedBox(height: 12),
-                                      ],
-                                      if (metadata.contentRating != null) ...[
-                                        _buildInfoRow(t.discover.rating, formatContentRating(metadata.contentRating!)),
-                                        const SizedBox(height: 12),
-                                      ],
+                                  // Seasons / Episodes (for TV shows and seasons)
+                                  if (isShow && !_showEpisodesDirectly) ...[
+                                    // Season tabs + inline episodes
+                                    if (_isLoadingSeasons)
+                                      _sectionLoading
+                                    else if (_seasonsLoadFailed)
+                                      _sectionError(t.messages.seasonsLoadFailed, () => unawaited(_loadSeasons()))
+                                    else if (_seasons.isEmpty)
+                                      _sectionEmpty(context, t.messages.noSeasonsFound)
+                                    else ...[
+                                      Text(
+                                        key: _seasonsSectionKey,
+                                        t.libraries.groupings.episodes,
+                                        style: sectionTitleStyle,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      _buildSeasonTabs(),
+                                      const SizedBox(height: 16),
+                                      if (_isLoadingSeasonEpisodes)
+                                        _sectionLoading
+                                      else if (_seasonEpisodesFirstPageError && _episodes.isEmpty)
+                                        _sectionError(
+                                          t.messages.episodesLoadFailed,
+                                          () => unawaited(_fetchSeasonEpisodes(_selectedSeasonIndex)),
+                                        )
+                                      else if (_episodes.isNotEmpty)
+                                        _buildEpisodesList()
+                                      else
+                                        _sectionEmpty(context, t.messages.noEpisodesFoundGeneral),
                                     ],
-                                  ),
-                                ),
-                            ],
+                                    SizedBox(height: isTv ? 24 : 12),
+                                  ] else if ((isShow && _showEpisodesDirectly) || metadata.isSeason) ...[
+                                    // Server says flatten — existing behavior unchanged
+                                    Text(
+                                      key: _seasonsSectionKey,
+                                      t.libraries.groupings.episodes,
+                                      style: sectionTitleStyle,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    if (_isLoadingSeasons || _isLoadingEpisodes)
+                                      _sectionLoading
+                                    else if (_allEpisodesPageError && _episodes.isEmpty)
+                                      _sectionError(t.messages.episodesLoadFailed, () => unawaited(_fetchAllEpisodes()))
+                                    else if (_episodes.isNotEmpty)
+                                      _buildEpisodesList()
+                                    else
+                                      _sectionEmpty(context, t.messages.noEpisodesFoundGeneral),
+                                    SizedBox(height: isTv ? 24 : 12),
+                                  ],
+
+                                  // Cast
+                                  if (metadata.roles != null && metadata.roles!.isNotEmpty) ...[
+                                    Text(key: _castSectionKey, t.discover.cast, style: sectionTitleStyle),
+                                    const SizedBox(height: 12),
+                                    _buildCastSection(metadata),
+                                    SizedBox(height: isTv ? 24 : 12),
+                                  ],
+
+                                  // Trailers & Extras Section
+                                  if (!widget.isOffline && _extras != null && _extras!.isNotEmpty) ...[
+                                    Text(key: _extrasSectionKey, t.discover.extras, style: sectionTitleStyle),
+                                    const SizedBox(height: 12),
+                                    _buildExtrasSection(),
+                                    SizedBox(height: isTv ? 24 : 12),
+                                  ],
+
+                                  // Related Hubs (Collections, Similar, More From...)
+                                  for (int i = 0; i < _relatedHubs.length; i++) ...[
+                                    HubSection(
+                                      key: _relatedHubKeys[i],
+                                      hub: _relatedHubs[i],
+                                      focusMemory: _hubFocusMemory,
+                                      icon: _getRelatedHubIcon(_relatedHubs[i]),
+                                      inset: true,
+                                      onVerticalNavigation: (isUp) => _handleRelatedHubNavigation(i, isUp),
+                                    ),
+                                    // 8 on mobile: an inset HubSection already carries ~2px of internal
+                                    // bottom padding and the next section ~2px on top, so 8 lands on the
+                                    // same ~12px rhythm as the sections above.
+                                    SizedBox(height: isTv ? 28 : 8),
+                                  ],
+
+                                  // Additional info — wrapped in Focus so DPAD DOWN from the
+                                  // last focusable section lands here and scrolls it into view.
+                                  // On a wide layout these facts live in the rail instead, which
+                                  // is always on screen, so repeating them here would be noise.
+                                  if (_hasInfoRows && !isWideDetail)
+                                    Focus(
+                                      focusNode: _infoRowsFocusNode,
+                                      onKeyEvent: _handleInfoRowsKeyEvent,
+                                      child: Column(
+                                        key: _infoRowsSectionKey,
+                                        crossAxisAlignment: .start,
+                                        children: [
+                                          if (metadata.studio != null) ...[
+                                            _buildInfoRow(t.discover.studio, metadata.studio!),
+                                            const SizedBox(height: 12),
+                                          ],
+                                          if (metadata.directors?.isNotEmpty == true) ...[
+                                            _buildInfoRow(
+                                              metadata.directors!.length > 1
+                                                  ? t.discover.directors
+                                                  : t.discover.director,
+                                              metadata.directors!.join(', '),
+                                            ),
+                                            const SizedBox(height: 12),
+                                          ],
+                                          if (metadata.contentRating != null) ...[
+                                            _buildInfoRow(
+                                              t.discover.rating,
+                                              formatContentRating(metadata.contentRating!),
+                                            ),
+                                            const SizedBox(height: 12),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              );
+
+                              if (!isWideDetail) return mainColumn;
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(width: _infoRailWidth, child: _buildInfoRail(context, metadata)),
+                                  const SizedBox(width: _railGap),
+                                  Expanded(child: mainColumn),
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -3746,6 +3962,8 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                     context: context,
                   )!,
                 ),
+                // Section chips, fading in as the hero's action row leaves.
+                _buildSectionBar(metadata, infoRowsInPage: !isWideDetail, headerHeight: headerHeight),
               ],
             ),
           ),
@@ -5085,5 +5303,52 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     }
 
     return Symbols.play_arrow_rounded; // Default play icon
+  }
+}
+
+/// One jump target in the detail page's section bar.
+class _DetailSection {
+  const _DetailSection({required this.label, required this.anchor});
+
+  final String label;
+
+  /// Attached to the section's heading, so [_MediaDetailScreenState
+  /// ._scrollSectionIntoView] lands on the heading rather than on its content.
+  final GlobalKey anchor;
+}
+
+class _DetailSectionChip extends StatelessWidget {
+  const _DetailSectionChip({required this.label, required this.isActive, required this.onTap});
+
+  final String label;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: isActive ? colorScheme.primary : colorScheme.onSurface.withValues(alpha: 0.12),
+      shape: const StadiumBorder(),
+      child: InkWell(
+        // See-through to the traversal order: the bar is a pointer shortcut.
+        canRequestFocus: false,
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isActive ? colorScheme.onPrimary : colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
