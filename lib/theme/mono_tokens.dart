@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 
 MonoTokens tokens(BuildContext context) => Theme.of(context).extension<MonoTokens>()!;
 
+/// Null-safe [tokens] for surfaces that can render outside the app theme —
+/// widget tests with a bare `MaterialApp`, or a dialog hosted by a nested
+/// navigator that never received the extension. Prefer [tokens] in app code.
+MonoTokens? maybeTokens(BuildContext context) => Theme.of(context).extension<MonoTokens>();
+
 /// M3E connected-group geometry for item [index] of a [count]-item group:
 /// large radii on the group's outer corners, small radii between adjacent
 /// items. Pair with `MonoTokens.groupGap` spacing for the hairline gaps.

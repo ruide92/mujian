@@ -149,6 +149,9 @@ class Translations$auth$zh extends Translations$auth$en {
 	@override String get pinCheckRejected => 'Plex PIN 检查被拒绝';
 	@override String get tagline => '把你的片库接进来';
 	@override String get pairTitle => '扫码登录';
+	@override String get chooseServer => '选择你的服务端';
+	@override String get pairShortHint => '在手机上填写，这台设备自动登录';
+	@override String get pairLocalOnly => '仅在同一局域网内有效';
 	@override String get pairSubtitle => '用手机相机扫描二维码，在手机上填写服务器地址和账号，这台设备会自动登录。';
 	@override String get pairWaiting => '等待手机扫码…';
 	@override String get pairConnecting => '已收到手机提交的信息，正在登录…';
@@ -188,6 +191,7 @@ class Translations$common$zh extends Translations$common$en {
 	@override String get connect => '连接';
 	@override String get disconnect => '断开连接';
 	@override String get play => '播放';
+	@override String get details => '详情';
 	@override String get pause => '暂停';
 	@override String get resume => '继续';
 	@override String get error => '错误';
@@ -3447,6 +3451,9 @@ extension on TranslationsZh {
 			'auth.pinCheckRejected' => 'Plex PIN 检查被拒绝',
 			'auth.tagline' => '把你的片库接进来',
 			'auth.pairTitle' => '扫码登录',
+			'auth.chooseServer' => '选择你的服务端',
+			'auth.pairShortHint' => '在手机上填写，这台设备自动登录',
+			'auth.pairLocalOnly' => '仅在同一局域网内有效',
 			'auth.pairSubtitle' => '用手机相机扫描二维码，在手机上填写服务器地址和账号，这台设备会自动登录。',
 			'auth.pairWaiting' => '等待手机扫码…',
 			'auth.pairConnecting' => '已收到手机提交的信息，正在登录…',
@@ -3477,6 +3484,7 @@ extension on TranslationsZh {
 			'common.connect' => '连接',
 			'common.disconnect' => '断开连接',
 			'common.play' => '播放',
+			'common.details' => '详情',
 			'common.pause' => '暂停',
 			'common.resume' => '继续',
 			'common.error' => '错误',
@@ -3904,12 +3912,12 @@ extension on TranslationsZh {
 			'themeEditor.presets' => '预设',
 			'themeEditor.custom' => '自定义',
 			'themeEditor.customEmpty' => '尚未创建',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.editCustom' => '编辑自定义主题',
 			'themeEditor.editCustomDescription' => '自行选择每种颜色',
 			'themeEditor.locked' => '通过主题与图标包解锁',
 			'themeEditor.savedLocked' => '已保存 — 通过主题与图标包解锁',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.title' => '自定义主题',
 			'themeEditor.startFrom' => '从现有主题开始',
 			'themeEditor.startFromDescription' => '从其他主题复制所有颜色',
@@ -4418,12 +4426,12 @@ extension on TranslationsZh {
 			'profiles.borrowLoadFailed' => '无法加载可用连接。请重试。',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => '来自 ${displayName}',
 			'profiles.borrowConnectionBorrowed' => '连接已添加。',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.borrowFailed' => '无法添加连接。',
 			'profiles.incorrectPin' => 'PIN 不正确。',
 			'profiles.incorrectPinTryAgain' => 'PIN 不正确。请重试。',
 			'profiles.sourceProfileMissingParentAccount' => '源用户资料缺少关联的主账户。',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.failedToLoadHomeUsers' => '无法加载您的 Plex Home 用户。请检查网络连接后重试。',
 			'profiles.failedToVerifyPin' => '无法验证 PIN。',
 			'profiles.newProfile' => '新建用户资料',
@@ -4932,12 +4940,12 @@ extension on TranslationsZh {
 			'liveTv.recordingInProgress' => '正在录制',
 			'liveTv.recordingsCount' => ({required Object count}) => '已安排 ${count} 项录制',
 			'liveTv.editRule' => '编辑规则',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.editRuleAction' => '编辑',
 			'liveTv.recordingRuleUpdated' => '录制规则已更新',
 			'liveTv.guideReloadRequested' => '已请求更新节目指南',
 			'liveTv.guideReloadFailed' => '无法刷新节目指南',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.rulesProcessRequested' => '已请求重新评估规则',
 			'liveTv.rulesProcessFailed' => '无法重新评估录制规则',
 			'liveTv.recordShow' => '录制节目',
@@ -5446,12 +5454,12 @@ extension on TranslationsZh {
 			'performanceOverlay.maxLuma' => '最大亮度',
 			'performanceOverlay.minLuma' => '最小亮度',
 			'performanceOverlay.maxCll' => 'MaxCLL',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.maxFall' => 'MaxFALL',
 			'performanceOverlay.cacheUsed' => '已用缓存',
 			'performanceOverlay.cacheLimit' => '缓存限制',
 			'performanceOverlay.speed' => '速度',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.player' => '播放器',
 			'performanceOverlay.memory' => '内存',
 			'performanceOverlay.uiFps' => 'UI FPS',
