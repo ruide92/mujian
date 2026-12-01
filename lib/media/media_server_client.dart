@@ -8,6 +8,7 @@ import '../utils/media_server_http_client.dart' show AbortController, MediaServe
 import '../utils/external_ids.dart';
 import '../utils/watch_state_notifier.dart';
 import 'artist_discography.dart';
+import 'active_session.dart';
 import 'download_resolution.dart';
 import 'ids.dart';
 import 'library_filter_result.dart';
@@ -958,6 +959,17 @@ abstract class MediaServerClient {
   /// request; the fetch itself is asynchronous on every backend, so callers
   /// re-read the track list rather than assume the stream is there on return.
   Future<bool> downloadExternalSubtitle(String itemId, SubtitleSearchResult result);
+
+  /// Server-reported playback sessions — what every account is streaming right
+  /// now, including other people's. Plex answers `/status/sessions`; Jellyfin
+  /// and Emby answer `/Sessions` and include idle clients, which are filtered out
+  /// here so callers only ever see rows that carry a now-playing item.
+  ///
+  /// Read-only and best-effort by contract: a backend that cannot answer returns
+  /// an empty list rather than throwing, because "nobody is watching" and "the
+  /// server did not tell us" render the same and neither is an error the user
+  /// can act on. Genuine auth failures propagate.
+  Future<List<ActiveSession>> fetchActiveSessions();
 }
 
 /// Optional interface for backends whose public server id is not specific

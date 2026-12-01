@@ -90,6 +90,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$metadataEdit$zh_Hant metadataEdit = _Translations$metadataEdit$zh_Hant._(_root);
 	@override late final _Translations$matchScreen$zh_Hant matchScreen = _Translations$matchScreen$zh_Hant._(_root);
 	@override late final _Translations$serverTasks$zh_Hant serverTasks = _Translations$serverTasks$zh_Hant._(_root);
+	@override late final _Translations$sessions$zh_Hant sessions = _Translations$sessions$zh_Hant._(_root);
 	@override late final _Translations$trakt$zh_Hant trakt = _Translations$trakt$zh_Hant._(_root);
 	@override late final _Translations$seerr$zh_Hant seerr = _Translations$seerr$zh_Hant._(_root);
 	@override late final _Translations$services$zh_Hant services = _Translations$services$zh_Hant._(_root);
@@ -2304,6 +2305,23 @@ class _Translations$serverTasks$zh_Hant extends Translations$serverTasks$zh {
 	@override String get title => '伺服器工作';
 	@override String get failedToLoad => '載入工作失敗';
 	@override String get noTasks => '目前沒有執行中的工作';
+}
+
+// Path: sessions
+class _Translations$sessions$zh_Hant extends Translations$sessions$zh {
+	_Translations$sessions$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '正在播放';
+	@override String get empty => '現在沒有人在播放';
+	@override String get emptyHint => '有人開始看的時候，這裡會顯示是誰、在哪台裝置、播到哪裡了。';
+	@override String get transcoding => '轉碼';
+	@override String get direct => '直連';
+	@override String get paused => '已暫停';
+	@override String get localNetwork => '區域網路';
+	@override String get loadFailed => '這台伺服器沒有回應';
 }
 
 // Path: trakt
@@ -5580,6 +5598,14 @@ extension on TranslationsZhHant {
 			'serverTasks.title' => '伺服器工作',
 			'serverTasks.failedToLoad' => '載入工作失敗',
 			'serverTasks.noTasks' => '目前沒有執行中的工作',
+			'sessions.title' => '正在播放',
+			'sessions.empty' => '現在沒有人在播放',
+			'sessions.emptyHint' => '有人開始看的時候，這裡會顯示是誰、在哪台裝置、播到哪裡了。',
+			'sessions.transcoding' => '轉碼',
+			'sessions.direct' => '直連',
+			'sessions.paused' => '已暫停',
+			'sessions.localNetwork' => '區域網路',
+			'sessions.loadFailed' => '這台伺服器沒有回應',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => '已連線',
 			'trakt.connectedAs' => ({required Object username}) => '已以 @${username} 身分連線',

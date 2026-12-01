@@ -89,6 +89,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final Translations$metadataEdit$zh metadataEdit = Translations$metadataEdit$zh.internal(_root);
 	@override late final Translations$matchScreen$zh matchScreen = Translations$matchScreen$zh.internal(_root);
 	@override late final Translations$serverTasks$zh serverTasks = Translations$serverTasks$zh.internal(_root);
+	@override late final Translations$sessions$zh sessions = Translations$sessions$zh.internal(_root);
 	@override late final Translations$trakt$zh trakt = Translations$trakt$zh.internal(_root);
 	@override late final Translations$seerr$zh seerr = Translations$seerr$zh.internal(_root);
 	@override late final Translations$services$zh services = Translations$services$zh.internal(_root);
@@ -2303,6 +2304,23 @@ class Translations$serverTasks$zh extends Translations$serverTasks$en {
 	@override String get title => '服务器任务';
 	@override String get failedToLoad => '加载任务失败';
 	@override String get noTasks => '没有正在运行的任务';
+}
+
+// Path: sessions
+class Translations$sessions$zh extends Translations$sessions$en {
+	Translations$sessions$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '正在播放';
+	@override String get empty => '现在没有人在播放';
+	@override String get emptyHint => '有人开始看的时候，这里会显示是谁、在哪台设备、播到了哪里。';
+	@override String get transcoding => '转码';
+	@override String get direct => '直连';
+	@override String get paused => '已暂停';
+	@override String get localNetwork => '局域网';
+	@override String get loadFailed => '这台服务器没有响应';
 }
 
 // Path: trakt
@@ -5579,6 +5597,14 @@ extension on TranslationsZh {
 			'serverTasks.title' => '服务器任务',
 			'serverTasks.failedToLoad' => '加载任务失败',
 			'serverTasks.noTasks' => '没有正在运行的任务',
+			'sessions.title' => '正在播放',
+			'sessions.empty' => '现在没有人在播放',
+			'sessions.emptyHint' => '有人开始看的时候，这里会显示是谁、在哪台设备、播到了哪里。',
+			'sessions.transcoding' => '转码',
+			'sessions.direct' => '直连',
+			'sessions.paused' => '已暂停',
+			'sessions.localNetwork' => '局域网',
+			'sessions.loadFailed' => '这台服务器没有响应',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => '已连接',
 			'trakt.connectedAs' => ({required Object username}) => '已以 @${username} 身份连接',

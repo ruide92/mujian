@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
+import '../media/active_session.dart';
 import '../media/chapter_marker_classifier.dart';
 import '../media/artist_discography.dart';
 import '../media/download_resolution.dart';
@@ -1568,6 +1569,100 @@ class PlexClient
       hearingImpaired: row.hearingImpaired,
       forced: row.forced,
     );
+  }
+
+  @override
+  Future<List<ActiveSession>> fetchActiveSessions() async {
+    if (isOfflineMode) return const [];
+    final response = await _http.get('/status/sessions');
+    throwIfHttpError(response);
+    final container = _getMediaContainer(response);
+    if (container == null) return const [];
+
+    // A session node is `Video` for anything with a picture and `Track` for
+    // music; Plex puts both at the container root and keeps `size` counting
+    // them together.
+    final sessions = <ActiveSession>[];
+    for (final key in const ['Video', 'Track']) {
+      final nodes = container[key];
+      if (nodes is! List) continue;
+      for (final node in nodes) {
+        if (node is! Map<String, dynamic>) continue;
+        final session = _sessionFromPlex(node);
+        if (session != null) sessions.add(session);
+      }
+    }
+    return sessions;
+  }
+
+  /// Fold one `/status/sessions` entry into the neutral shape.
+  ///
+  /// Plex spreads the answer across four nested objects — `User`, `Player`,
+  /// `Session`, and an optional `TranscodeSession` — and reports durations in
+  /// milliseconds stringly-typed, so every read here is tolerant.
+  ActiveSession? _sessionFromPlex(Map<String, dynamic> node) {
+    final player = node['Player'];
+    final user = node['User'];
+    final session = node['Session'];
+    final playerMap = player is Map<String, dynamic> ? player : const <String, dynamic>{};
+    final userMap = user is Map<String, dynamic> ? user : const <String, dynamic>{};
+    final sessionMap = session is Map<String, dynamic> ? session : const <String, dynamic>{};
+
+    final ratingKey = node['ratingKey']?.toString();
+    final userName = _trimmed(userMap['title']) ?? _trimmed(userMap['name']);
+    final deviceName = _trimmed(playerMap['title']) ?? _trimmed(playerMap['device']);
+    final clientName = _trimmed(playerMap['product']) ?? _trimmed(playerMap['platform']);
+
+    // `Session.id` is what Plex's own "stop playback" route takes. When a server
+    // omits it, fall back to a stable composite so the row is still addressable
+    // enough to identify — nothing consumes it yet.
+    final id = _trimmed(sessionMap['id']) ?? _trimmed(playerMap['machineIdentifier']) ?? '$ratingKey:$userName';
+    if (id.isEmpty) return null;
+
+    final grandparent = _trimmed(node['grandparentTitle']);
+    final parent = _trimmed(node['parentTitle']);
+    final subtitle = [grandparent, parent].where((s) => s != null && s.isNotEmpty).join(' · ');
+
+    final media = node['Media'];
+    final firstMedia = media is List && media.isNotEmpty && media.first is Map<String, dynamic>
+        ? media.first as Map<String, dynamic>
+        : const <String, dynamic>{};
+
+    final transcoding = node['TranscodeSession'] != null;
+
+    return ActiveSession(
+      serverId: serverId,
+      serverName: serverName,
+      id: id,
+      userName: userName,
+      deviceName: deviceName,
+      clientName: clientName,
+      title: _trimmed(node['title']),
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      itemId: ratingKey,
+      artworkPath: _trimmed(node['thumb']) ?? _trimmed(node['grandparentThumb']),
+      position: Duration(milliseconds: flexibleIntOrZero(node['viewOffset'])),
+      duration: Duration(milliseconds: flexibleIntOrZero(node['duration'])),
+      isPaused: _trimmed(playerMap['state']) == 'paused',
+      playMethod: transcoding ? SessionPlayMethod.transcode : SessionPlayMethod.direct,
+      videoLabel: _plexResolutionLabel(_trimmed(firstMedia['videoResolution'])),
+      isLocal: _trimmed(sessionMap['location']) == 'lan',
+    );
+  }
+
+  static String? _trimmed(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Plex reports a bare height (`1080`, `4k`); label it the way the rest of the
+  /// app does.
+  static String? _plexResolutionLabel(String? raw) {
+    if (raw == null) return null;
+    if (raw.toLowerCase() == '4k') return '4K';
+    if (raw.endsWith('p') || raw.endsWith('i')) return raw;
+    return '${raw}p';
   }
 
   /// Search across all libraries including individually shared items.

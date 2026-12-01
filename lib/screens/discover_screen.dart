@@ -70,6 +70,7 @@ import '../watch_together/watch_together.dart';
 import '../providers/companion_remote_provider.dart';
 import '../widgets/companion_remote/remote_session_dialog.dart';
 import 'companion_remote/mobile_remote_screen.dart';
+import 'sessions_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
@@ -734,6 +735,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   @override
   void manualRefresh() => unawaited(_refreshFromToolbar());
 
+  /// Pushed rather than given its own tab: "who is using the server" is a
+  /// question you ask occasionally, not a destination you live in, and an eighth
+  /// bottom-bar slot would crowd out the six that people do live in.
+  void _openSessions() {
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SessionsScreen()));
+  }
+
   Future<void> _refreshFromToolbar() async {
     final outcome = await _discover.refreshNow();
     if (!mounted) return;
@@ -1008,6 +1016,17 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                             ),
                           ),
                       ],
+                    ),
+                  ),
+                  // Now Playing — what every server is streaming right now.
+                  // Unlike Server Tasks below, this is not gated on a Plex
+                  // server being online: both backends answer the session list.
+                  FocusableAction(
+                    onPressed: _openSessions,
+                    child: IconButton(
+                      icon: const AppIcon(Symbols.sensors_rounded),
+                      tooltip: t.sessions.title,
+                      onPressed: _openSessions,
                     ),
                   ),
                   // Server Tasks — Plex-only (`/activities` API has no

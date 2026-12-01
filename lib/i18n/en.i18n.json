@@ -2399,6 +2399,16 @@
     "failedToLoad": "Failed to load tasks",
     "noTasks": "No tasks running"
   },
+  "sessions": {
+    "title": "Now Playing",
+    "empty": "Nothing is playing right now",
+    "emptyHint": "When someone starts a stream, this shows who is watching, on which device, and how far in.",
+    "transcoding": "Transcoding",
+    "direct": "Direct",
+    "paused": "Paused",
+    "localNetwork": "LAN",
+    "loadFailed": "Could not read this server"
+  },
   "trakt": {
     "title": "Trakt",
     "connected": "Connected",

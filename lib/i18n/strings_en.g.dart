@@ -90,6 +90,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$metadataEdit$en metadataEdit = Translations$metadataEdit$en.internal(_root);
 	late final Translations$matchScreen$en matchScreen = Translations$matchScreen$en.internal(_root);
 	late final Translations$serverTasks$en serverTasks = Translations$serverTasks$en.internal(_root);
+	late final Translations$sessions$en sessions = Translations$sessions$en.internal(_root);
 	late final Translations$trakt$en trakt = Translations$trakt$en.internal(_root);
 	late final Translations$seerr$en seerr = Translations$seerr$en.internal(_root);
 	late final Translations$services$en services = Translations$services$en.internal(_root);
@@ -5767,6 +5768,39 @@ class Translations$serverTasks$en {
 	String get noTasks => 'No tasks running';
 }
 
+// Path: sessions
+class Translations$sessions$en {
+	Translations$sessions$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Now Playing'
+	String get title => 'Now Playing';
+
+	/// en: 'Nothing is playing right now'
+	String get empty => 'Nothing is playing right now';
+
+	/// en: 'When someone starts a stream, this shows who is watching, on which device, and how far in.'
+	String get emptyHint => 'When someone starts a stream, this shows who is watching, on which device, and how far in.';
+
+	/// en: 'Transcoding'
+	String get transcoding => 'Transcoding';
+
+	/// en: 'Direct'
+	String get direct => 'Direct';
+
+	/// en: 'Paused'
+	String get paused => 'Paused';
+
+	/// en: 'LAN'
+	String get localNetwork => 'LAN';
+
+	/// en: 'Could not read this server'
+	String get loadFailed => 'Could not read this server';
+}
+
 // Path: trakt
 class Translations$trakt$en {
 	Translations$trakt$en.internal(this._root);
@@ -10353,6 +10387,14 @@ extension on Translations {
 			'serverTasks.title' => 'Server Tasks',
 			'serverTasks.failedToLoad' => 'Failed to load tasks',
 			'serverTasks.noTasks' => 'No tasks running',
+			'sessions.title' => 'Now Playing',
+			'sessions.empty' => 'Nothing is playing right now',
+			'sessions.emptyHint' => 'When someone starts a stream, this shows who is watching, on which device, and how far in.',
+			'sessions.transcoding' => 'Transcoding',
+			'sessions.direct' => 'Direct',
+			'sessions.paused' => 'Paused',
+			'sessions.localNetwork' => 'LAN',
+			'sessions.loadFailed' => 'Could not read this server',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => 'Connected',
 			'trakt.connectedAs' => ({required Object username}) => 'Connected as @${username}',
