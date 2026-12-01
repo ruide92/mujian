@@ -130,6 +130,14 @@ class SeerrMediaInfo {
   @JsonKey(name: 'status4k')
   final int? status4kCode;
 
+  /// The `GET /request` listing nests the catalog title here, unlike the
+  /// `/movie/{id}` mediaInfo this model was first written for. Seerr ignores
+  /// fields an endpoint does not send, so both shapes parse.
+  final String? title;
+  final String? name;
+  final String? posterPath;
+  final String? mediaType;
+
   /// TV only: per-season availability.
   final List<SeerrSeasonInfo>? seasons;
 
@@ -143,6 +151,10 @@ class SeerrMediaInfo {
     this.tvdbId,
     this.statusCode,
     this.status4kCode,
+    this.title,
+    this.name,
+    this.posterPath,
+    this.mediaType,
     this.seasons,
     this.requests,
   });

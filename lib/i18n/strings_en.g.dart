@@ -5980,6 +5980,42 @@ class Translations$seerr$en {
 	/// en: 'Couldn't load request options'
 	String get requestsLoadFailed => 'Couldn\'t load request options';
 
+	/// en: 'My requests'
+	String get requests => 'My requests';
+
+	/// en: 'Track what you asked for and what is ready'
+	String get requestsSubtitle => 'Track what you asked for and what is ready';
+
+	/// en: 'No requests yet'
+	String get requestsEmpty => 'No requests yet';
+
+	/// en: 'Titles you request from Seerr will show up here with their current status.'
+	String get requestsEmptyHint => 'Titles you request from Seerr will show up here with their current status.';
+
+	/// en: 'Load more'
+	String get requestsLoadMore => 'Load more';
+
+	/// en: 'Couldn't load your requests'
+	String get requestsListLoadFailed => 'Couldn\'t load your requests';
+
+	/// en: 'Seasons ${seasons}'
+	String requestsSeasons({required Object seasons}) => 'Seasons ${seasons}';
+
+	/// en: 'Pending'
+	String get requestStatusPending => 'Pending';
+
+	/// en: 'Approved'
+	String get requestStatusApproved => 'Approved';
+
+	/// en: 'Declined'
+	String get requestStatusDeclined => 'Declined';
+
+	/// en: 'Failed'
+	String get requestStatusFailed => 'Failed';
+
+	/// en: 'Completed'
+	String get requestStatusCompleted => 'Completed';
+
 	/// en: 'Everything is already available or requested.'
 	String get nothingToRequest => 'Everything is already available or requested.';
 
@@ -10497,6 +10533,18 @@ extension on Translations {
 			'seerr.requestSubmitted' => 'Request submitted',
 			'seerr.requestFailed' => ({required Object error}) => 'Request failed: ${error}',
 			'seerr.requestsLoadFailed' => 'Couldn\'t load request options',
+			'seerr.requests' => 'My requests',
+			'seerr.requestsSubtitle' => 'Track what you asked for and what is ready',
+			'seerr.requestsEmpty' => 'No requests yet',
+			'seerr.requestsEmptyHint' => 'Titles you request from Seerr will show up here with their current status.',
+			'seerr.requestsLoadMore' => 'Load more',
+			'seerr.requestsListLoadFailed' => 'Couldn\'t load your requests',
+			'seerr.requestsSeasons' => ({required Object seasons}) => 'Seasons ${seasons}',
+			'seerr.requestStatusPending' => 'Pending',
+			'seerr.requestStatusApproved' => 'Approved',
+			'seerr.requestStatusDeclined' => 'Declined',
+			'seerr.requestStatusFailed' => 'Failed',
+			'seerr.requestStatusCompleted' => 'Completed',
 			'seerr.nothingToRequest' => 'Everything is already available or requested.',
 			'seerr.statusAvailable' => 'Available',
 			'seerr.statusPartiallyAvailable' => 'Partially available',

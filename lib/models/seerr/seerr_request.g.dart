@@ -16,7 +16,19 @@ SeerrRequest _$SeerrRequestFromJson(Map<String, dynamic> json) => SeerrRequest(
   seasons: (json['seasons'] as List<dynamic>?)
       ?.map((e) => SeerrRequestSeason.fromJson(e as Map<String, dynamic>))
       .toList(),
+  requestedBy: json['requestedBy'] == null
+      ? null
+      : SeerrRequester.fromJson(json['requestedBy'] as Map<String, dynamic>),
+  createdAt: _parseCreatedAt(json['createdAt']),
 );
+
+SeerrRequester _$SeerrRequesterFromJson(Map<String, dynamic> json) =>
+    SeerrRequester(
+      id: (json['id'] as num?)?.toInt(),
+      displayName: json['displayName'] as String?,
+      username: json['username'] as String?,
+      avatar: json['avatar'] as String?,
+    );
 
 SeerrRequestSeason _$SeerrRequestSeasonFromJson(Map<String, dynamic> json) =>
     SeerrRequestSeason(seasonNumber: (json['seasonNumber'] as num).toInt());

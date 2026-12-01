@@ -2394,6 +2394,18 @@ class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	@override String get requestSubmitted => '請求已送出';
 	@override String requestFailed({required Object error}) => '請求失敗：${error}';
 	@override String get requestsLoadFailed => '無法載入請求選項';
+	@override String get requests => '我的請求';
+	@override String get requestsSubtitle => '查看已提出請求與目前進度';
+	@override String get requestsEmpty => '還沒有請求';
+	@override String get requestsEmptyHint => '從 Seerr 提出的內容會顯示在這裡，並標註目前狀態。';
+	@override String get requestsLoadMore => '載入更多';
+	@override String get requestsListLoadFailed => '無法載入我的請求';
+	@override String requestsSeasons({required Object seasons}) => '第 ${seasons} 季';
+	@override String get requestStatusPending => '待處理';
+	@override String get requestStatusApproved => '已核准';
+	@override String get requestStatusDeclined => '已拒絕';
+	@override String get requestStatusFailed => '失敗';
+	@override String get requestStatusCompleted => '已完成';
 	@override String get nothingToRequest => '所有內容皆已可用或已提出請求。';
 	@override String get statusAvailable => '可用';
 	@override String get statusPartiallyAvailable => '部分可用';
@@ -5676,6 +5688,18 @@ extension on TranslationsZhHant {
 			'seerr.requestSubmitted' => '請求已送出',
 			'seerr.requestFailed' => ({required Object error}) => '請求失敗：${error}',
 			'seerr.requestsLoadFailed' => '無法載入請求選項',
+			'seerr.requests' => '我的請求',
+			'seerr.requestsSubtitle' => '查看已提出請求與目前進度',
+			'seerr.requestsEmpty' => '還沒有請求',
+			'seerr.requestsEmptyHint' => '從 Seerr 提出的內容會顯示在這裡，並標註目前狀態。',
+			'seerr.requestsLoadMore' => '載入更多',
+			'seerr.requestsListLoadFailed' => '無法載入我的請求',
+			'seerr.requestsSeasons' => ({required Object seasons}) => '第 ${seasons} 季',
+			'seerr.requestStatusPending' => '待處理',
+			'seerr.requestStatusApproved' => '已核准',
+			'seerr.requestStatusDeclined' => '已拒絕',
+			'seerr.requestStatusFailed' => '失敗',
+			'seerr.requestStatusCompleted' => '已完成',
 			'seerr.nothingToRequest' => '所有內容皆已可用或已提出請求。',
 			'seerr.statusAvailable' => '可用',
 			'seerr.statusPartiallyAvailable' => '部分可用',

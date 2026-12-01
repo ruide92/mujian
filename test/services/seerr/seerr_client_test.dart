@@ -1615,4 +1615,107 @@ void main() {
       );
     });
   });
+
+  group('SeerrClient.getRequests', () {
+    SeerrClient clientWith(MockClient mock) {
+      final client = SeerrClient(
+        _session(),
+        onSessionInvalidated: () {},
+        authService: SeerrAuthService(httpClientFactory: () => mock),
+        httpClient: mock,
+      );
+      addTearDown(client.dispose);
+      return client;
+    }
+
+    Map<String, dynamic> requestRow() => {
+      'id': 42,
+      'status': 2,
+      'is4k': false,
+      'createdAt': '2026-11-30T10:20:30.000Z',
+      'requestedBy': {'id': 7, 'displayName': 'Alice', 'username': 'alice'},
+      'media': {'tmdbId': 123, 'mediaType': 'tv', 'title': 'The Show', 'posterPath': '/poster.jpg'},
+      'seasons': [
+        {'seasonNumber': 1},
+        {'seasonNumber': 2},
+      ],
+    };
+
+    test("asks for this account's requests with take/skip paging", () async {
+      late Uri seen;
+      final client = clientWith(
+        MockClient((request) async {
+          seen = request.url;
+          return _json({
+            'pageInfo': {'page': 1, 'pages': 1, 'total': 1},
+            'results': [requestRow()],
+          });
+        }),
+      );
+
+      final page = await client.getRequests();
+      expect(seen.path, '/api/v1/request');
+      expect(seen.queryParameters['requestedBy'], '7');
+      expect(seen.queryParameters['take'], '20');
+      expect(seen.queryParameters['skip'], '0');
+      expect(page.items.single.id, 42);
+    });
+
+    test('maps status, title, requester, date and seasons', () async {
+      final client = clientWith(
+        MockClient(
+          (_) async => _json({
+            'pageInfo': {'page': 1, 'pages': 1, 'total': 1},
+            'results': [requestRow()],
+          }),
+        ),
+      );
+
+      final request = (await client.getRequests()).items.single;
+      expect(request.status, SeerrRequestStatus.approved);
+      expect(request.media?.title, 'The Show');
+      expect(request.media?.mediaType, 'tv');
+      expect(request.media?.posterPath, '/poster.jpg');
+      expect(request.requestedBy?.label, 'Alice');
+      expect(request.createdAt, isNotNull);
+      expect(request.seasons?.map((s) => s.seasonNumber).toList(), [1, 2]);
+    });
+
+    test('page two skips the first page and reports more when the total says so', () async {
+      late Uri seen;
+      final client = clientWith(
+        MockClient((request) async {
+          seen = request.url;
+          // An older Jellyseerr build omits pageInfo entirely.
+          return _json({
+            'results': [requestRow()],
+            'totalResults': 45,
+          });
+        }),
+      );
+
+      final page = await client.getRequests(page: 2, take: 20);
+      expect(seen.queryParameters['skip'], '20');
+      expect(page.hasMore, isTrue);
+      expect(page.totalResults, 45);
+    });
+
+    test('rows that cannot be parsed are dropped, not fatal', () async {
+      final client = clientWith(
+        MockClient(
+          (_) async => _json({
+            'results': [
+              requestRow(),
+              {'nonsense': true},
+              17,
+            ],
+          }),
+        ),
+      );
+
+      final page = await client.getRequests();
+      expect(page.items.length, 1);
+      expect(page.hasMore, isFalse);
+    });
+  });
 }

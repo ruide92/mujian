@@ -192,6 +192,45 @@ class SeerrClient {
     });
   }
 
+  // ---------- Requests ----------
+
+  /// `GET /request` — the requests this account made, newest first.
+  ///
+  /// The listing uses `take`/`skip` rather than TMDB's `page`, and answers
+  /// `{pageInfo: {page, pages, total}, results}`. [SeerrPage] understands that
+  /// shape, but older Jellyseerr builds omit `pageInfo`, so page numbers are
+  /// derived from `take` and the total when they are missing.
+  Future<SeerrPage<SeerrRequest>> getRequests({int page = 1, int take = 20}) async {
+    final data = await _request(
+      'GET',
+      '/request',
+      query: {'take': take, 'skip': (page - 1) * take, 'sort': 'added', 'requestedBy': session.userId},
+    );
+    if (data is! Map<String, dynamic>) return const SeerrPage(items: [], hasMore: false);
+
+    final rawResults = data['results'];
+    final items = <SeerrRequest>[];
+    if (rawResults is List) {
+      for (final row in rawResults) {
+        if (row is! Map<String, dynamic>) continue;
+        try {
+          items.add(SeerrRequest.fromJson(row));
+        } catch (_) {
+          // One malformed row from a Jellyseerr build must not blank the whole
+          // list — the other requests are still useful.
+        }
+      }
+    }
+
+    final info = data['pageInfo'];
+    final infoMap = info is Map<String, dynamic> ? info : const <String, dynamic>{};
+    final total = ((infoMap['total'] ?? data['totalResults']) as num?)?.toInt();
+    final pages =
+        ((infoMap['pages'] ?? infoMap['totalPages']) as num?)?.toInt() ??
+        (total == null ? page : (total / take).ceil());
+    return SeerrPage(items: items, hasMore: page < (pages < 1 ? 1 : pages), totalResults: total);
+  }
+
   // ---------- Details ----------
 
   Future<SeerrDetails> getMovie(int tmdbId) => _details('/movie/$tmdbId');

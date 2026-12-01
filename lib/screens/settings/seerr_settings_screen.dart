@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../i18n/strings.g.dart';
 import '../../models/seerr/seerr_session.dart';
 import '../../providers/seerr_account_provider.dart';
+import '../../screens/seerr_requests_screen.dart';
 import '../../utils/dialogs.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/focusable_list_tile.dart';
@@ -67,6 +68,18 @@ class SeerrSettingsScreen extends StatelessWidget {
                   leading: const AppIcon(Symbols.dns_rounded, fill: 1),
                   title: Text(session.instanceLabel.isNotEmpty ? session.instanceLabel : t.seerr.instance),
                   subtitle: Text(session.baseUrl),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            SettingsGroup(
+              children: [
+                FocusableListTile(
+                  leading: const AppIcon(Symbols.list_alt_rounded, fill: 1),
+                  title: Text(t.seerr.requests),
+                  subtitle: Text(t.seerr.requestsSubtitle),
+                  trailing: const AppIcon(Symbols.chevron_right_rounded),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SeerrRequestsScreen())),
                 ),
               ],
             ),
