@@ -275,7 +275,7 @@ class _DefaultIconPreview extends StatelessWidget {
         : _androidDayFill;
     return ColoredBox(
       color: fill,
-      child: SvgPicture.asset('assets/plezy_adaptive_foreground.svg', fit: BoxFit.contain),
+      child: SvgPicture.asset('assets/mujian_adaptive_foreground.svg', fit: BoxFit.contain),
     );
   }
 }
