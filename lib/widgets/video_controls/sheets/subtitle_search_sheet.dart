@@ -9,7 +9,7 @@ import '../../../focus/focusable_text_field.dart';
 import '../../../focus/input_mode_tracker.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../mixins/controller_disposer_mixin.dart';
-import '../../../models/plex/plex_subtitle_search_result.dart';
+import '../../../media/subtitle_search_result.dart';
 import '../../../services/settings_service.dart';
 import '../../../utils/error_message_utils.dart';
 import '../../../utils/language_codes.dart';
@@ -58,7 +58,7 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
   final _firstResultFocusNode = FocusNode(debugLabel: 'SubtitleSearch_firstResult');
   Timer? _debounceTimer;
 
-  List<PlexSubtitleSearchResult>? _results;
+  List<SubtitleSearchResult>? _results;
   bool _isSearching = false;
   String? _error;
   String? _downloadingKey;
@@ -103,7 +103,7 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
     });
 
     try {
-      final client = context.tryGetPlexClientForServer(ServerId(widget.serverId));
+      final client = context.tryGetMediaClientForServer(ServerId(widget.serverId));
       if (client == null) {
         if (!mounted || generation != _searchGeneration) return;
         setState(() => _isSearching = false);
@@ -111,7 +111,7 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
       }
       final title = _titleController.text.trim();
       final language = _languageCode;
-      final results = await client.searchSubtitles(
+      final results = await client.searchExternalSubtitles(
         widget.ratingKey,
         language: language,
         title: title.isEmpty ? null : title,
@@ -179,26 +179,18 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
     _search();
   }
 
-  Future<void> _downloadSubtitle(PlexSubtitleSearchResult result) async {
+  Future<void> _downloadSubtitle(SubtitleSearchResult result) async {
     if (_downloadingKey != null) return;
-    setState(() => _downloadingKey = result.key);
+    setState(() => _downloadingKey = result.id);
 
     try {
-      final client = context.tryGetPlexClientForServer(ServerId(widget.serverId));
+      final client = context.tryGetMediaClientForServer(ServerId(widget.serverId));
       if (client == null) {
         if (!mounted) return;
         setState(() => _downloadingKey = null);
         return;
       }
-      final success = await client.downloadSubtitle(
-        widget.ratingKey,
-        key: result.key,
-        codec: result.codec ?? 'srt',
-        language: result.languageCode ?? _languageCode,
-        hearingImpaired: result.hearingImpaired,
-        forced: result.forced,
-        providerTitle: result.providerTitle ?? '',
-      );
+      final success = await client.downloadExternalSubtitle(widget.ratingKey, result);
 
       if (!mounted) return;
 
@@ -344,7 +336,7 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
       itemCount: _results!.length,
       itemBuilder: (context, index) {
         final result = _results![index];
-        final isDownloading = _downloadingKey == result.key;
+        final isDownloading = _downloadingKey == result.id;
         final colorScheme = Theme.of(context).colorScheme;
 
         Widget? trailing;
@@ -370,9 +362,13 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
 
         return FocusableListTile(
           focusNode: index == 0 ? _firstResultFocusNode : null,
-          title: Text(result.title ?? result.displayTitle ?? t.common.unknown, maxLines: 1, overflow: .ellipsis),
+          title: Text(
+            result.title.isEmpty ? t.common.unknown : result.title,
+            maxLines: 1,
+            overflow: .ellipsis,
+          ),
           subtitle: Text(
-            result.displayTitle ?? '',
+            result.description,
             maxLines: 1,
             overflow: .ellipsis,
             style: TextStyle(color: colorScheme.onSurfaceVariant),

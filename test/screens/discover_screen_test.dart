@@ -600,7 +600,11 @@ void main() {
     TvDetectionService.debugSetAppleTVOverride(false);
     await SettingsService.getInstance();
     tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(1280, 720);
+    // Phone-width viewport: the autoplaying hero is the narrow-screen first
+    // screen now. From 720 logical pixels up the home opens on the Bento header
+    // instead (see the wide-layout test below), so asserting hero behaviour on a
+    // 1280-wide viewport would be asserting a layout that no longer exists.
+    tester.view.physicalSize = const Size(640, 960);
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
       tester.view.resetPhysicalSize();
@@ -683,8 +687,8 @@ void main() {
                 sideNavigationWidth: SideNavigationRailState.expandedWidth,
                 reservedSideNavigationWidth: SideNavigationRailState.tvCollapsedWidth,
                 foregroundLeft: 0,
-                foregroundWidth: 1280,
-                viewportWidth: 1280,
+                foregroundWidth: 640,
+                viewportWidth: 640,
                 child: const DiscoverScreen(),
               ),
             ),

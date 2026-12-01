@@ -245,7 +245,12 @@ class HomeBentoHeader extends StatelessWidget {
     return _PressableCard(
       radius: BorderRadius.circular(maybeTokens(context)?.radiusMd ?? 12),
       semanticLabel: item.displayTitle,
-      onTap: () => onPlay(item),
+      // Tiles open the item rather than resuming it. The promoted card is the
+      // play affordance; a third-of-a-column tile is too small a target to drop
+      // someone straight into playback, and the detail page is one click from
+      // playing anyway. Long-press stays the "remove from Continue Watching"
+      // escape hatch.
+      onTap: () => onOpenDetail(item),
       onLongPress: onRemove == null ? null : () => onRemove!(item),
       child: Stack(
         fit: StackFit.expand,

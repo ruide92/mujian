@@ -212,18 +212,19 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       ratingKey: widget.metadata.id,
       mediaTitle: widget.metadata.title,
       onSubtitleDownloaded: _onSubtitleDownloaded,
-      // Plex proxies OpenSubtitles via its server-side plugin; Jellyfin
-      // doesn't expose an equivalent so the Search Subtitles tile is hidden
-      // for Jellyfin items. The check uses the registered client type for
-      // this metadata's serverId.
-      subtitleSearchSupported: _isPlexBackedMetadata(),
+      // Every backend reaches a server-side subtitle provider through its own
+      // route — Plex proxies OpenSubtitles, Jellyfin/Emby fan out through their
+      // installed subtitle plugins — so the tile is gated on the capability flag
+      // rather than on the backend kind. A server with no provider configured
+      // still opens the sheet and truthfully reports "no subtitles found".
+      subtitleSearchSupported: _subtitleSearchSupported(),
     );
   }
 
-  /// True when the active server supports external subtitle search (Plex
-  /// today). Requires a server id because the download callback needs the
-  /// Plex client/token for that server.
-  bool _isPlexBackedMetadata() {
+  /// True when the active server implements an external subtitle search route.
+  /// Requires a server id because the download callback needs that server's
+  /// client and credentials.
+  bool _subtitleSearchSupported() {
     try {
       final serverId = widget.metadata.serverId;
       if (serverId == null) return false;
