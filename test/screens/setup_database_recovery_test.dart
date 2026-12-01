@@ -63,9 +63,10 @@ void main() {
     await tester.pump();
 
     expect(find.text(t.auth.localDataRecoveryRequired), findsOneWidget);
+    expect(find.text(t.auth.chooseServer), findsOneWidget);
     expect(find.text(t.auth.pairTitle), findsOneWidget);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Jellyfin')), findsOneWidget);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Emby')), findsOneWidget);
+    expect(find.text('Jellyfin'), findsOneWidget);
+    expect(find.text('Emby'), findsOneWidget);
   });
 
   testWidgets('fresh AuthScreen has normal actions without recovery notice', (tester) async {
@@ -73,8 +74,9 @@ void main() {
     await tester.pump();
 
     expect(find.text(t.auth.localDataRecoveryRequired), findsNothing);
+    expect(find.text(t.auth.chooseServer), findsOneWidget);
     expect(find.text(t.auth.pairTitle), findsOneWidget);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Jellyfin')), findsOneWidget);
-    expect(find.text(t.auth.connectToMediaBrowser(product: 'Emby')), findsOneWidget);
+    expect(find.text('Jellyfin'), findsOneWidget);
+    expect(find.text('Emby'), findsOneWidget);
   });
 }

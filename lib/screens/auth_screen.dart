@@ -15,26 +15,31 @@ import '../media/media_browser_dialect.dart';
 import '../navigation/profile_session_screen.dart';
 import '../profiles/plex_home_service.dart';
 import '../profiles/profile.dart';
+import '../theme/mono_tokens.dart';
 import '../utils/navigation_transitions.dart';
-import '../utils/platform_detector.dart';
 import '../widgets/backend_badge.dart';
 import 'auth/qr_pair_screen.dart';
 import 'settings/add_jellyfin_screen.dart';
 
-/// First-run sign-in for a self-hosted library.
+/// First-run sign-in, designed as an entrance rather than a menu.
 ///
-/// 幕间 is a fork for Emby/Jellyfin. Plex sign-in is gone from this screen —
-/// leading with a proprietary-account flow on the entry point of an app whose
-/// whole premise is "your own server, no landlord" was the single loudest wrong
-/// signal in the upstream layout. Plex remains available as an additional
-/// connection from [AddConnectionScreen] once a profile exists.
+/// Three deliberate departures from the layout this fork inherited:
 ///
-/// The three entry points are the three ways to get a library in:
-///   - Emby / Jellyfin: type the address here.
-///   - 扫码登录: show a QR, type the address on the phone instead. Same
-///     authentication, same result — it exists because typing a long URL and
-///     password with a TV remote (or on a laptop that isn't the device you hold)
-///     is the worst part of setting up a media client.
+///  1. **One column, not two.** Upstream split the screen into a brand block on
+///     the left and a stack of full-width buttons on the right — a shape that
+///     reads as "a marketing panel next to a form", and which leaves half a
+///     desktop window empty. A single centred column of ~400pt keeps the eye on
+///     one axis and looks the same at 1280 and 2560 wide.
+///  2. **The backend is a choice, not three buttons.** Emby and Jellyfin are the
+///     same action with one variable, so they are two equal tiles in one
+///     labelled group instead of two stacked bars. The screen now says what
+///     kind of decision you are making.
+///  3. **QR is an alternative route, not another vendor.** It sits below a rule,
+///     phrased as an action ("scan and finish on your phone") rather than a
+///     product name, because that is the only thing that distinguishes it.
+///
+/// Plex is absent on purpose: this screen belongs to an app whose premise is a
+/// server you own. Plex remains addable later from [AddConnectionScreen].
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
     super.key,
@@ -109,157 +114,291 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Use two-column layout on desktop, single column on mobile
-    final isDesktop = MediaQuery.sizeOf(context).width > 700;
-
+    final theme = Theme.of(context);
     return Focus(
       canRequestFocus: false,
       onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
       child: Scaffold(
-        body: Center(
-          child: Container(
-            constraints: BoxConstraints(maxWidth: isDesktop ? 800 : 400),
-            padding: .fromLTRB(24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom),
-            child: isDesktop
-                ? Row(
-                    crossAxisAlignment: .center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: .center,
-                          crossAxisAlignment: .center,
-                          children: [
-                            Image.asset('assets/mujian.png', width: 120, height: 120),
-                            const SizedBox(height: 24),
-                            Text(
-                              t.app.title,
-                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: .bold),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              t.auth.tagline,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 48),
-                      Expanded(
-                        child: Center(
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: .min,
-                              crossAxisAlignment: .stretch,
-                              children: [_buildAuthBody()],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: .min,
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        Image.asset('assets/mujian.png', width: 120, height: 120),
-                        const SizedBox(height: 24),
-                        Text(
-                          t.app.title,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: .bold),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          t.auth.tagline,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 40),
-                        _buildAuthBody(),
+        body: Stack(
+          children: [
+            // A single low-intensity glow behind the wordmark. Enough to stop
+            // the screen reading as an empty black rectangle on a 27" display,
+            // weak enough that it never competes with the artwork in the app
+            // proper.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.62),
+                      radius: 0.9,
+                      colors: [
+                        theme.colorScheme.primary.withValues(alpha: 0.09),
+                        theme.scaffoldBackgroundColor.withValues(alpha: 0),
                       ],
                     ),
                   ),
-          ),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(28, 32, 28, 32),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 396),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildBrandBlock(theme),
+                        const SizedBox(height: 40),
+                        _buildBackendChoice(theme),
+                        const SizedBox(height: 26),
+                        _buildOrRule(theme),
+                        const SizedBox(height: 18),
+                        _buildQrEntry(theme),
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: 20),
+                          Text(
+                            _errorMessage!,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                          ),
+                        ],
+                        const SizedBox(height: 28),
+                        Text(
+                          t.auth.pairLocalOnly,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.42),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildAuthBody() => _buildInitialButtons(context, PlatformDetector.isTV());
+  Widget _buildBrandBlock(ThemeData theme) {
+    return Column(
+      children: [
+        Image.asset('assets/mujian.png', width: 72, height: 72),
+        const SizedBox(height: 20),
+        Text(
+          t.app.title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 2),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          t.auth.tagline,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.52),
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
 
-  Widget _buildInitialButtons(BuildContext context, bool isTV) {
+  Widget _buildBackendChoice(ThemeData theme) {
     const jellyfinDialect = MediaBrowserDialect.jellyfin;
     const embyDialect = MediaBrowserDialect.emby;
     void connectToJellyfin() => unawaited(_connectToMediaBrowser(jellyfinDialect));
     void connectToEmby() => unawaited(_connectToMediaBrowser(embyDialect));
-    void openQrPair() => unawaited(_openQrPair());
-    final theme = Theme.of(context);
+
     return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FocusableButton(
-          autofocus: true,
-          onPressed: connectToEmby,
-          useBackgroundFocus: true,
-          child: ElevatedButton.icon(
-            onPressed: connectToEmby,
-            style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-            icon: const BackendBadge(backend: MediaBackend.emby, size: 18),
-            label: Text(t.auth.connectToMediaBrowser(product: embyDialect.productName)),
+        Text(
+          t.auth.chooseServer,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.44),
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 12),
-        FocusableButton(
-          onPressed: connectToJellyfin,
-          child: OutlinedButton.icon(
-            onPressed: connectToJellyfin,
-            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-            icon: const BackendBadge(backend: MediaBackend.jellyfin, size: 18),
-            label: Text(t.auth.connectToMediaBrowser(product: jellyfinDialect.productName)),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: FocusableButton(
+                  autofocus: true,
+                  onPressed: connectToEmby,
+                  useBackgroundFocus: true,
+                  child: _ServerTile(
+                    backend: MediaBackend.emby,
+                    label: embyDialect.productName,
+                    onPressed: connectToEmby,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FocusableButton(
+                  onPressed: connectToJellyfin,
+                  child: _ServerTile(
+                    backend: MediaBackend.jellyfin,
+                    label: jellyfinDialect.productName,
+                    onPressed: connectToJellyfin,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                t.auth.or,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
-              ),
+      ],
+    );
+  }
+
+  Widget _buildOrRule(ThemeData theme) {
+    return Row(
+      children: [
+        Expanded(child: Divider(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6))),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            t.auth.or,
+            style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
+          ),
+        ),
+        Expanded(child: Divider(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6))),
+      ],
+    );
+  }
+
+  Widget _buildQrEntry(ThemeData theme) {
+    void openQrPair() => unawaited(_openQrPair());
+    final radius = BorderRadius.circular(maybeTokens(context)?.radiusMd ?? 12);
+    return FocusableButton(
+      onPressed: openQrPair,
+      child: Material(
+        // Bordered surface, not bare text: this is a third entry point of the
+        // same weight as the two tiles above, and floating text read as a
+        // footnote.
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.42),
+        // `shape` alone: Material asserts when both shape and borderRadius are
+        // supplied, and the border has to come from the shape anyway.
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+        ),
+        child: InkWell(
+          onTap: openQrPair,
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            child: Row(
+              children: [
+                AppIcon(
+                  Symbols.qr_code_scanner_rounded,
+                  fill: 1,
+                  size: 20,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.86),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        t.auth.pairTitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        t.auth.pairShortHint,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.44),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                AppIcon(
+                  Symbols.chevron_right_rounded,
+                  fill: 1,
+                  size: 18,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                ),
+              ],
             ),
-            Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the two server products, as an equal-weight tile.
+///
+/// A tile rather than a button because these are alternatives inside one
+/// decision — two stacked full-width buttons implied two separate flows.
+class _ServerTile extends StatefulWidget {
+  const _ServerTile({required this.backend, required this.label, required this.onPressed});
+
+  final MediaBackend backend;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  State<_ServerTile> createState() => _ServerTileState();
+}
+
+class _ServerTileState extends State<_ServerTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(maybeTokens(context)?.radiusLg ?? 20);
+    final surface = theme.colorScheme.surfaceContainerHighest.withValues(alpha: _hovered ? 0.9 : 0.55);
+    // The tile owns its own tap target: FocusableButton only mediates keyboard
+    // and d-pad activation, so a bare container inside it would swallow every
+    // mouse click.
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+        duration: maybeTokens(context)?.fast ?? const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: radius,
+          border: Border.all(
+            color: theme.colorScheme.onSurface.withValues(alpha: _hovered ? 0.22 : 0.1),
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BackendBadge(backend: widget.backend, size: 26),
+            const SizedBox(height: 10),
+            Text(
+              widget.label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        // QR pairing on every platform, not just TV. Multi-device login is the
-        // normal case, and the phone is always the better keyboard.
-        FocusableButton(
-          onPressed: openQrPair,
-          child: OutlinedButton.icon(
-            onPressed: openQrPair,
-            style: OutlinedButton.styleFrom(
-              padding: EdgeInsets.symmetric(vertical: isTV ? 16 : 14),
-              foregroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.86),
-            ),
-            icon: const AppIcon(Symbols.qr_code_scanner_rounded, fill: 1, size: 18),
-            label: Text(t.auth.pairTitle),
-          ),
         ),
-        if (_errorMessage != null) ...[
-          const SizedBox(height: 16),
-          Text(_errorMessage!, style: TextStyle(color: theme.colorScheme.error), textAlign: TextAlign.center),
-        ],
-      ],
+      ),
     );
   }
 }

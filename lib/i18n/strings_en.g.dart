@@ -209,6 +209,15 @@ class Translations$auth$en {
 	/// en: 'Scan to sign in'
 	String get pairTitle => 'Scan to sign in';
 
+	/// en: 'Choose your server'
+	String get chooseServer => 'Choose your server';
+
+	/// en: 'Fill it in on your phone, this device signs in'
+	String get pairShortHint => 'Fill it in on your phone, this device signs in';
+
+	/// en: 'Works on the same local network only'
+	String get pairLocalOnly => 'Works on the same local network only';
+
 	/// en: 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.'
 	String get pairSubtitle => 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.';
 
@@ -307,6 +316,9 @@ class Translations$common$en {
 
 	/// en: 'Play'
 	String get play => 'Play';
+
+	/// en: 'Details'
+	String get details => 'Details';
 
 	/// en: 'Pause'
 	String get pause => 'Pause';
@@ -8203,6 +8215,9 @@ extension on Translations {
 			'auth.pinCheckRejected' => 'The Plex PIN check was rejected',
 			'auth.tagline' => 'Bring your library in',
 			'auth.pairTitle' => 'Scan to sign in',
+			'auth.chooseServer' => 'Choose your server',
+			'auth.pairShortHint' => 'Fill it in on your phone, this device signs in',
+			'auth.pairLocalOnly' => 'Works on the same local network only',
 			'auth.pairSubtitle' => 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.',
 			'auth.pairWaiting' => 'Waiting for your phone…',
 			'auth.pairConnecting' => 'Got it — signing in…',
@@ -8233,6 +8248,7 @@ extension on Translations {
 			'common.connect' => 'Connect',
 			'common.disconnect' => 'Disconnect',
 			'common.play' => 'Play',
+			'common.details' => 'Details',
 			'common.pause' => 'Pause',
 			'common.resume' => 'Resume',
 			'common.error' => 'Error',
@@ -8660,12 +8676,12 @@ extension on Translations {
 			'themeEditor.presets' => 'Presets',
 			'themeEditor.custom' => 'Custom',
 			'themeEditor.customEmpty' => 'Not created yet',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.editCustom' => 'Edit custom theme',
 			'themeEditor.editCustomDescription' => 'Choose every color yourself',
 			'themeEditor.locked' => 'Unlock with the Theme & Icon Pack',
 			'themeEditor.savedLocked' => 'Saved — unlocks with the Theme & Icon Pack',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.title' => 'Custom Theme',
 			'themeEditor.startFrom' => 'Start from',
 			'themeEditor.startFromDescription' => 'Copy all colors from another theme',
@@ -9174,12 +9190,12 @@ extension on Translations {
 			'profiles.borrowAddTo' => ({required Object displayName}) => 'Add to ${displayName}',
 			'profiles.borrowExplain' => 'Borrow another profile\'s connection. PIN-protected profiles require a PIN.',
 			'profiles.borrowEmpty' => 'Nothing to borrow yet.',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.borrowEmptySubtitle' => 'Connect Plex, Jellyfin, or Emby to another profile first.',
 			'profiles.borrowLoadFailed' => 'Available connections could not be loaded. Try again.',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'From ${displayName}',
 			'profiles.borrowConnectionBorrowed' => 'Connection borrowed.',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.borrowFailed' => 'Failed to borrow connection.',
 			'profiles.incorrectPin' => 'Incorrect PIN.',
 			'profiles.incorrectPinTryAgain' => 'Incorrect PIN. Please try again.',
@@ -9688,12 +9704,12 @@ extension on Translations {
 			'liveTv.recordingScheduled' => 'Recording scheduled',
 			'liveTv.alreadyScheduled' => 'This program is already scheduled',
 			'liveTv.dvrAdminRequired' => 'DVR settings require an admin account',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordingFailed' => 'Couldn\'t schedule recording',
 			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
 			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			'liveTv.recordingCancelled' => 'Recording canceled',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordingRuleDeleted' => 'Recording rule deleted',
 			'liveTv.processRecordingRules' => 'Re-evaluate rules',
 			'liveTv.recordingInProgress' => 'Recording now',
@@ -10202,12 +10218,12 @@ extension on Translations {
 			'performanceOverlay.primaries' => 'Primaries',
 			'performanceOverlay.transfer' => 'Transfer',
 			'performanceOverlay.renderFps' => 'Render FPS',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.displayFps' => 'Display FPS',
 			'performanceOverlay.avSync' => 'A/V Sync',
 			'performanceOverlay.dropped' => 'Dropped',
 			'performanceOverlay.dvRpus' => 'DV RPUs',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Avg',
 			'performanceOverlay.dvSampleAverage' => 'DV Sample Avg',
 			'performanceOverlay.maxLuma' => 'Max Luma',

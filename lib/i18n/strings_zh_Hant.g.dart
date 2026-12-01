@@ -150,6 +150,9 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get pinCheckRejected => 'Plex PIN 檢查遭到拒絕';
 	@override String get tagline => '把你的片庫接進來';
 	@override String get pairTitle => '掃碼登入';
+	@override String get chooseServer => '選擇你的伺服器';
+	@override String get pairShortHint => '在手機上填寫，這台裝置自動登入';
+	@override String get pairLocalOnly => '僅在同一區域網路內有效';
 	@override String get pairSubtitle => '用手機相機掃描 QR Code，在手機上填寫伺服器位址和帳號，這台裝置會自動登入。';
 	@override String get pairWaiting => '等待手機掃描…';
 	@override String get pairConnecting => '已收到手機提交的資料，正在登入…';
@@ -189,6 +192,7 @@ class _Translations$common$zh_Hant extends Translations$common$zh {
 	@override String get connect => '連線';
 	@override String get disconnect => '中斷連線';
 	@override String get play => '播放';
+	@override String get details => '詳情';
 	@override String get pause => '暫停';
 	@override String get resume => '繼續';
 	@override String get error => '錯誤';
@@ -3448,6 +3452,9 @@ extension on TranslationsZhHant {
 			'auth.pinCheckRejected' => 'Plex PIN 檢查遭到拒絕',
 			'auth.tagline' => '把你的片庫接進來',
 			'auth.pairTitle' => '掃碼登入',
+			'auth.chooseServer' => '選擇你的伺服器',
+			'auth.pairShortHint' => '在手機上填寫，這台裝置自動登入',
+			'auth.pairLocalOnly' => '僅在同一區域網路內有效',
 			'auth.pairSubtitle' => '用手機相機掃描 QR Code，在手機上填寫伺服器位址和帳號，這台裝置會自動登入。',
 			'auth.pairWaiting' => '等待手機掃描…',
 			'auth.pairConnecting' => '已收到手機提交的資料，正在登入…',
@@ -3478,6 +3485,7 @@ extension on TranslationsZhHant {
 			'common.connect' => '連線',
 			'common.disconnect' => '中斷連線',
 			'common.play' => '播放',
+			'common.details' => '詳情',
 			'common.pause' => '暫停',
 			'common.resume' => '繼續',
 			'common.error' => '錯誤',
@@ -3905,12 +3913,12 @@ extension on TranslationsZhHant {
 			'themeEditor.presets' => '精選',
 			'themeEditor.custom' => '自訂',
 			'themeEditor.customEmpty' => '尚未建立',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.editCustom' => '編輯自訂主題',
 			'themeEditor.editCustomDescription' => '自行選擇每一種顏色',
 			'themeEditor.locked' => '透過主題與圖示包解鎖',
 			'themeEditor.savedLocked' => '已儲存 — 透過主題與圖示包解鎖',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.title' => '自訂主題',
 			'themeEditor.startFrom' => '從現有主題開始',
 			'themeEditor.startFromDescription' => '從其他主題複製所有顏色',
@@ -4419,12 +4427,12 @@ extension on TranslationsZhHant {
 			'profiles.borrowLoadFailed' => '無法載入可用的連線。請重試。',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => '來自 ${displayName}',
 			'profiles.borrowConnectionBorrowed' => '已共用連線。',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.borrowFailed' => '無法共用連線。',
 			'profiles.incorrectPin' => 'PIN 碼不正確。',
 			'profiles.incorrectPinTryAgain' => 'PIN 碼不正確。請重試。',
 			'profiles.sourceProfileMissingParentAccount' => '來源使用者設定檔缺少其父帳戶資訊。',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.failedToLoadHomeUsers' => '無法載入您的 Plex Home 使用者。請檢查網路連線後重試。',
 			'profiles.failedToVerifyPin' => '無法驗證 PIN 碼。',
 			'profiles.newProfile' => '建立使用者設定檔',
@@ -4933,12 +4941,12 @@ extension on TranslationsZhHant {
 			'liveTv.recordingInProgress' => '正在錄製',
 			'liveTv.recordingsCount' => ({required Object count}) => '已排程 ${count} 個',
 			'liveTv.editRule' => '編輯規則',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.editRuleAction' => '編輯',
 			'liveTv.recordingRuleUpdated' => '錄製規則已更新',
 			'liveTv.guideReloadRequested' => '已要求更新節目表指南',
 			'liveTv.guideReloadFailed' => '無法重新載入節目表指南',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.rulesProcessRequested' => '已要求重新評估規則',
 			'liveTv.rulesProcessFailed' => '無法重新評估錄影規則',
 			'liveTv.recordShow' => '錄製節目',
@@ -5447,12 +5455,12 @@ extension on TranslationsZhHant {
 			'performanceOverlay.maxLuma' => '最大亮度',
 			'performanceOverlay.minLuma' => '最小亮度',
 			'performanceOverlay.maxCll' => 'MaxCLL',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.maxFall' => 'MaxFALL',
 			'performanceOverlay.cacheUsed' => '已用快取',
 			'performanceOverlay.cacheLimit' => '快取上限',
 			'performanceOverlay.speed' => '速度',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.player' => '播放器',
 			'performanceOverlay.memory' => '記憶體',
 			'performanceOverlay.uiFps' => '介面 FPS',

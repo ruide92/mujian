@@ -22,6 +22,7 @@ import '../media/media_hub.dart';
 import '../utils/media_image_helper.dart';
 import '../utils/content_utils.dart';
 import '../widgets/cycling_media_backdrop.dart';
+import 'home/home_bento_header.dart';
 import '../widgets/hero_carousel_backdrop.dart';
 import '../widgets/optimized_media_image.dart' show ClearLogoImage, blurArtwork;
 import '../widgets/rasterized_gradient.dart';
@@ -202,6 +203,58 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   /// The synthesized Continue Watching row, rendered ahead of the backend hubs
   /// on both the mobile list and the TV rail.
+  /// Bento shows the three most recent items; the horizontal row below it
+  /// carries the rest so nothing becomes unreachable. Chosen by width, not by
+  /// platform: a 6" phone wants one immersive thing (the carousel), a desktop
+  /// window wants several at once (the grid).
+  static const int _bentoItemCount = 3;
+
+  bool _usesBentoHome(BuildContext context) =>
+      !PlatformDetector.isTV() && MediaQuery.sizeOf(context).width >= 720 && _onDeck.isNotEmpty;
+
+  /// Continue-watching items the bento did not already show.
+  MediaHub get _continueWatchingRemainder {
+    final rest = _onDeck.skip(_bentoItemCount).toList(growable: false);
+    return MediaHub(
+      id: 'continue_watching',
+      title: t.discover.continueWatching,
+      type: 'mixed',
+      identifier: '_continue_watching_',
+      size: rest.length + (_hasMoreContinueWatching ? 1 : 0),
+      more: _hasMoreContinueWatching,
+      items: rest,
+    );
+  }
+
+  Widget _buildBentoHeader() {
+    return SliverToBoxAdapter(
+      child: HomeBentoHeader(
+        items: _onDeck,
+        maxItems: _bentoItemCount,
+        artworkBuilder: (context, item, size) => _buildBentoArtwork(context, item, size),
+        onPlay: (item) => navigateToMediaItem(context, item, playDirectly: true),
+        onOpenDetail: (item) => navigateToMediaItem(context, item),
+      ),
+    );
+  }
+
+  Widget _buildBentoArtwork(BuildContext context, MediaItem item, Size size) {
+    final aspectRatio = size.height <= 0 ? 16 / 9 : size.width / size.height;
+    final paths = item.heroArtCandidates(containerAspectRatio: aspectRatio);
+    final fallbackColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+    if (paths.isEmpty) return ColoredBox(color: fallbackColor);
+    return CyclingMediaBackdrop(
+      mediaKey: item.globalKey,
+      imagePaths: item.heroRotationPaths(containerAspectRatio: aspectRatio),
+      fallbackImagePaths: paths,
+      client: _getMediaClientForItem(item),
+      active: _isTabVisible,
+      width: size.width,
+      height: size.height,
+      fallbackColor: fallbackColor,
+    );
+  }
+
   MediaHub get _continueWatchingHub => MediaHub(
     id: 'continue_watching',
     title: t.discover.continueWatching,
@@ -1013,9 +1066,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           CustomScrollView(
             controller: _scrollController,
             slivers: [
-              // Hero Section (Continue Watching) - at top of screen
+              // Top of screen: a bento on desktop/tablet, the cinematic
+              // carousel on phones. Both replace the old arrangement where the
+              // hero and the first row rendered the same items twice.
               Builder(
                 builder: (context) {
+                  if (_usesBentoHome(context)) return _buildBentoHeader();
                   if (_onDeck.isNotEmpty && showHeroSection) {
                     return _buildHeroSection();
                   }
@@ -1028,13 +1084,31 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               if (_isLoading) LoadingIndicatorBox.sliver,
               if (_errorMessage != null) SliverErrorState(message: _errorMessage!, onRetry: _discover.load),
               if (!_isLoading && _errorMessage == null) ...[
-                if (continueWatchingHub != null)
+                if (continueWatchingHub != null && !_usesBentoHome(context))
                   SliverToBoxAdapter(
                     child: HubSection(
                       key: _continueWatchingHubKey,
                       hub: continueWatchingHub,
                       focusMemory: _hubFocusMemory,
                       icon: hubIconFor(continueWatchingHub),
+                      onRefresh: _discover.updateItem,
+                      onRemoveFromContinueWatching: _discover.refreshContinueWatching,
+                      isInContinueWatching: true,
+                      loadMoreItems: _discover.loadAllContinueWatching,
+                      onVerticalNavigation: (isUp) => _handleVerticalNavigation(0, isUp),
+                      onNavigateUp: _focusTopBoundary,
+                      onNavigateToSidebar: _navigateToSidebar,
+                    ),
+                  ),
+
+                // Only the items the bento did not already show.
+                if (_usesBentoHome(context) && _onDeck.length > _bentoItemCount)
+                  SliverToBoxAdapter(
+                    child: HubSection(
+                      key: _continueWatchingHubKey,
+                      hub: _continueWatchingRemainder,
+                      focusMemory: _hubFocusMemory,
+                      icon: hubIconFor(continueWatchingHub!),
                       onRefresh: _discover.updateItem,
                       onRemoveFromContinueWatching: _discover.refreshContinueWatching,
                       isInContinueWatching: true,
