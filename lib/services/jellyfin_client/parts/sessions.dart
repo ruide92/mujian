@@ -34,6 +34,24 @@ mixin _JellyfinSessionMethods on _JellyfinClientInternals {
     return sessions;
   }
 
+  /// Ask the server to stop one session.
+  ///
+  /// Jellyfin and Emby both model this as a playback command rather than a
+  /// session delete: `POST /Sessions/{id}/Playing/Stop`. There is no
+  /// "terminate" route, and `DELETE /Sessions/{id}` would remove the *session
+  /// entry*, not stop playback — different effect, and not what the row means.
+  ///
+  /// A 404 counts as done: the session ended between our poll and the tap, so
+  /// the state the caller asked for is the state the server is already in.
+  @override
+  Future<bool> terminateSession(String sessionId) async {
+    if (isOfflineMode) return false;
+    final response = await _http.post('/Sessions/${_segment(sessionId)}/Playing/Stop');
+    if (response.statusCode == 404) return true;
+    throwIfHttpError(response);
+    return true;
+  }
+
   ActiveSession? _sessionFromJellyfin(Map<String, dynamic> row) {
     final item = row['NowPlayingItem'];
     // An idle client — app open, nothing playing — is not a session worth a row.
@@ -78,6 +96,7 @@ mixin _JellyfinSessionMethods on _JellyfinClientInternals {
       title: _trim(item['Name']),
       subtitle: subtitle.isEmpty ? null : subtitle,
       itemId: itemId.isEmpty ? null : itemId,
+      kind: _mediaKind(type),
       artworkPath: _jellyfinArtworkPath(item),
       position: position,
       duration: duration,
@@ -104,6 +123,25 @@ mixin _JellyfinSessionMethods on _JellyfinClientInternals {
     }
     return null;
   }
+
+  /// `BaseItemKind` → our neutral kinds. Anything outside the table stays
+  /// [MediaKind.unknown], which is what keeps a stray type from opening a
+  /// detail page that cannot lay itself out.
+  static MediaKind _mediaKind(String? type) => switch (type) {
+    'Movie' => MediaKind.movie,
+    'Series' => MediaKind.show,
+    'Season' => MediaKind.season,
+    'Episode' => MediaKind.episode,
+    'BoxSet' => MediaKind.collection,
+    'Playlist' => MediaKind.playlist,
+    'MusicArtist' => MediaKind.artist,
+    'MusicAlbum' => MediaKind.album,
+    'Audio' || 'AudioBook' => MediaKind.track,
+    'Video' => MediaKind.clip,
+    'Photo' => MediaKind.photo,
+    'Folder' || 'CollectionFolder' => MediaKind.folder,
+    _ => MediaKind.unknown,
+  };
 
   /// `DirectPlay` and `DirectStream` both mean "the server is not re-encoding",
   /// which is the only distinction the UI draws.

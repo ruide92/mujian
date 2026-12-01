@@ -1595,6 +1595,25 @@ class PlexClient
     return sessions;
   }
 
+  /// Stop one session on the server.
+  ///
+  /// Plex terminates by *session* id (`Session.id`, the same value as the
+  /// `session` attribute on the node) through `/status/sessions/terminate`.
+  /// The route answers 200 with an empty container even when it did nothing, so
+  /// the caller treats the following refresh as the source of truth.
+  @override
+  Future<bool> terminateSession(String sessionId) async {
+    if (isOfflineMode) return false;
+    final response = await _http.get(
+      '/status/sessions/terminate',
+      queryParameters: {'sessionId': sessionId, 'reason': 'Stopped from Mujian'},
+    );
+    // Already gone: the outcome the caller asked for holds.
+    if (response.statusCode == 404) return true;
+    throwIfHttpError(response);
+    return true;
+  }
+
   /// Fold one `/status/sessions` entry into the neutral shape.
   ///
   /// Plex spreads the answer across four nested objects — `User`, `Player`,
@@ -1613,9 +1632,10 @@ class PlexClient
     final deviceName = _trimmed(playerMap['title']) ?? _trimmed(playerMap['device']);
     final clientName = _trimmed(playerMap['product']) ?? _trimmed(playerMap['platform']);
 
-    // `Session.id` is what Plex's own "stop playback" route takes. When a server
-    // omits it, fall back to a stable composite so the row is still addressable
-    // enough to identify — nothing consumes it yet.
+    // `Session.id` is what Plex's own "stop playback" route takes (the same
+    // value as the node's `session` attribute). When a server omits it, fall
+    // back to a stable composite so the row is still identifiable — the stop
+    // action then fails server-side rather than hitting an unrelated session.
     final id = _trimmed(sessionMap['id']) ?? _trimmed(playerMap['machineIdentifier']) ?? '$ratingKey:$userName';
     if (id.isEmpty) return null;
 
@@ -1640,6 +1660,7 @@ class PlexClient
       title: _trimmed(node['title']),
       subtitle: subtitle.isEmpty ? null : subtitle,
       itemId: ratingKey,
+      kind: _plexMediaKind(_trimmed(node['type'])),
       artworkPath: _trimmed(node['thumb']) ?? _trimmed(node['grandparentThumb']),
       position: Duration(milliseconds: flexibleIntOrZero(node['viewOffset'])),
       duration: Duration(milliseconds: flexibleIntOrZero(node['duration'])),
@@ -1655,6 +1676,24 @@ class PlexClient
     final trimmed = value.trim();
     return trimmed.isEmpty ? null : trimmed;
   }
+
+  /// Plex `type` → our neutral kinds. Unlisted types stay unknown, which keeps
+  /// a session row from opening a detail page it cannot lay out.
+  static MediaKind _plexMediaKind(String? type) => switch (type) {
+    'movie' => MediaKind.movie,
+    'show' => MediaKind.show,
+    'season' => MediaKind.season,
+    'episode' => MediaKind.episode,
+    'collection' => MediaKind.collection,
+    'playlist' => MediaKind.playlist,
+    'artist' => MediaKind.artist,
+    'album' => MediaKind.album,
+    'track' => MediaKind.track,
+    'clip' => MediaKind.clip,
+    'photo' => MediaKind.photo,
+    'directory' => MediaKind.folder,
+    _ => MediaKind.unknown,
+  };
 
   /// Plex reports a bare height (`1080`, `4k`); label it the way the rest of the
   /// app does.

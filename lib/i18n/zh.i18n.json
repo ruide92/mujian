@@ -2395,7 +2395,12 @@
     "direct": "直连",
     "paused": "已暂停",
     "localNetwork": "局域网",
-    "loadFailed": "这台服务器没有响应"
+    "loadFailed": "这台服务器没有响应",
+    "stop": "停止播放",
+    "stopTitle": "停止这次播放？",
+    "stopBody": "${who} 正在看，停止会直接中断对方。",
+    "stopBodyAnonymous": "停止会直接中断对方的播放。",
+    "stopFailed": "停止失败，服务器没有接受这个请求"
   },
   "trakt": {
     "title": "Trakt",

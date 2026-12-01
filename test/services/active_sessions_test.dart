@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plezy/database/app_database.dart';
 import 'package:plezy/media/active_session.dart';
+import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/services/plex_api_cache.dart';
 import 'package:plezy/services/jellyfin_client.dart';
 
@@ -300,6 +301,109 @@ void main() {
       client.setOfflineMode(true);
 
       expect(await client.fetchActiveSessions(), isEmpty);
+    });
+  });
+
+  group('stopping a session', () {
+    test('Jellyfin issues a playback stop command, not a session delete', () async {
+      late String method;
+      late String path;
+      final client = testJellyfinClient(
+        handler: (request) async {
+          method = request.method;
+          path = request.url.path;
+          return jsonResponse({});
+        },
+      );
+      addTearDown(client.close);
+
+      // `DELETE /Sessions/{id}` would remove the session entry instead of
+      // ending playback; the command route is the one that stops the stream.
+      expect(await client.terminateSession('sess-1'), isTrue);
+      expect(method, 'POST');
+      expect(path, '/Sessions/sess-1/Playing/Stop');
+    });
+
+    test('a stream that already ended counts as stopped', () async {
+      final client = testJellyfinClient(handler: (_) async => jsonResponse({'error': 'gone'}, status: 404));
+      addTearDown(client.close);
+
+      expect(await client.terminateSession('sess-1'), isTrue);
+    });
+
+    test('a refused stop is reported, not swallowed', () async {
+      final client = testJellyfinClient(handler: (_) async => jsonResponse({'error': 'no'}, status: 500));
+      addTearDown(client.close);
+
+      await expectLater(client.terminateSession('sess-1'), throwsA(isA<Exception>()));
+    });
+
+    test('Plex terminates by the session id it reported', () async {
+      late Uri url;
+      final client = testPlexClient(
+        handler: (request) async {
+          url = request.url;
+          return jsonResponse({
+            'MediaContainer': {'size': 0},
+          });
+        },
+      );
+      addTearDown(client.close);
+
+      expect(await client.terminateSession('session-abc'), isTrue);
+      expect(url.path, '/status/sessions/terminate');
+      expect(url.queryParameters['sessionId'], 'session-abc');
+    });
+
+    test('stop goes quiet in offline mode', () async {
+      final JellyfinClient client = testJellyfinClient(handler: (_) async => fail('offline must not call out'));
+      addTearDown(client.close);
+      client.setOfflineMode(true);
+
+      expect(await client.terminateSession('sess-1'), isFalse);
+    });
+  });
+
+  group('session kinds', () {
+    // The row needs the kind to open the item it is playing; an unmapped type
+    // is deliberately left unknown so the row cannot open an empty page.
+    test('Plex type maps to the neutral kind', () async {
+      final client = testPlexClient(
+        handler: (_) async => jsonResponse({
+          'MediaContainer': {
+            'size': 1,
+            'Video': [_plexVideo(type: 'movie', parentTitle: null, grandparentTitle: null)],
+          },
+        }),
+      );
+      addTearDown(client.close);
+
+      expect((await client.fetchActiveSessions()).single.kind, MediaKind.movie);
+    });
+
+    test('an unmodelled Plex type stays unknown', () async {
+      final client = testPlexClient(
+        handler: (_) async => jsonResponse({
+          'MediaContainer': {
+            'size': 1,
+            'Video': [_plexVideo(type: 'photodirectory')],
+          },
+        }),
+      );
+      addTearDown(client.close);
+
+      expect((await client.fetchActiveSessions()).single.kind, MediaKind.unknown);
+    });
+
+    test('Jellyfin BaseItemKind maps to the neutral kind', () async {
+      final client = testJellyfinClient(
+        handler: (_) async => jsonResponse([
+          _jellyfinSession(nowPlaying: {'Id': 'ep-1', 'Name': 'Pilot', 'Type': 'Episode'}),
+        ]),
+      );
+      addTearDown(client.close);
+
+      expect((await client.fetchActiveSessions()).single.kind, MediaKind.episode);
     });
   });
 }

@@ -5799,6 +5799,21 @@ class Translations$sessions$en {
 
 	/// en: 'Could not read this server'
 	String get loadFailed => 'Could not read this server';
+
+	/// en: 'Stop playback'
+	String get stop => 'Stop playback';
+
+	/// en: 'Stop this stream?'
+	String get stopTitle => 'Stop this stream?';
+
+	/// en: '${who} is watching — stopping cuts them off mid-stream.'
+	String stopBody({required Object who}) => '${who} is watching — stopping cuts them off mid-stream.';
+
+	/// en: 'Stopping cuts whoever is watching off mid-stream.'
+	String get stopBodyAnonymous => 'Stopping cuts whoever is watching off mid-stream.';
+
+	/// en: 'Could not stop it — the server rejected the request'
+	String get stopFailed => 'Could not stop it — the server rejected the request';
 }
 
 // Path: trakt
@@ -10395,6 +10410,11 @@ extension on Translations {
 			'sessions.paused' => 'Paused',
 			'sessions.localNetwork' => 'LAN',
 			'sessions.loadFailed' => 'Could not read this server',
+			'sessions.stop' => 'Stop playback',
+			'sessions.stopTitle' => 'Stop this stream?',
+			'sessions.stopBody' => ({required Object who}) => '${who} is watching — stopping cuts them off mid-stream.',
+			'sessions.stopBodyAnonymous' => 'Stopping cuts whoever is watching off mid-stream.',
+			'sessions.stopFailed' => 'Could not stop it — the server rejected the request',
 			'trakt.title' => 'Trakt',
 			'trakt.connected' => 'Connected',
 			'trakt.connectedAs' => ({required Object username}) => 'Connected as @${username}',
