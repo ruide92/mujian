@@ -57,9 +57,7 @@ class HomeBentoHeader extends StatelessWidget {
     if (visible.isEmpty) return const SizedBox.shrink();
 
     final width = MediaQuery.sizeOf(context).width;
-    final inset = width >= 1200
-        ? 32.0
-        : 16.0;
+    final inset = width >= 1200 ? 32.0 : 16.0;
     final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight + 14;
     final isWide = width >= 900;
     final theme = Theme.of(context);
@@ -256,11 +254,8 @@ class HomeBentoHeader extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           LayoutBuilder(
-            builder: (context, constraints) => artworkBuilder(
-              context,
-              item,
-              Size(constraints.maxWidth, constraints.maxHeight),
-            ),
+            builder: (context, constraints) =>
+                artworkBuilder(context, item, Size(constraints.maxWidth, constraints.maxHeight)),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -338,9 +333,7 @@ class _ProgressLine extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             t.discover.minutesLeft(minutes: remainingMinutes),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: Colors.white.withValues(alpha: compact ? 0.62 : 0.72),
-            ),
+            style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: compact ? 0.62 : 0.72)),
           ),
         ],
       ],
@@ -393,10 +386,7 @@ class _PressableCardState extends State<_PressableCard> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: widget.radius,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: _hovered ? 0.22 : 0.08),
-                  width: 1,
-                ),
+                border: Border.all(color: Colors.white.withValues(alpha: _hovered ? 0.22 : 0.08), width: 1),
               ),
               child: ClipRRect(borderRadius: widget.radius, child: widget.child),
             ),

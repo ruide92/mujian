@@ -70,11 +70,7 @@ mixin _JellyfinSubtitleMethods on _JellyfinClientInternals {
     final downloads = row['DownloadCount'];
     final downloadLabel = downloads is num && downloads > 0 ? '${_compactSubtitleCount(downloads)}↓' : null;
 
-    final description = [
-      if (provider.isNotEmpty) provider,
-      if (format.isNotEmpty) format,
-      ?downloadLabel,
-    ].join(' · ');
+    final description = [if (provider.isNotEmpty) provider, if (format.isNotEmpty) format, ?downloadLabel].join(' · ');
 
     // `CommunityRating` is the provider's 0–10 score. Scale it to the 0–100
     // range Plex reports so the result list formats identically on every backend.

@@ -230,7 +230,11 @@ class _QrPairScreenState extends State<QrPairScreen> {
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: _buildBody()),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _buildBody(),
+                ),
               ),
             ),
           ),
@@ -312,7 +316,10 @@ class _QrPairScreenState extends State<QrPairScreen> {
             // Restyle the light mode of the app around a white card; the QR
             // itself must stay high-contrast regardless of theme.
             eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Color(0xFF0E0E11)),
-            dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: Color(0xFF0E0E11)),
+            dataModuleStyle: const QrDataModuleStyle(
+              dataModuleShape: QrDataModuleShape.square,
+              color: Color(0xFF0E0E11),
+            ),
           ),
         ),
       ),
