@@ -2393,6 +2393,18 @@ class Translations$seerr$zh extends Translations$seerr$en {
 	@override String get requestSubmitted => '请求已提交';
 	@override String requestFailed({required Object error}) => '请求失败：${error}';
 	@override String get requestsLoadFailed => '无法加载请求选项';
+	@override String get requests => '我的请求';
+	@override String get requestsSubtitle => '查看已请求内容与当前进度';
+	@override String get requestsEmpty => '还没有请求';
+	@override String get requestsEmptyHint => '从 Seerr 请求的内容会显示在这里，并标注当前状态。';
+	@override String get requestsLoadMore => '加载更多';
+	@override String get requestsListLoadFailed => '无法加载我的请求';
+	@override String requestsSeasons({required Object seasons}) => '第 ${seasons} 季';
+	@override String get requestStatusPending => '待处理';
+	@override String get requestStatusApproved => '已批准';
+	@override String get requestStatusDeclined => '已拒绝';
+	@override String get requestStatusFailed => '失败';
+	@override String get requestStatusCompleted => '已完成';
 	@override String get nothingToRequest => '所有内容都已可用或已请求。';
 	@override String get statusAvailable => '可用';
 	@override String get statusPartiallyAvailable => '部分可用';
@@ -5675,6 +5687,18 @@ extension on TranslationsZh {
 			'seerr.requestSubmitted' => '请求已提交',
 			'seerr.requestFailed' => ({required Object error}) => '请求失败：${error}',
 			'seerr.requestsLoadFailed' => '无法加载请求选项',
+			'seerr.requests' => '我的请求',
+			'seerr.requestsSubtitle' => '查看已请求内容与当前进度',
+			'seerr.requestsEmpty' => '还没有请求',
+			'seerr.requestsEmptyHint' => '从 Seerr 请求的内容会显示在这里，并标注当前状态。',
+			'seerr.requestsLoadMore' => '加载更多',
+			'seerr.requestsListLoadFailed' => '无法加载我的请求',
+			'seerr.requestsSeasons' => ({required Object seasons}) => '第 ${seasons} 季',
+			'seerr.requestStatusPending' => '待处理',
+			'seerr.requestStatusApproved' => '已批准',
+			'seerr.requestStatusDeclined' => '已拒绝',
+			'seerr.requestStatusFailed' => '失败',
+			'seerr.requestStatusCompleted' => '已完成',
 			'seerr.nothingToRequest' => '所有内容都已可用或已请求。',
 			'seerr.statusAvailable' => '可用',
 			'seerr.statusPartiallyAvailable' => '部分可用',

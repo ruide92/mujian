@@ -38,6 +38,10 @@ SeerrMediaInfo _$SeerrMediaInfoFromJson(Map<String, dynamic> json) =>
       tvdbId: (json['tvdbId'] as num?)?.toInt(),
       statusCode: (json['status'] as num?)?.toInt(),
       status4kCode: (json['status4k'] as num?)?.toInt(),
+      title: json['title'] as String?,
+      name: json['name'] as String?,
+      posterPath: json['posterPath'] as String?,
+      mediaType: json['mediaType'] as String?,
       seasons: (json['seasons'] as List<dynamic>?)
           ?.map((e) => SeerrSeasonInfo.fromJson(e as Map<String, dynamic>))
           .toList(),

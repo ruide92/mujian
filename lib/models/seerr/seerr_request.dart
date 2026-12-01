@@ -36,10 +36,44 @@ class SeerrRequest {
   /// TV only: the seasons this request covers.
   final List<SeerrRequestSeason>? seasons;
 
-  const SeerrRequest({required this.id, required this.status, this.is4k, this.media, this.seasons});
+  /// Who asked for it — present on `GET /request` rows, absent on the body
+  /// returned by `POST /request` (the caller already knows it is them).
+  final SeerrRequester? requestedBy;
+
+  @JsonKey(fromJson: _parseCreatedAt)
+  final DateTime? createdAt;
+
+  const SeerrRequest({
+    required this.id,
+    required this.status,
+    this.is4k,
+    this.media,
+    this.seasons,
+    this.requestedBy,
+    this.createdAt,
+  });
 
   factory SeerrRequest.fromJson(Map<String, dynamic> json) => _$SeerrRequestFromJson(json);
 }
+
+/// Small projection of a Seerr user on a request row. Not [SeerrUser]: that
+/// model is the signed-in user and requires a permission bitmask the listing
+/// does not send.
+@JsonSerializable(createToJson: false)
+class SeerrRequester {
+  final int? id;
+  final String? displayName;
+  final String? username;
+  final String? avatar;
+
+  const SeerrRequester({this.id, this.displayName, this.username, this.avatar});
+
+  String get label => displayName ?? username ?? '';
+
+  factory SeerrRequester.fromJson(Map<String, dynamic> json) => _$SeerrRequesterFromJson(json);
+}
+
+DateTime? _parseCreatedAt(Object? value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
 /// One season within a request (`MediaRequest.seasons[]`).
 @JsonSerializable(createToJson: false)
