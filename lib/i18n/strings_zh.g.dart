@@ -592,6 +592,15 @@ class Translations$settings$zh extends Translations$settings$en {
 	@override String get display => '显示';
 	@override String get libraryAndCards => '媒体库与卡片';
 	@override String get homeScreen => '主屏幕';
+	@override String get homeRows => '首页行';
+	@override String get homeRowsDescription => '调整首页各行的顺序，或把不想看的行关掉。新出现的行会排在最后并保持显示。';
+	@override String get homeRowsEmpty => '首页还没加载出任何行。回到首页让它加载一次，再过来调整。';
+	@override String get homeRowsEmptyRow => '本地暂无内容';
+	@override String get homeRowsReset => '恢复服务器默认顺序';
+	@override String get homeRowShow => '显示这一行';
+	@override String get homeRowHide => '隐藏这一行';
+	@override String get homeRowMoveUp => '上移';
+	@override String get homeRowMoveDown => '下移';
 	@override String get navigation => '导航';
 	@override String get window => '窗口';
 	@override String get liveTv => '直播电视';
@@ -3899,6 +3908,15 @@ extension on TranslationsZh {
 			'settings.display' => '显示',
 			'settings.libraryAndCards' => '媒体库与卡片',
 			'settings.homeScreen' => '主屏幕',
+			'settings.homeRows' => '首页行',
+			'settings.homeRowsDescription' => '调整首页各行的顺序，或把不想看的行关掉。新出现的行会排在最后并保持显示。',
+			'settings.homeRowsEmpty' => '首页还没加载出任何行。回到首页让它加载一次，再过来调整。',
+			'settings.homeRowsEmptyRow' => '本地暂无内容',
+			'settings.homeRowsReset' => '恢复服务器默认顺序',
+			'settings.homeRowShow' => '显示这一行',
+			'settings.homeRowHide' => '隐藏这一行',
+			'settings.homeRowMoveUp' => '上移',
+			'settings.homeRowMoveDown' => '下移',
 			'settings.navigation' => '导航',
 			'settings.window' => '窗口',
 			'settings.liveTv' => '直播电视',
@@ -3926,6 +3944,8 @@ extension on TranslationsZh {
 			'settings.scopeAspectRatio' => '宽高比',
 			'settings.scopeZoom' => '缩放',
 			'settings.scopeSyncOffsets' => '音频和字幕同步',
+			_ => null,
+		} ?? switch (path) {
 			'settings.playerScopeOff' => '不保存',
 			'settings.playerScopeGlobal' => '所有位置',
 			'settings.playerScopeLibrary' => '按媒体库',
@@ -3935,8 +3955,6 @@ extension on TranslationsZh {
 			'themeEditor.presets' => '预设',
 			'themeEditor.custom' => '自定义',
 			'themeEditor.customEmpty' => '尚未创建',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.editCustom' => '编辑自定义主题',
 			'themeEditor.editCustomDescription' => '自行选择每种颜色',
 			'themeEditor.locked' => '通过主题与图标包解锁',
@@ -4440,6 +4458,8 @@ extension on TranslationsZh {
 			'profiles.connectionDefault' => '默认',
 			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身份',
 			'profiles.makeDefault' => '设为默认',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.removeConnection' => '移除',
 			'profiles.profileRenamed' => '用户资料已重命名。',
 			'profiles.borrowAddTo' => ({required Object displayName}) => '添加到 ${displayName}',
@@ -4449,8 +4469,6 @@ extension on TranslationsZh {
 			'profiles.borrowLoadFailed' => '无法加载可用连接。请重试。',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => '来自 ${displayName}',
 			'profiles.borrowConnectionBorrowed' => '连接已添加。',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.borrowFailed' => '无法添加连接。',
 			'profiles.incorrectPin' => 'PIN 不正确。',
 			'profiles.incorrectPinTryAgain' => 'PIN 不正确。请重试。',
@@ -4954,6 +4972,8 @@ extension on TranslationsZh {
 			'liveTv.recordingScheduled' => '录制已安排',
 			'liveTv.alreadyScheduled' => '此节目已安排录制',
 			'liveTv.dvrAdminRequired' => 'DVR 设置需要管理员账户',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordingFailed' => '无法安排录制',
 			'liveTv.recordingTargetMissing' => '无法确定录制库',
 			'liveTv.recordNotAvailable' => '此节目无法录制',
@@ -4963,8 +4983,6 @@ extension on TranslationsZh {
 			'liveTv.recordingInProgress' => '正在录制',
 			'liveTv.recordingsCount' => ({required Object count}) => '已安排 ${count} 项录制',
 			'liveTv.editRule' => '编辑规则',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.editRuleAction' => '编辑',
 			'liveTv.recordingRuleUpdated' => '录制规则已更新',
 			'liveTv.guideReloadRequested' => '已请求更新节目指南',
@@ -5468,6 +5486,8 @@ extension on TranslationsZh {
 			'performanceOverlay.primaries' => '基色',
 			'performanceOverlay.transfer' => '传递特性',
 			'performanceOverlay.renderFps' => '渲染 FPS',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.displayFps' => '显示 FPS',
 			'performanceOverlay.avSync' => 'A/V 同步',
 			'performanceOverlay.dropped' => '丢帧',
@@ -5477,8 +5497,6 @@ extension on TranslationsZh {
 			'performanceOverlay.maxLuma' => '最大亮度',
 			'performanceOverlay.minLuma' => '最小亮度',
 			'performanceOverlay.maxCll' => 'MaxCLL',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.maxFall' => 'MaxFALL',
 			'performanceOverlay.cacheUsed' => '已用缓存',
 			'performanceOverlay.cacheLimit' => '缓存限制',

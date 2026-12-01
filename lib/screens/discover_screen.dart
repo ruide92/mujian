@@ -3,6 +3,7 @@ import '../media/ids.dart';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:plezy/widgets/app_icon.dart';
 import '../widgets/server_activities_button.dart';
@@ -59,6 +60,7 @@ import '../utils/provider_extensions.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/video_player_navigation.dart';
 import '../utils/layout_constants.dart';
+import '../utils/home_hub_layout.dart';
 import '../utils/platform_detector.dart';
 import '../utils/tone_mapped_logo_image.dart';
 import '../theme/mono_tokens.dart';
@@ -71,6 +73,7 @@ import '../providers/companion_remote_provider.dart';
 import '../widgets/companion_remote/remote_session_dialog.dart';
 import 'companion_remote/mobile_remote_screen.dart';
 import 'sessions_screen.dart';
+import 'settings/home_rows_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
@@ -91,7 +94,32 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   int _seenLoadGeneration = 0;
 
   List<MediaItem> get _onDeck => _discover.onDeck;
-  List<MediaHub> get _hubs => _discover.hubs;
+
+  /// The server's rows with the user's arrangement applied — see
+  /// [applyHomeHubLayout]. Memoised on the provider's list identity plus the
+  /// two settings, because the TV rail keys its cache off this list's identity
+  /// and a fresh list per read would defeat it.
+  List<MediaHub>? _arrangedHubs;
+  List<MediaHub>? _arrangedSource;
+  List<String> _arrangedOrder = const [];
+  List<String> _arrangedHidden = const [];
+
+  List<MediaHub> get _hubs {
+    final source = _discover.hubs;
+    final settings = SettingsService.instance;
+    final order = settings.read(SettingsService.homeHubOrder);
+    final hidden = settings.read(SettingsService.homeHubHidden);
+    if (identical(source, _arrangedSource) &&
+        listEquals(order, _arrangedOrder) &&
+        listEquals(hidden, _arrangedHidden)) {
+      return _arrangedHubs!;
+    }
+    _arrangedSource = source;
+    _arrangedOrder = order;
+    _arrangedHidden = hidden;
+    return _arrangedHubs = applyHomeHubLayout(source, order: order, hidden: hidden);
+  }
+
   bool get _hasMoreContinueWatching => _discover.hasMoreContinueWatching;
   bool get _isLoading => _discover.isLoading;
   bool get _areHubsLoading => _discover.areHubsLoading;
@@ -742,6 +770,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SessionsScreen()));
   }
 
+  /// Rows are handed to the editor as a snapshot: it is the only screen holding
+  /// them, and re-asking each server to open a settings page would spend a
+  /// round trip per backend on data already on screen one route below.
+  void _openHomeRows() {
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => HomeRowsScreen(hubs: _discover.hubs)));
+  }
+
   Future<void> _refreshFromToolbar() async {
     final outcome = await _discover.refreshNow();
     if (!mounted) return;
@@ -1029,6 +1064,16 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       onPressed: _openSessions,
                     ),
                   ),
+                  // Row arrangement — the sheet needs the rows, and this is the
+                  // only screen that has them without re-asking every server.
+                  FocusableAction(
+                    onPressed: _openHomeRows,
+                    child: IconButton(
+                      icon: const AppIcon(Symbols.view_stream_rounded),
+                      tooltip: t.settings.homeRows,
+                      onPressed: _openHomeRows,
+                    ),
+                  ),
                   // Server Tasks — Plex-only (`/activities` API has no
                   // Jellyfin equivalent), hide the button entirely on
                   // Jellyfin-only profiles so the chrome doesn't show
@@ -1059,6 +1104,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         SettingsService.hideSpoilers,
         SettingsService.libraryDensity,
         SettingsService.episodePosterMode,
+        SettingsService.homeHubOrder,
+        SettingsService.homeHubHidden,
       ],
       builder: (context) => _buildContent(context),
     );

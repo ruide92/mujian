@@ -593,6 +593,15 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get display => '顯示器';
 	@override String get libraryAndCards => '媒體庫與卡片';
 	@override String get homeScreen => '主畫面';
+	@override String get homeRows => '首頁列';
+	@override String get homeRowsDescription => '調整首頁各列的順序，或把不想看的列關掉。新出現的列會排在最後並保持顯示。';
+	@override String get homeRowsEmpty => '首頁還沒載出任何列。回到首頁讓它載入一次，再過來調整。';
+	@override String get homeRowsEmptyRow => '本機暫無內容';
+	@override String get homeRowsReset => '恢復伺服器預設順序';
+	@override String get homeRowShow => '顯示這一列';
+	@override String get homeRowHide => '隱藏這一列';
+	@override String get homeRowMoveUp => '上移';
+	@override String get homeRowMoveDown => '下移';
 	@override String get navigation => '導覽';
 	@override String get window => '視窗';
 	@override String get liveTv => '直播電視';
@@ -3900,6 +3909,15 @@ extension on TranslationsZhHant {
 			'settings.display' => '顯示器',
 			'settings.libraryAndCards' => '媒體庫與卡片',
 			'settings.homeScreen' => '主畫面',
+			'settings.homeRows' => '首頁列',
+			'settings.homeRowsDescription' => '調整首頁各列的順序，或把不想看的列關掉。新出現的列會排在最後並保持顯示。',
+			'settings.homeRowsEmpty' => '首頁還沒載出任何列。回到首頁讓它載入一次，再過來調整。',
+			'settings.homeRowsEmptyRow' => '本機暫無內容',
+			'settings.homeRowsReset' => '恢復伺服器預設順序',
+			'settings.homeRowShow' => '顯示這一列',
+			'settings.homeRowHide' => '隱藏這一列',
+			'settings.homeRowMoveUp' => '上移',
+			'settings.homeRowMoveDown' => '下移',
 			'settings.navigation' => '導覽',
 			'settings.window' => '視窗',
 			'settings.liveTv' => '直播電視',
@@ -3927,6 +3945,8 @@ extension on TranslationsZhHant {
 			'settings.scopeAspectRatio' => '顯示比例',
 			'settings.scopeZoom' => '縮放',
 			'settings.scopeSyncOffsets' => '音訊與字幕同步',
+			_ => null,
+		} ?? switch (path) {
 			'settings.playerScopeOff' => '不要儲存',
 			'settings.playerScopeGlobal' => '全部',
 			'settings.playerScopeLibrary' => '依媒體庫',
@@ -3936,8 +3956,6 @@ extension on TranslationsZhHant {
 			'themeEditor.presets' => '精選',
 			'themeEditor.custom' => '自訂',
 			'themeEditor.customEmpty' => '尚未建立',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.editCustom' => '編輯自訂主題',
 			'themeEditor.editCustomDescription' => '自行選擇每一種顏色',
 			'themeEditor.locked' => '透過主題與圖示包解鎖',
@@ -4441,6 +4459,8 @@ extension on TranslationsZhHant {
 			'profiles.connectionDefault' => '預設',
 			'profiles.connectionAs' => ({required Object displayName}) => '以 ${displayName} 身分',
 			'profiles.makeDefault' => '設為預設值',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.removeConnection' => '移除',
 			'profiles.profileRenamed' => '使用者設定檔已重新命名。',
 			'profiles.borrowAddTo' => ({required Object displayName}) => '新增至 ${displayName}',
@@ -4450,8 +4470,6 @@ extension on TranslationsZhHant {
 			'profiles.borrowLoadFailed' => '無法載入可用的連線。請重試。',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => '來自 ${displayName}',
 			'profiles.borrowConnectionBorrowed' => '已共用連線。',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.borrowFailed' => '無法共用連線。',
 			'profiles.incorrectPin' => 'PIN 碼不正確。',
 			'profiles.incorrectPinTryAgain' => 'PIN 碼不正確。請重試。',
@@ -4955,6 +4973,8 @@ extension on TranslationsZhHant {
 			'liveTv.recordingScheduled' => '錄製已排程',
 			'liveTv.alreadyScheduled' => '此節目已安排排程錄製',
 			'liveTv.dvrAdminRequired' => 'DVR 設定需要管理員帳戶',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordingFailed' => '無法安排錄製任務',
 			'liveTv.recordingTargetMissing' => '無法確定錄製媒體庫',
 			'liveTv.recordNotAvailable' => '此節目無法錄製',
@@ -4964,8 +4984,6 @@ extension on TranslationsZhHant {
 			'liveTv.recordingInProgress' => '正在錄製',
 			'liveTv.recordingsCount' => ({required Object count}) => '已排程 ${count} 個',
 			'liveTv.editRule' => '編輯規則',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.editRuleAction' => '編輯',
 			'liveTv.recordingRuleUpdated' => '錄製規則已更新',
 			'liveTv.guideReloadRequested' => '已要求更新節目表指南',
@@ -5469,6 +5487,8 @@ extension on TranslationsZhHant {
 			'performanceOverlay.primaries' => '基色',
 			'performanceOverlay.transfer' => '傳輸特性',
 			'performanceOverlay.renderFps' => '渲染 FPS',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.displayFps' => '螢幕 FPS',
 			'performanceOverlay.avSync' => '影音同步（A/V Sync）',
 			'performanceOverlay.dropped' => '丟格數（Dropped）',
@@ -5478,8 +5498,6 @@ extension on TranslationsZhHant {
 			'performanceOverlay.maxLuma' => '最大亮度',
 			'performanceOverlay.minLuma' => '最小亮度',
 			'performanceOverlay.maxCll' => 'MaxCLL',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.maxFall' => 'MaxFALL',
 			'performanceOverlay.cacheUsed' => '已用快取',
 			'performanceOverlay.cacheLimit' => '快取上限',
