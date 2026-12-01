@@ -588,6 +588,8 @@
     "hint": "搜尋電影、影集、音樂…",
     "tryDifferentTerm": "嘗試不同的關鍵字",
     "searchYourMedia": "搜尋媒體庫",
+    "recent": "最近搜尋",
+    "clearRecent": "清除",
     "enterTitleActorOrKeyword": "輸入標題、演員或關鍵字",
     "people": "人物"
   },

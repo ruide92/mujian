@@ -588,6 +588,8 @@
     "hint": "Search movies, shows, music...",
     "tryDifferentTerm": "Try a different search term",
     "searchYourMedia": "Search your media",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
     "enterTitleActorOrKeyword": "Enter a title, actor, or keyword",
     "people": "People"
   },

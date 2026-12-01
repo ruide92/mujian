@@ -25,6 +25,7 @@ import '../utils/app_logger.dart';
 import '../utils/platform_detector.dart';
 import '../utils/snackbar_helper.dart';
 import '../utils/media_server_http_client.dart';
+import '../utils/search_history.dart';
 import '../utils/search_relevance.dart';
 import '../widgets/desktop_app_bar.dart';
 import '../widgets/loading_indicator_box.dart';
@@ -214,6 +215,11 @@ class _SearchScreenState extends State<SearchScreen>
       showAppSnackBar(context, t.messages.searchPartialResults);
     }
 
+    // Remember what actually found something. A typo that returned nothing is
+    // not worth a chip, and re-typing a query that worked is exactly the chore
+    // this list exists to remove.
+    if (results.isNotEmpty) unawaited(_rememberQuery(query));
+
     if (_focusResultsForQuery == null || _focusResultsForQuery != query) return;
     _focusResultsForQuery = null;
     if (results.isEmpty) return;
@@ -231,6 +237,63 @@ class _SearchScreenState extends State<SearchScreen>
       _focusResultsForQuery = query;
     }
     super.handleSearchSubmit();
+  }
+
+  List<String> get _recentSearches => SettingsService.instance.read(SettingsService.searchHistory);
+
+  Future<void> _rememberQuery(String query) async {
+    final next = withSearchQuery(_recentSearches, query);
+    await SettingsService.instance.write(SettingsService.searchHistory, next);
+    if (mounted) setState(() {});
+  }
+
+  void _runRecentQuery(String query) {
+    searchController.text = query;
+    searchController.selection = TextSelection.collapsed(offset: query.length);
+    _focusResultsForQuery = query;
+    unawaited(runSearch(query));
+  }
+
+  Future<void> _clearRecentSearches() async {
+    await SettingsService.instance.write(SettingsService.searchHistory, const <String>[]);
+    if (mounted) setState(() {});
+  }
+
+  /// Recent queries, shown where the page would otherwise just say "search
+  /// something". Nothing else on this page remembers the last thing you looked
+  /// for, and on a remote that is the difference between one press and fifteen.
+  Widget _buildRecentSearches(ColorScheme colorScheme) {
+    final recent = _recentSearches;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                t.search.recent,
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colorScheme.onSurfaceVariant),
+              ),
+              const Spacer(),
+              TextButton(onPressed: () => unawaited(_clearRecentSearches()), child: Text(t.search.clearRecent)),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final query in recent)
+                ActionChip(
+                  label: Text(query, style: const TextStyle(fontSize: 12)),
+                  onPressed: () => _runRecentQuery(query),
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -570,7 +633,9 @@ class _SearchScreenState extends State<SearchScreen>
             ),
             if (isSearching)
               LoadingIndicatorBox.sliver
-            else if (!hasSearched)
+            else if (!hasSearched) ...[
+              if (_recentSearches.isNotEmpty)
+                SliverToBoxAdapter(child: _buildRecentSearches(Theme.of(context).colorScheme)),
               SliverFillRemaining(
                 child: StateMessageWidget(
                   message: t.search.searchYourMedia,
@@ -578,8 +643,8 @@ class _SearchScreenState extends State<SearchScreen>
                   icon: Symbols.search_rounded,
                   iconSize: 80,
                 ),
-              )
-            else if (lastSearchFailed)
+              ),
+            ] else if (lastSearchFailed)
               SliverFillRemaining(
                 child: StateMessageWidget(message: t.explore.searchFailed, icon: Symbols.error_rounded, iconSize: 80),
               )
