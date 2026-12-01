@@ -147,16 +147,6 @@ class Translations$auth$zh extends Translations$auth$en {
 	@override String get quickConnectExpired => 'Quick Connect 已过期。请重试。';
 	@override String get localDataRecoveryRequired => '幕间 无法安全恢复本地登录状态和待处理的播放数据。请重新登录。';
 	@override String get pinCheckRejected => 'Plex PIN 检查被拒绝';
-	@override String get tagline => '把你的片库接进来';
-	@override String get pairTitle => '扫码登录';
-	@override String get pairSubtitle => '用手机相机扫描二维码，在手机上填写服务器地址和账号，这台设备会自动登录。';
-	@override String get pairWaiting => '等待手机扫码…';
-	@override String get pairConnecting => '已收到手机提交的信息，正在登录…';
-	@override String pairFailed({required Object error}) => '登录失败：${error}';
-	@override String get pairManualHint => '扫不到？在手机浏览器打开';
-	@override String get pairCodeLabel => '或在手机上输入配对码';
-	@override String get pairRegenerate => '重新生成';
-	@override String get pairUnsupported => '当前平台无法启动局域网配对服务。';
 }
 
 // Path: common
@@ -3445,16 +3435,6 @@ extension on TranslationsZh {
 			'auth.quickConnectExpired' => 'Quick Connect 已过期。请重试。',
 			'auth.localDataRecoveryRequired' => '幕间 无法安全恢复本地登录状态和待处理的播放数据。请重新登录。',
 			'auth.pinCheckRejected' => 'Plex PIN 检查被拒绝',
-			'auth.tagline' => '把你的片库接进来',
-			'auth.pairTitle' => '扫码登录',
-			'auth.pairSubtitle' => '用手机相机扫描二维码，在手机上填写服务器地址和账号，这台设备会自动登录。',
-			'auth.pairWaiting' => '等待手机扫码…',
-			'auth.pairConnecting' => '已收到手机提交的信息，正在登录…',
-			'auth.pairFailed' => ({required Object error}) => '登录失败：${error}',
-			'auth.pairManualHint' => '扫不到？在手机浏览器打开',
-			'auth.pairCodeLabel' => '或在手机上输入配对码',
-			'auth.pairRegenerate' => '重新生成',
-			'auth.pairUnsupported' => '当前平台无法启动局域网配对服务。',
 			'common.cancel' => '取消',
 			'common.save' => '保存',
 			'common.close' => '关闭',
@@ -3908,8 +3888,6 @@ extension on TranslationsZh {
 			'themeEditor.editCustomDescription' => '自行选择每种颜色',
 			'themeEditor.locked' => '通过主题与图标包解锁',
 			'themeEditor.savedLocked' => '已保存 — 通过主题与图标包解锁',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.title' => '自定义主题',
 			'themeEditor.startFrom' => '从现有主题开始',
 			'themeEditor.startFromDescription' => '从其他主题复制所有颜色',
@@ -3920,6 +3898,8 @@ extension on TranslationsZh {
 			'themeEditor.slots.outline' => '描边',
 			'themeEditor.slots.text' => '文字',
 			'themeEditor.slots.textMuted' => '次要文字',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.slots.accent' => '强调色',
 			'themeEditor.opacity' => '不透明度',
 			'themeEditor.hexHint' => '#RRGGBB 或 #AARRGGBB',
@@ -4422,8 +4402,6 @@ extension on TranslationsZh {
 			'profiles.incorrectPin' => 'PIN 不正确。',
 			'profiles.incorrectPinTryAgain' => 'PIN 不正确。请重试。',
 			'profiles.sourceProfileMissingParentAccount' => '源用户资料缺少关联的主账户。',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.failedToLoadHomeUsers' => '无法加载您的 Plex Home 用户。请检查网络连接后重试。',
 			'profiles.failedToVerifyPin' => '无法验证 PIN。',
 			'profiles.newProfile' => '新建用户资料',
@@ -4434,6 +4412,8 @@ extension on TranslationsZh {
 			'profiles.pinsDontMatch' => 'PIN 不匹配',
 			'profiles.tokenIdentityMismatch' => 'Plex 用户资料令牌解析到了非预期服务器',
 			'connections.sectionTitle' => '连接',
+			_ => null,
+		} ?? switch (path) {
 			'connections.addConnection' => '添加连接',
 			'connections.addConnectionSubtitleNoProfile' => '使用 Plex 登录，或连接 Jellyfin 或 Emby 服务器',
 			'connections.addConnectionSubtitleScoped' => ({required Object displayName}) => '添加到 ${displayName}：Plex、Jellyfin、Emby，或其他用户资料的连接',
@@ -4936,8 +4916,6 @@ extension on TranslationsZh {
 			'liveTv.recordingRuleUpdated' => '录制规则已更新',
 			'liveTv.guideReloadRequested' => '已请求更新节目指南',
 			'liveTv.guideReloadFailed' => '无法刷新节目指南',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.rulesProcessRequested' => '已请求重新评估规则',
 			'liveTv.rulesProcessFailed' => '无法重新评估录制规则',
 			'liveTv.recordShow' => '录制节目',
@@ -4948,6 +4926,8 @@ extension on TranslationsZh {
 			'liveTv.recordSettings.anyTime' => '在任意时间录制',
 			'liveTv.recordSettings.skipInLibrary' => '跳过媒体库中已有的剧集',
 			'liveTv.recordSettings.keepUpTo' => '保留的剧集数',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordSettings.keepUpToHint' => '0 表示保留全部剧集',
 			'liveTv.startingInMinutes' => ({required Object minutes}) => '${minutes} 分钟后开始',
 			'liveTv.dayAtTime' => ({required Object day, required Object time}) => '${day} ${time}',
@@ -5450,8 +5430,6 @@ extension on TranslationsZh {
 			'performanceOverlay.cacheUsed' => '已用缓存',
 			'performanceOverlay.cacheLimit' => '缓存限制',
 			'performanceOverlay.speed' => '速度',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.player' => '播放器',
 			'performanceOverlay.memory' => '内存',
 			'performanceOverlay.uiFps' => 'UI FPS',
@@ -5462,6 +5440,8 @@ extension on TranslationsZh {
 			'performanceOverlay.decoderMediatekHw' => 'MediaTek 硬件',
 			'performanceOverlay.decoderExynosHw' => 'Exynos 硬件',
 			'performanceOverlay.decoderSoftware' => '软件',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.decoderHardware' => '硬件',
 			'performanceOverlay.tunnelingActive' => '已启用',
 			'performanceOverlay.dvRpuFailed' => ({required Object converted, required Object failures}) => '${converted}（${failures} 个失败）',

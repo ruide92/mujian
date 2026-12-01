@@ -202,36 +202,6 @@ class Translations$auth$en {
 
 	/// en: 'The Plex PIN check was rejected'
 	String get pinCheckRejected => 'The Plex PIN check was rejected';
-
-	/// en: 'Bring your library in'
-	String get tagline => 'Bring your library in';
-
-	/// en: 'Scan to sign in'
-	String get pairTitle => 'Scan to sign in';
-
-	/// en: 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.'
-	String get pairSubtitle => 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.';
-
-	/// en: 'Waiting for your phone…'
-	String get pairWaiting => 'Waiting for your phone…';
-
-	/// en: 'Got it — signing in…'
-	String get pairConnecting => 'Got it — signing in…';
-
-	/// en: 'Sign-in failed: ${error}'
-	String pairFailed({required Object error}) => 'Sign-in failed: ${error}';
-
-	/// en: 'Can't scan? Open this on your phone'
-	String get pairManualHint => 'Can\'t scan? Open this on your phone';
-
-	/// en: 'Or enter the pairing code'
-	String get pairCodeLabel => 'Or enter the pairing code';
-
-	/// en: 'New code'
-	String get pairRegenerate => 'New code';
-
-	/// en: 'This platform cannot start the LAN pairing service.'
-	String get pairUnsupported => 'This platform cannot start the LAN pairing service.';
 }
 
 // Path: common
@@ -8201,16 +8171,6 @@ extension on Translations {
 			'auth.quickConnectExpired' => 'Quick Connect expired. Try again.',
 			'auth.localDataRecoveryRequired' => 'Mujian could not safely recover local sign-in and pending playback data. Please sign in again.',
 			'auth.pinCheckRejected' => 'The Plex PIN check was rejected',
-			'auth.tagline' => 'Bring your library in',
-			'auth.pairTitle' => 'Scan to sign in',
-			'auth.pairSubtitle' => 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.',
-			'auth.pairWaiting' => 'Waiting for your phone…',
-			'auth.pairConnecting' => 'Got it — signing in…',
-			'auth.pairFailed' => ({required Object error}) => 'Sign-in failed: ${error}',
-			'auth.pairManualHint' => 'Can\'t scan? Open this on your phone',
-			'auth.pairCodeLabel' => 'Or enter the pairing code',
-			'auth.pairRegenerate' => 'New code',
-			'auth.pairUnsupported' => 'This platform cannot start the LAN pairing service.',
 			'common.cancel' => 'Cancel',
 			'common.save' => 'Save',
 			'common.close' => 'Close',
@@ -8664,8 +8624,6 @@ extension on Translations {
 			'themeEditor.editCustomDescription' => 'Choose every color yourself',
 			'themeEditor.locked' => 'Unlock with the Theme & Icon Pack',
 			'themeEditor.savedLocked' => 'Saved — unlocks with the Theme & Icon Pack',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.title' => 'Custom Theme',
 			'themeEditor.startFrom' => 'Start from',
 			'themeEditor.startFromDescription' => 'Copy all colors from another theme',
@@ -8676,6 +8634,8 @@ extension on Translations {
 			'themeEditor.slots.outline' => 'Outline',
 			'themeEditor.slots.text' => 'Text',
 			'themeEditor.slots.textMuted' => 'Secondary text',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.slots.accent' => 'Accent',
 			'themeEditor.opacity' => 'Opacity',
 			'themeEditor.hexHint' => '#RRGGBB or #AARRGGBB',
@@ -9178,8 +9138,6 @@ extension on Translations {
 			'profiles.borrowLoadFailed' => 'Available connections could not be loaded. Try again.',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'From ${displayName}',
 			'profiles.borrowConnectionBorrowed' => 'Connection borrowed.',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.borrowFailed' => 'Failed to borrow connection.',
 			'profiles.incorrectPin' => 'Incorrect PIN.',
 			'profiles.incorrectPinTryAgain' => 'Incorrect PIN. Please try again.',
@@ -9190,6 +9148,8 @@ extension on Translations {
 			'profiles.profileNameHint' => 'e.g. Guests, Kids, Family Room',
 			'profiles.pinProtectionOptional' => 'PIN protection (optional)',
 			'profiles.pinExplain' => '4-digit PIN required to switch profiles.',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.continueButton' => 'Continue',
 			'profiles.pinsDontMatch' => 'PINs don\'t match',
 			'profiles.tokenIdentityMismatch' => 'The Plex profile token resolved to an unexpected server',
@@ -9692,8 +9652,6 @@ extension on Translations {
 			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
 			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			'liveTv.recordingCancelled' => 'Recording canceled',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordingRuleDeleted' => 'Recording rule deleted',
 			'liveTv.processRecordingRules' => 'Re-evaluate rules',
 			'liveTv.recordingInProgress' => 'Recording now',
@@ -9704,6 +9662,8 @@ extension on Translations {
 			'liveTv.guideReloadRequested' => 'Guide refresh requested',
 			'liveTv.guideReloadFailed' => 'Couldn\'t refresh the guide',
 			'liveTv.rulesProcessRequested' => 'Rule re-evaluation requested',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.rulesProcessFailed' => 'Couldn\'t re-evaluate recording rules',
 			'liveTv.recordShow' => 'Record show',
 			'liveTv.recordSettings.startEarly' => 'Start early (seconds)',
@@ -10206,8 +10166,6 @@ extension on Translations {
 			'performanceOverlay.avSync' => 'A/V Sync',
 			'performanceOverlay.dropped' => 'Dropped',
 			'performanceOverlay.dvRpus' => 'DV RPUs',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Avg',
 			'performanceOverlay.dvSampleAverage' => 'DV Sample Avg',
 			'performanceOverlay.maxLuma' => 'Max Luma',
@@ -10218,6 +10176,8 @@ extension on Translations {
 			'performanceOverlay.cacheLimit' => 'Cache Limit',
 			'performanceOverlay.speed' => 'Speed',
 			'performanceOverlay.player' => 'Player',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.playMethod' => 'Play Method',
 			'performanceOverlay.memory' => 'Memory',
 			'performanceOverlay.uiFps' => 'UI FPS',

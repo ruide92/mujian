@@ -54,17 +54,7 @@
     "quickConnectCancel": "取消",
     "quickConnectExpired": "快速連線代碼已過期。請重試。",
     "localDataRecoveryRequired": "幕間 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。",
-    "pinCheckRejected": "Plex PIN 檢查遭到拒絕",
-    "tagline": "把你的片庫接進來",
-    "pairTitle": "掃碼登入",
-    "pairSubtitle": "用手機相機掃描 QR Code，在手機上填寫伺服器位址和帳號，這台裝置會自動登入。",
-    "pairWaiting": "等待手機掃描…",
-    "pairConnecting": "已收到手機提交的資料，正在登入…",
-    "pairFailed": "登入失敗：${error}",
-    "pairManualHint": "掃不到？用手機瀏覽器開啟",
-    "pairCodeLabel": "或在手機上輸入配對碼",
-    "pairRegenerate": "重新產生",
-    "pairUnsupported": "目前平台無法啟動區域網路配對服務。"
+    "pinCheckRejected": "Plex PIN 檢查遭到拒絕"
   },
   "common": {
     "cancel": "取消",

@@ -148,16 +148,6 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get quickConnectExpired => '快速連線代碼已過期。請重試。';
 	@override String get localDataRecoveryRequired => '幕間 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。';
 	@override String get pinCheckRejected => 'Plex PIN 檢查遭到拒絕';
-	@override String get tagline => '把你的片庫接進來';
-	@override String get pairTitle => '掃碼登入';
-	@override String get pairSubtitle => '用手機相機掃描 QR Code，在手機上填寫伺服器位址和帳號，這台裝置會自動登入。';
-	@override String get pairWaiting => '等待手機掃描…';
-	@override String get pairConnecting => '已收到手機提交的資料，正在登入…';
-	@override String pairFailed({required Object error}) => '登入失敗：${error}';
-	@override String get pairManualHint => '掃不到？用手機瀏覽器開啟';
-	@override String get pairCodeLabel => '或在手機上輸入配對碼';
-	@override String get pairRegenerate => '重新產生';
-	@override String get pairUnsupported => '目前平台無法啟動區域網路配對服務。';
 }
 
 // Path: common
@@ -3446,16 +3436,6 @@ extension on TranslationsZhHant {
 			'auth.quickConnectExpired' => '快速連線代碼已過期。請重試。',
 			'auth.localDataRecoveryRequired' => '幕間 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。',
 			'auth.pinCheckRejected' => 'Plex PIN 檢查遭到拒絕',
-			'auth.tagline' => '把你的片庫接進來',
-			'auth.pairTitle' => '掃碼登入',
-			'auth.pairSubtitle' => '用手機相機掃描 QR Code，在手機上填寫伺服器位址和帳號，這台裝置會自動登入。',
-			'auth.pairWaiting' => '等待手機掃描…',
-			'auth.pairConnecting' => '已收到手機提交的資料，正在登入…',
-			'auth.pairFailed' => ({required Object error}) => '登入失敗：${error}',
-			'auth.pairManualHint' => '掃不到？用手機瀏覽器開啟',
-			'auth.pairCodeLabel' => '或在手機上輸入配對碼',
-			'auth.pairRegenerate' => '重新產生',
-			'auth.pairUnsupported' => '目前平台無法啟動區域網路配對服務。',
 			'common.cancel' => '取消',
 			'common.save' => '儲存',
 			'common.close' => '關閉',
@@ -3909,8 +3889,6 @@ extension on TranslationsZhHant {
 			'themeEditor.editCustomDescription' => '自行選擇每一種顏色',
 			'themeEditor.locked' => '透過主題與圖示包解鎖',
 			'themeEditor.savedLocked' => '已儲存 — 透過主題與圖示包解鎖',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.title' => '自訂主題',
 			'themeEditor.startFrom' => '從現有主題開始',
 			'themeEditor.startFromDescription' => '從其他主題複製所有顏色',
@@ -3921,6 +3899,8 @@ extension on TranslationsZhHant {
 			'themeEditor.slots.outline' => '外框',
 			'themeEditor.slots.text' => '文字',
 			'themeEditor.slots.textMuted' => '次要文字',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.slots.accent' => '強調色',
 			'themeEditor.opacity' => '不透明度',
 			'themeEditor.hexHint' => '#RRGGBB 或 #AARRGGBB',
@@ -4423,8 +4403,6 @@ extension on TranslationsZhHant {
 			'profiles.incorrectPin' => 'PIN 碼不正確。',
 			'profiles.incorrectPinTryAgain' => 'PIN 碼不正確。請重試。',
 			'profiles.sourceProfileMissingParentAccount' => '來源使用者設定檔缺少其父帳戶資訊。',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.failedToLoadHomeUsers' => '無法載入您的 Plex Home 使用者。請檢查網路連線後重試。',
 			'profiles.failedToVerifyPin' => '無法驗證 PIN 碼。',
 			'profiles.newProfile' => '建立使用者設定檔',
@@ -4435,6 +4413,8 @@ extension on TranslationsZhHant {
 			'profiles.pinsDontMatch' => 'PIN 碼不符合',
 			'profiles.tokenIdentityMismatch' => 'Plex 使用者設定檔權杖解析到非預期的伺服器',
 			'connections.sectionTitle' => '連線',
+			_ => null,
+		} ?? switch (path) {
 			'connections.addConnection' => '新增連線',
 			'connections.addConnectionSubtitleNoProfile' => '使用 Plex 登入或連線至 Jellyfin 或 Emby 伺服器',
 			'connections.addConnectionSubtitleScoped' => ({required Object displayName}) => '新增至 ${displayName}：Plex、Jellyfin、Emby 或其他設定檔連線',
@@ -4937,8 +4917,6 @@ extension on TranslationsZhHant {
 			'liveTv.recordingRuleUpdated' => '錄製規則已更新',
 			'liveTv.guideReloadRequested' => '已要求更新節目表指南',
 			'liveTv.guideReloadFailed' => '無法重新載入節目表指南',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.rulesProcessRequested' => '已要求重新評估規則',
 			'liveTv.rulesProcessFailed' => '無法重新評估錄影規則',
 			'liveTv.recordShow' => '錄製節目',
@@ -4949,6 +4927,8 @@ extension on TranslationsZhHant {
 			'liveTv.recordSettings.anyTime' => '在任何時間錄影',
 			'liveTv.recordSettings.skipInLibrary' => '略過媒體庫中已有的劇集',
 			'liveTv.recordSettings.keepUpTo' => '要保留的劇集數',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordSettings.keepUpToHint' => '0 表示保留所有劇集',
 			'liveTv.startingInMinutes' => ({required Object minutes}) => '${minutes} 分鐘後開始',
 			'liveTv.dayAtTime' => ({required Object day, required Object time}) => '${day} ${time}',
@@ -5451,8 +5431,6 @@ extension on TranslationsZhHant {
 			'performanceOverlay.cacheUsed' => '已用快取',
 			'performanceOverlay.cacheLimit' => '快取上限',
 			'performanceOverlay.speed' => '速度',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.player' => '播放器',
 			'performanceOverlay.memory' => '記憶體',
 			'performanceOverlay.uiFps' => '介面 FPS',
@@ -5463,6 +5441,8 @@ extension on TranslationsZhHant {
 			'performanceOverlay.decoderMediatekHw' => 'MediaTek 硬體',
 			'performanceOverlay.decoderExynosHw' => 'Exynos 硬體',
 			'performanceOverlay.decoderSoftware' => '軟體',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.decoderHardware' => '硬體',
 			'performanceOverlay.tunnelingActive' => '已啟用',
 			'performanceOverlay.dvRpuFailed' => ({required Object converted, required Object failures}) => '${converted}（${failures} 個失敗）',

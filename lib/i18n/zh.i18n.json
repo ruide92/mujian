@@ -54,17 +54,7 @@
     "quickConnectCancel": "取消",
     "quickConnectExpired": "Quick Connect 已过期。请重试。",
     "localDataRecoveryRequired": "幕间 无法安全恢复本地登录状态和待处理的播放数据。请重新登录。",
-    "pinCheckRejected": "Plex PIN 检查被拒绝",
-    "tagline": "把你的片库接进来",
-    "pairTitle": "扫码登录",
-    "pairSubtitle": "用手机相机扫描二维码，在手机上填写服务器地址和账号，这台设备会自动登录。",
-    "pairWaiting": "等待手机扫码…",
-    "pairConnecting": "已收到手机提交的信息，正在登录…",
-    "pairFailed": "登录失败：${error}",
-    "pairManualHint": "扫不到？在手机浏览器打开",
-    "pairCodeLabel": "或在手机上输入配对码",
-    "pairRegenerate": "重新生成",
-    "pairUnsupported": "当前平台无法启动局域网配对服务。"
+    "pinCheckRejected": "Plex PIN 检查被拒绝"
   },
   "common": {
     "cancel": "取消",
