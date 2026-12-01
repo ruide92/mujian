@@ -288,6 +288,14 @@ class _AuthScreenState extends State<AuthScreen> {
                               style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: .bold),
                               textAlign: TextAlign.center,
                             ),
+                            const SizedBox(height: 10),
+                            Text(
+                              t.auth.tagline,
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ],
                         ),
                       ),
@@ -317,7 +325,15 @@ class _AuthScreenState extends State<AuthScreen> {
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: .bold),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 48),
+                        const SizedBox(height: 10),
+                        Text(
+                          t.auth.tagline,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 40),
                         _buildAuthBody(),
                       ],
                     ),
@@ -387,24 +403,24 @@ class _AuthScreenState extends State<AuthScreen> {
             label: Text(t.auth.connectToMediaBrowser(product: jellyfinDialect.productName)),
           ),
         ),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(child: Divider(color: Theme.of(context).colorScheme.outlineVariant)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                t.auth.or,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
-              ),
-            ),
-            Expanded(child: Divider(color: Theme.of(context).colorScheme.outlineVariant)),
-          ],
-        ),
-        const SizedBox(height: 12),
         if (isTV) ...[
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(child: Divider(color: Theme.of(context).colorScheme.outlineVariant)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  t.auth.or,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+                ),
+              ),
+              Expanded(child: Divider(color: Theme.of(context).colorScheme.outlineVariant)),
+            ],
+          ),
+          const SizedBox(height: 12),
           FocusableButton(
             onPressed: busy ? null : startQrAfterRecovery,
             child: OutlinedButton(
@@ -433,23 +449,18 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ],
         ] else ...[
-          FocusableButton(
+          const SizedBox(height: 18),
+          // Plex stays reachable but leaves the primary flow: a quiet text
+          // action rather than a co-equal button. This fork exists for
+          // self-hosted Emby/Jellyfin libraries, and a Plex sign-in was the
+          // loudest element on a screen where most users have no Plex account.
+          TextButton(
             onPressed: busy ? null : startBrowserAfterRecovery,
-            child: OutlinedButton.icon(
-              onPressed: busy ? null : startBrowserAfterRecovery,
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-              icon: const BackendBadge(backend: MediaBackend.plex, size: 18),
-              label: Text(t.auth.signInWithPlex),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              foregroundColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
             ),
-          ),
-          const SizedBox(height: 12),
-          FocusableButton(
-            onPressed: busy ? null : startQrAfterRecovery,
-            child: OutlinedButton(
-              onPressed: busy ? null : startQrAfterRecovery,
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
-              child: Text(t.auth.showQRCode),
-            ),
+            child: Text(t.auth.signInWithPlex, style: const TextStyle(fontSize: 12)),
           ),
         ],
         if (kDebugMode) ...[
