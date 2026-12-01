@@ -8,12 +8,42 @@ import '../connection/connection.dart';
 import '../exceptions/media_server_exceptions.dart';
 import '../i18n/strings.g.dart';
 import '../media/media_browser_dialect.dart';
+import '../utils/app_logger.dart';
 import '../utils/media_server_http_client.dart';
 import '../utils/media_server_timeouts.dart';
 import '../utils/log_redaction_manager.dart';
 import '../utils/poll_with_backoff.dart';
 import 'jellyfin_auth_header.dart';
 import 'jellyfin_endpoint_discovery.dart';
+
+/// A user the server publishes before anyone authenticates
+/// (`GET /Users/Public`). This is what lets a client offer a "who's watching"
+/// picker instead of a blank username field.
+class PublicServerUser {
+  final String id;
+  final String name;
+
+  /// `HasPassword` from the server. `false` means the name alone is enough to
+  /// sign in, so the picker signs in on tap instead of asking for a password.
+  final bool hasPassword;
+
+  /// Server's `PrimaryImageTag` for the profile picture, or `null` when the
+  /// user has none.
+  final String? primaryImageTag;
+
+  const PublicServerUser({required this.id, required this.name, required this.hasPassword, this.primaryImageTag});
+
+  @override
+  bool operator ==(Object other) =>
+      other is PublicServerUser &&
+      other.id == id &&
+      other.name == name &&
+      other.hasPassword == hasPassword &&
+      other.primaryImageTag == primaryImageTag;
+
+  @override
+  int get hashCode => Object.hash(id, name, hasPassword, primaryImageTag);
+}
 
 /// Result of `POST /QuickConnect/Initiate`. The [code] is shown to the user
 /// and entered in their Jellyfin web UI to approve sign-in; the [secret] is
@@ -160,6 +190,55 @@ class JellyfinConnectionAuthService {
     } finally {
       client.close();
     }
+  }
+
+  /// Users the server publishes without authentication (`GET /Users/Public`).
+  ///
+  /// Disabled accounts are dropped, and a row that does not parse is skipped
+  /// rather than failing the whole list — one malformed entry must not send
+  /// the user back to typing a host. Returns `null` when the list could not be
+  /// read at all (non-200, not a list, transport failure) so the caller can
+  /// tell "this server publishes no users" from "we could not ask", and fall
+  /// back to the username/password form either way.
+  Future<List<PublicServerUser>?> listPublicUsers(String baseUrl) async {
+    final normalised = _normaliseBaseUrl(baseUrl);
+    final client = _buildHttpClient(baseUrl: normalised);
+    try {
+      final response = await client.get('/Users/Public', timeout: MediaServerTimeouts.jellyfinProbe);
+      if (response.statusCode != 200) return null;
+      final data = response.data;
+      if (data is! List) return null;
+      final users = <PublicServerUser>[];
+      for (final row in data) {
+        final user = _readPublicUser(row);
+        if (user != null) users.add(user);
+      }
+      return List.unmodifiable(users);
+    } catch (e, st) {
+      appLogger.w('Public user list failed', error: e, stackTrace: st);
+      return null;
+    } finally {
+      client.close();
+    }
+  }
+
+  static PublicServerUser? _readPublicUser(Object? row) {
+    if (row is! Map) return null;
+    Object? field(String key) => row.containsKey(key) ? row[key] : row[key.toLowerCase()];
+    final id = field('Id');
+    final name = field('Name');
+    if (id is! String || name is! String || id.isEmpty || name.isEmpty) return null;
+    final policy = field('Policy');
+    if (policy is Map && policy['IsDisabled'] == true) return null;
+    return PublicServerUser(
+      id: id,
+      name: name,
+      hasPassword: field('HasPassword') == true,
+      primaryImageTag: switch (field('PrimaryImageTag')) {
+        final String tag when tag.isNotEmpty => tag,
+        _ => null,
+      },
+    );
   }
 
   /// Whether [baseUrl] has Quick Connect enabled. Returns `false` without a
