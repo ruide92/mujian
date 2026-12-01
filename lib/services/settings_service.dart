@@ -658,6 +658,16 @@ class SettingsService extends BaseSharedPreferencesService {
   static const focusGlow = BoolPref('focus_glow', defaultValue: true);
   static const useGlobalHubs = BoolPref('use_global_hubs', defaultValue: true);
   static const showServerNameOnHubs = BoolPref('show_server_name_on_hubs');
+
+  /// Home-row layout, two lists so "hidden" and "never seen" stay distinct.
+  ///
+  /// [homeHubOrder] holds the rows the user has arranged, by
+  /// `serverId:identifier`; [homeHubHidden] holds the ones they turned off. A
+  /// row the server starts returning later is in neither list, so it appears
+  /// after the arranged ones and stays visible — otherwise adding a row
+  /// server-side would silently vanish for everyone who has ever reordered.
+  static const homeHubOrder = StringListPref('home_hub_order');
+  static const homeHubHidden = StringListPref('home_hub_hidden');
   static const groupLibrariesByServer = BoolPref('group_libraries_by_server', defaultValue: true);
   static const sleepTimerDuration = IntPref('sleep_timer_duration', defaultValue: 30);
   static const audioSyncOffset = IntPref('audio_sync_offset');
@@ -1494,6 +1504,8 @@ class SettingsService extends BaseSharedPreferencesService {
     seekTimeSmall,
     seekTimeLarge,
     showHeroSection,
+    homeHubOrder,
+    homeHubHidden,
     sleepTimerDuration,
     audioSyncOffset,
     subtitleSyncOffset,

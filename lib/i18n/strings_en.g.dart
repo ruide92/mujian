@@ -1443,6 +1443,33 @@ class Translations$settings$en {
 	/// en: 'Home Screen'
 	String get homeScreen => 'Home Screen';
 
+	/// en: 'Home rows'
+	String get homeRows => 'Home rows';
+
+	/// en: 'Reorder the rows on your home screen, or switch off the ones you never open. A row a server starts sending later lands at the bottom, still visible.'
+	String get homeRowsDescription => 'Reorder the rows on your home screen, or switch off the ones you never open. A row a server starts sending later lands at the bottom, still visible.';
+
+	/// en: 'The home screen has not loaded any rows yet. Go back, let it load once, then come here.'
+	String get homeRowsEmpty => 'The home screen has not loaded any rows yet. Go back, let it load once, then come here.';
+
+	/// en: 'Nothing here yet'
+	String get homeRowsEmptyRow => 'Nothing here yet';
+
+	/// en: 'Back to the server's order'
+	String get homeRowsReset => 'Back to the server\'s order';
+
+	/// en: 'Show this row'
+	String get homeRowShow => 'Show this row';
+
+	/// en: 'Hide this row'
+	String get homeRowHide => 'Hide this row';
+
+	/// en: 'Move up'
+	String get homeRowMoveUp => 'Move up';
+
+	/// en: 'Move down'
+	String get homeRowMoveDown => 'Move down';
+
 	/// en: 'Navigation'
 	String get navigation => 'Navigation';
 
@@ -8689,6 +8716,15 @@ extension on Translations {
 			'settings.display' => 'Display',
 			'settings.libraryAndCards' => 'Library & Cards',
 			'settings.homeScreen' => 'Home Screen',
+			'settings.homeRows' => 'Home rows',
+			'settings.homeRowsDescription' => 'Reorder the rows on your home screen, or switch off the ones you never open. A row a server starts sending later lands at the bottom, still visible.',
+			'settings.homeRowsEmpty' => 'The home screen has not loaded any rows yet. Go back, let it load once, then come here.',
+			'settings.homeRowsEmptyRow' => 'Nothing here yet',
+			'settings.homeRowsReset' => 'Back to the server\'s order',
+			'settings.homeRowShow' => 'Show this row',
+			'settings.homeRowHide' => 'Hide this row',
+			'settings.homeRowMoveUp' => 'Move up',
+			'settings.homeRowMoveDown' => 'Move down',
 			'settings.navigation' => 'Navigation',
 			'settings.window' => 'Window',
 			'settings.liveTv' => 'Live TV',
@@ -8716,6 +8752,8 @@ extension on Translations {
 			'settings.scopeAspectRatio' => 'Aspect Ratio',
 			'settings.scopeZoom' => 'Zoom',
 			'settings.scopeSyncOffsets' => 'Audio & Subtitle Sync',
+			_ => null,
+		} ?? switch (path) {
 			'settings.playerScopeOff' => 'Don\'t save',
 			'settings.playerScopeGlobal' => 'Everywhere',
 			'settings.playerScopeLibrary' => 'Per library',
@@ -8725,8 +8763,6 @@ extension on Translations {
 			'themeEditor.presets' => 'Presets',
 			'themeEditor.custom' => 'Custom',
 			'themeEditor.customEmpty' => 'Not created yet',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.editCustom' => 'Edit custom theme',
 			'themeEditor.editCustomDescription' => 'Choose every color yourself',
 			'themeEditor.locked' => 'Unlock with the Theme & Icon Pack',
@@ -9230,6 +9266,8 @@ extension on Translations {
 			'profiles.noConnections' => 'No connections',
 			'profiles.plexHomeAccount' => 'Plex Home account',
 			'profiles.plexAccountChip' => ({required Object account}) => 'Plex account: ${account}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.plexAccountUserChip' => ({required Object user, required Object account}) => '${user} via ${account}',
 			'profiles.connectionDefault' => 'Default',
 			'profiles.connectionAs' => ({required Object displayName}) => 'as ${displayName}',
@@ -9239,8 +9277,6 @@ extension on Translations {
 			'profiles.borrowAddTo' => ({required Object displayName}) => 'Add to ${displayName}',
 			'profiles.borrowExplain' => 'Borrow another profile\'s connection. PIN-protected profiles require a PIN.',
 			'profiles.borrowEmpty' => 'Nothing to borrow yet.',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.borrowEmptySubtitle' => 'Connect Plex, Jellyfin, or Emby to another profile first.',
 			'profiles.borrowLoadFailed' => 'Available connections could not be loaded. Try again.',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'From ${displayName}',
@@ -9744,6 +9780,8 @@ extension on Translations {
 			'liveTv.recordingRules' => 'Recording Rules',
 			'liveTv.noScheduledRecordings' => 'Nothing scheduled to record',
 			'liveTv.manageRecording' => 'Manage recording',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.cancelRecording' => 'Cancel recording',
 			'liveTv.cancelRecordingTitle' => 'Cancel this recording?',
 			'liveTv.cancelRecordingMessage' => ({required Object title}) => '${title} will no longer be recorded.',
@@ -9753,8 +9791,6 @@ extension on Translations {
 			'liveTv.recordingScheduled' => 'Recording scheduled',
 			'liveTv.alreadyScheduled' => 'This program is already scheduled',
 			'liveTv.dvrAdminRequired' => 'DVR settings require an admin account',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordingFailed' => 'Couldn\'t schedule recording',
 			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
 			'liveTv.recordNotAvailable' => 'Recording not available for this program',
@@ -10258,6 +10294,8 @@ extension on Translations {
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'HDR10 base layer',
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG base layer',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR base layer',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRouteReshaped' => 'RPU reshaped (gpu-next)',
 			'performanceOverlay.p7Conversion' => 'P7 Conv',
 			'performanceOverlay.sampleRate' => 'Sample Rate',
@@ -10267,8 +10305,6 @@ extension on Translations {
 			'performanceOverlay.primaries' => 'Primaries',
 			'performanceOverlay.transfer' => 'Transfer',
 			'performanceOverlay.renderFps' => 'Render FPS',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.displayFps' => 'Display FPS',
 			'performanceOverlay.avSync' => 'A/V Sync',
 			'performanceOverlay.dropped' => 'Dropped',
