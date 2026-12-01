@@ -1296,7 +1296,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                               descendantsAreFocusable: true,
                               child: AnimatedOpacity(
                                 opacity: _controlsOpaque ? 1.0 : 0.0,
-                                duration: tokens(context).normal,
+                                duration: playerTokens(context).normal,
                                 onEnd: () {
                                   if (!_showControls) {
                                     widget.chromeController.markControlsHidden();
@@ -1420,7 +1420,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                       child: IgnorePointer(
                         child: AnimatedOpacity(
                           opacity: _doubleTapFeedbackOpacity,
-                          duration: tokens(context).slow,
+                          duration: playerTokens(context).slow,
                           child: RepaintBoundary(
                             child: DoubleTapFeedback(
                               isForward: _lastDoubleTapWasForward,
@@ -1450,7 +1450,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                               pulse: toast.pulse,
                             ),
                             PlayerToastKind.notice => AnimatedSwitcher(
-                              duration: tokens(context).fast,
+                              duration: playerTokens(context).fast,
                               child: PlayerToastIndicator(
                                 key: ValueKey('${toast.icon.codePoint}:${toast.text}'),
                                 icon: toast.icon,
@@ -1474,7 +1474,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                             }
                             return AnimatedOpacity(
                               opacity: indicator.visible ? 1.0 : 0.0,
-                              duration: tokens(context).fast,
+                              duration: playerTokens(context).fast,
                               child: RepaintBoundary(
                                 child: MobileEdgeAdjustmentIndicator(
                                   key: ValueKey(side),
@@ -1490,7 +1490,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                   // Skip intro/credits button (auto-dismisses after 7s, then only shows with controls)
                   if (_isSkipMarkerButtonVisible)
                     AnimatedPositioned(
-                      duration: tokens(context).normal,
+                      duration: playerTokens(context).normal,
                       curve: Curves.easeInOut,
                       right: 24,
                       bottom: () {
@@ -1502,13 +1502,13 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                       }(),
                       child: AnimatedOpacity(
                         opacity: 1.0,
-                        duration: tokens(context).slow,
+                        duration: playerTokens(context).slow,
                         child: _buildSkipMarkerButton(),
                       ),
                     ),
                   if (_showPerformanceOverlay)
                     AnimatedPositioned(
-                      duration: tokens(context).normal,
+                      duration: playerTokens(context).normal,
                       curve: Curves.easeInOut,
                       top: _showControls ? (isMobile ? 100.0 : 60.0) : 16.0,
                       left: 16,
@@ -1522,7 +1522,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                         alignment: Alignment.topLeft,
                         child: AnimatedOpacity(
                           opacity: performanceOverlayVisible ? 1.0 : 0.0,
-                          duration: tokens(context).normal,
+                          duration: playerTokens(context).normal,
                           child: IgnorePointer(
                             child: PlayerPerformanceOverlay(
                               player: widget.player,
