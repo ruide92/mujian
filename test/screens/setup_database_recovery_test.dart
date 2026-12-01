@@ -48,7 +48,7 @@ void main() {
     expect(prefs.getString('current_user_uuid'), 'legacy-user');
   });
 
-  testWidgets('AuthScreen visibly renders recovery notice with Plex and Jellyfin actions', (tester) async {
+  testWidgets('AuthScreen visibly renders recovery notice with Emby, Jellyfin and QR actions', (tester) async {
     await tester.pumpWidget(
       TranslationProvider(
         child: MaterialApp(
@@ -63,7 +63,7 @@ void main() {
     await tester.pump();
 
     expect(find.text(t.auth.localDataRecoveryRequired), findsOneWidget);
-    expect(find.text(t.auth.signInWithPlex), findsOneWidget);
+    expect(find.text(t.auth.pairTitle), findsOneWidget);
     expect(find.text(t.auth.connectToMediaBrowser(product: 'Jellyfin')), findsOneWidget);
     expect(find.text(t.auth.connectToMediaBrowser(product: 'Emby')), findsOneWidget);
   });
@@ -73,7 +73,7 @@ void main() {
     await tester.pump();
 
     expect(find.text(t.auth.localDataRecoveryRequired), findsNothing);
-    expect(find.text(t.auth.signInWithPlex), findsOneWidget);
+    expect(find.text(t.auth.pairTitle), findsOneWidget);
     expect(find.text(t.auth.connectToMediaBrowser(product: 'Jellyfin')), findsOneWidget);
     expect(find.text(t.auth.connectToMediaBrowser(product: 'Emby')), findsOneWidget);
   });

@@ -55,7 +55,16 @@
     "quickConnectExpired": "Quick Connect expired. Try again.",
     "localDataRecoveryRequired": "Mujian could not safely recover local sign-in and pending playback data. Please sign in again.",
     "pinCheckRejected": "The Plex PIN check was rejected",
-    "tagline": "Bring your library in"
+    "tagline": "Bring your library in",
+    "pairTitle": "Scan to sign in",
+    "pairSubtitle": "Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.",
+    "pairWaiting": "Waiting for your phone…",
+    "pairConnecting": "Got it — signing in…",
+    "pairFailed": "Sign-in failed: ${error}",
+    "pairManualHint": "Can't scan? Open this on your phone",
+    "pairCodeLabel": "Or enter the pairing code",
+    "pairRegenerate": "New code",
+    "pairUnsupported": "This platform cannot start the LAN pairing service."
   },
   "common": {
     "cancel": "Cancel",

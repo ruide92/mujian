@@ -20,21 +20,20 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	Translations({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  _meta = meta ?? TranslationMetadata(
+		  $meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.en,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ) {
-		_meta.setFlatMapFunction(_flatMapFunction);
+		$meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <en>.
-	final TranslationMetadata<AppLocale, Translations> _meta;
-	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
+	@override final TranslationMetadata<AppLocale, Translations> $meta;
 
 	/// Access flat map
-	dynamic operator[](String key) => _meta.getTranslation(key);
+	dynamic operator[](String key) => $meta.getTranslation(key);
 
 	late final Translations _root = this; // ignore: unused_field
 
@@ -206,6 +205,33 @@ class Translations$auth$en {
 
 	/// en: 'Bring your library in'
 	String get tagline => 'Bring your library in';
+
+	/// en: 'Scan to sign in'
+	String get pairTitle => 'Scan to sign in';
+
+	/// en: 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.'
+	String get pairSubtitle => 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.';
+
+	/// en: 'Waiting for your phone…'
+	String get pairWaiting => 'Waiting for your phone…';
+
+	/// en: 'Got it — signing in…'
+	String get pairConnecting => 'Got it — signing in…';
+
+	/// en: 'Sign-in failed: ${error}'
+	String pairFailed({required Object error}) => 'Sign-in failed: ${error}';
+
+	/// en: 'Can't scan? Open this on your phone'
+	String get pairManualHint => 'Can\'t scan? Open this on your phone';
+
+	/// en: 'Or enter the pairing code'
+	String get pairCodeLabel => 'Or enter the pairing code';
+
+	/// en: 'New code'
+	String get pairRegenerate => 'New code';
+
+	/// en: 'This platform cannot start the LAN pairing service.'
+	String get pairUnsupported => 'This platform cannot start the LAN pairing service.';
 }
 
 // Path: common
@@ -8176,6 +8202,15 @@ extension on Translations {
 			'auth.localDataRecoveryRequired' => 'Mujian could not safely recover local sign-in and pending playback data. Please sign in again.',
 			'auth.pinCheckRejected' => 'The Plex PIN check was rejected',
 			'auth.tagline' => 'Bring your library in',
+			'auth.pairTitle' => 'Scan to sign in',
+			'auth.pairSubtitle' => 'Scan the code with your phone camera, then type the server address and account there. This device signs in automatically.',
+			'auth.pairWaiting' => 'Waiting for your phone…',
+			'auth.pairConnecting' => 'Got it — signing in…',
+			'auth.pairFailed' => ({required Object error}) => 'Sign-in failed: ${error}',
+			'auth.pairManualHint' => 'Can\'t scan? Open this on your phone',
+			'auth.pairCodeLabel' => 'Or enter the pairing code',
+			'auth.pairRegenerate' => 'New code',
+			'auth.pairUnsupported' => 'This platform cannot start the LAN pairing service.',
 			'common.cancel' => 'Cancel',
 			'common.save' => 'Save',
 			'common.close' => 'Close',
@@ -8629,6 +8664,8 @@ extension on Translations {
 			'themeEditor.editCustomDescription' => 'Choose every color yourself',
 			'themeEditor.locked' => 'Unlock with the Theme & Icon Pack',
 			'themeEditor.savedLocked' => 'Saved — unlocks with the Theme & Icon Pack',
+			_ => null,
+		} ?? switch (path) {
 			'themeEditor.title' => 'Custom Theme',
 			'themeEditor.startFrom' => 'Start from',
 			'themeEditor.startFromDescription' => 'Copy all colors from another theme',
@@ -8638,8 +8675,6 @@ extension on Translations {
 			'themeEditor.slots.surface' => 'Surface',
 			'themeEditor.slots.outline' => 'Outline',
 			'themeEditor.slots.text' => 'Text',
-			_ => null,
-		} ?? switch (path) {
 			'themeEditor.slots.textMuted' => 'Secondary text',
 			'themeEditor.slots.accent' => 'Accent',
 			'themeEditor.opacity' => 'Opacity',
@@ -9143,6 +9178,8 @@ extension on Translations {
 			'profiles.borrowLoadFailed' => 'Available connections could not be loaded. Try again.',
 			'profiles.borrowFromProfile' => ({required Object displayName}) => 'From ${displayName}',
 			'profiles.borrowConnectionBorrowed' => 'Connection borrowed.',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.borrowFailed' => 'Failed to borrow connection.',
 			'profiles.incorrectPin' => 'Incorrect PIN.',
 			'profiles.incorrectPinTryAgain' => 'Incorrect PIN. Please try again.',
@@ -9152,8 +9189,6 @@ extension on Translations {
 			'profiles.newProfile' => 'New profile',
 			'profiles.profileNameHint' => 'e.g. Guests, Kids, Family Room',
 			'profiles.pinProtectionOptional' => 'PIN protection (optional)',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.pinExplain' => '4-digit PIN required to switch profiles.',
 			'profiles.continueButton' => 'Continue',
 			'profiles.pinsDontMatch' => 'PINs don\'t match',
@@ -9657,6 +9692,8 @@ extension on Translations {
 			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
 			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			'liveTv.recordingCancelled' => 'Recording canceled',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordingRuleDeleted' => 'Recording rule deleted',
 			'liveTv.processRecordingRules' => 'Re-evaluate rules',
 			'liveTv.recordingInProgress' => 'Recording now',
@@ -9666,8 +9703,6 @@ extension on Translations {
 			'liveTv.recordingRuleUpdated' => 'Recording rule updated',
 			'liveTv.guideReloadRequested' => 'Guide refresh requested',
 			'liveTv.guideReloadFailed' => 'Couldn\'t refresh the guide',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.rulesProcessRequested' => 'Rule re-evaluation requested',
 			'liveTv.rulesProcessFailed' => 'Couldn\'t re-evaluate recording rules',
 			'liveTv.recordShow' => 'Record show',
@@ -10171,6 +10206,8 @@ extension on Translations {
 			'performanceOverlay.avSync' => 'A/V Sync',
 			'performanceOverlay.dropped' => 'Dropped',
 			'performanceOverlay.dvRpus' => 'DV RPUs',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Avg',
 			'performanceOverlay.dvSampleAverage' => 'DV Sample Avg',
 			'performanceOverlay.maxLuma' => 'Max Luma',
@@ -10180,8 +10217,6 @@ extension on Translations {
 			'performanceOverlay.cacheUsed' => 'Cache Used',
 			'performanceOverlay.cacheLimit' => 'Cache Limit',
 			'performanceOverlay.speed' => 'Speed',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.player' => 'Player',
 			'performanceOverlay.playMethod' => 'Play Method',
 			'performanceOverlay.memory' => 'Memory',
