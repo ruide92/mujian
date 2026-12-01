@@ -26,11 +26,9 @@ class PairingServer implements PairingSession {
     required this.code,
     required this.expiresAt,
     required this.ttl,
-    required String secret,
-    required String? lanIp,
-  }) : _server = listener,
-       _secret = secret,
-       _lanIp = lanIp;
+    required this._secret,
+    required this._lanIp,
+  }) : _server = listener;
 
   static const int _maxBodyBytes = 16 * 1024;
   static const int _maxCodeAttempts = 5;

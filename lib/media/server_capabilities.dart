@@ -38,8 +38,17 @@ class ServerCapabilities {
   /// playback progress. Plex exposes this directly; Jellyfin does not.
   final bool continueWatchingRemoval;
 
-  /// External subtitle search/marketplace (Plex `/library/metadata/{id}/subtitles`).
-  /// Hides the "Search subtitles" affordance when false.
+  /// External subtitle search/marketplace. Plex serves
+  /// `/library/metadata/{id}/subtitles`; Jellyfin and Emby fan out through
+  /// `/Items/{id}/RemoteSearch/Subtitles/{language}` to whatever subtitle
+  /// provider plugins the server has installed. Hides the "Search subtitles"
+  /// affordance when false.
+  ///
+  /// `true` here means the *route* is implemented, not that a provider is
+  /// reachable: a MediaBrowser server with no plugin configured answers with an
+  /// empty list, which the UI renders as "no subtitles found" rather than as an
+  /// error. Servers that keep their library subtitled with a sidecar tool
+  /// (Bazarr and friends) are in exactly that state and never need this flag.
   final bool externalSubtitleSearch;
 
   /// Server exposes metadata edit endpoints. Hides edit affordances when false.
@@ -118,7 +127,7 @@ class ServerCapabilities {
     richHubs: false,
     numericUserRating: false,
     userFavorites: true,
-    externalSubtitleSearch: false,
+    externalSubtitleSearch: true,
     richMetadataEdit: true,
     scrubThumbnails: true,
     folderGrouping: true,
@@ -148,7 +157,7 @@ class ServerCapabilities {
     numericUserRating: false,
     userFavorites: true,
     continueWatchingRemoval: true,
-    externalSubtitleSearch: false,
+    externalSubtitleSearch: true,
     richMetadataEdit: true,
     scrubThumbnails: true,
     folderGrouping: true,

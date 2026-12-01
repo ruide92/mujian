@@ -27,6 +27,7 @@ import 'media_person.dart';
 import 'media_playlist.dart';
 import 'playback_report_metadata.dart';
 import 'server_capabilities.dart';
+import 'subtitle_search_result.dart';
 
 /// Default number of items requested for horizontal hub previews.
 const int defaultHubPreviewLimit = 20;
@@ -933,6 +934,30 @@ abstract class MediaServerClient {
     String? mediaSourceId,
     Duration? position,
   });
+
+  /// Ask the server's installed subtitle provider (OpenSubtitles and friends)
+  /// for candidates for [itemId] in [language], an ISO 639-1 code.
+  ///
+  /// Callers must gate on [ServerCapabilities.externalSubtitleSearch]. An empty
+  /// list is the normal answer when the server has no provider plugin
+  /// configured — that is a configuration gap on the server, not an error, so
+  /// it must not be reported as a failure.
+  ///
+  /// [title] overrides the query text on backends whose provider route accepts
+  /// one (Plex's `title` parameter, used when a release is filed under a name
+  /// the provider does not know). Backends that search by their own item
+  /// metadata ignore it.
+  Future<List<SubtitleSearchResult>> searchExternalSubtitles(
+    String itemId, {
+    required String language,
+    String? title,
+  });
+
+  /// Ask the server to fetch the candidate [result] and attach it to [itemId]
+  /// as a new subtitle stream. Returns `true` once the server accepted the
+  /// request; the fetch itself is asynchronous on every backend, so callers
+  /// re-read the track list rather than assume the stream is there on return.
+  Future<bool> downloadExternalSubtitle(String itemId, SubtitleSearchResult result);
 }
 
 /// Optional interface for backends whose public server id is not specific

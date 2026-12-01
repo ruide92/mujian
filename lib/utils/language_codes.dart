@@ -31,6 +31,18 @@ class LanguageCodes {
     return _resolve(normalized)?.code1;
   }
 
+  /// ISO 639-2 three-letter code for [code], bibliographic (639-2/B) form where
+  /// the language has one, terminological (639-2/T) otherwise.
+  ///
+  /// Jellyfin and Emby key their remote-subtitle search route on this form, and
+  /// the bibliographic spelling is what containers and OpenSubtitles use
+  /// (`chi` rather than `zho`, `ger` rather than `deu`).
+  static String? getIso6392Code(String code) {
+    final entry = _resolve(code);
+    if (entry == null) return null;
+    return entry.code2B ?? entry.code2;
+  }
+
   /// Get a display name for a language/locale code.
   /// Handles plain codes ("en" → "English") and locale codes ("en-US" → "English",
   /// "en-AU" → "English (Australia)").

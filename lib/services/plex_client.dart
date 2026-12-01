@@ -26,6 +26,7 @@ import '../media/ids.dart';
 import '../media/media_server_client.dart';
 import '../media/playback_report_metadata.dart';
 import '../media/server_capabilities.dart';
+import '../media/subtitle_search_result.dart';
 import '../media/library_change_event.dart';
 import 'library_events/plex_library_event_socket.dart';
 import '../utils/external_ids.dart';
@@ -1521,6 +1522,51 @@ class PlexClient
         },
       ),
       'Failed to download subtitle',
+    );
+  }
+
+  @override
+  Future<List<SubtitleSearchResult>> searchExternalSubtitles(
+    String itemId, {
+    required String language,
+    String? title,
+  }) async {
+    final results = await searchSubtitles(itemId, language: language, title: title);
+    return [for (final row in results) _neutralSubtitle(row, language)];
+  }
+
+  @override
+  Future<bool> downloadExternalSubtitle(String itemId, SubtitleSearchResult result) {
+    return downloadSubtitle(
+      itemId,
+      key: result.id,
+      codec: result.format ?? 'srt',
+      language: result.language,
+      hearingImpaired: result.hearingImpaired,
+      forced: result.forced,
+      // Plex echoes this back onto the stream's title, so an empty string is
+      // what it expects when the provider did not volunteer one.
+      providerTitle: result.description.isEmpty ? '' : result.description,
+    );
+  }
+
+  /// Fold a Plex provider row into the backend-neutral shape.
+  ///
+  /// [requestedLanguage] backstops the language: Plex reports `languageCode`
+  /// for provider rows, but omitting it would leave the download route without
+  /// the parameter it requires.
+  SubtitleSearchResult _neutralSubtitle(PlexSubtitleSearchResult row, String requestedLanguage) {
+    final display = row.displayTitle?.trim();
+    return SubtitleSearchResult(
+      id: row.key,
+      title: row.title?.trim().isNotEmpty == true ? row.title!.trim() : (display ?? ''),
+      description: display ?? '',
+      language: row.languageCode ?? row.language ?? requestedLanguage,
+      format: row.codec,
+      score: row.score,
+      perfectMatch: row.perfectMatch,
+      hearingImpaired: row.hearingImpaired,
+      forced: row.forced,
     );
   }
 
