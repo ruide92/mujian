@@ -2387,6 +2387,16 @@
     "failedToLoad": "載入工作失敗",
     "noTasks": "目前沒有執行中的工作"
   },
+  "sessions": {
+    "title": "正在播放",
+    "empty": "現在沒有人在播放",
+    "emptyHint": "有人開始看的時候，這裡會顯示是誰、在哪台裝置、播到哪裡了。",
+    "transcoding": "轉碼",
+    "direct": "直連",
+    "paused": "已暫停",
+    "localNetwork": "區域網路",
+    "loadFailed": "這台伺服器沒有回應"
+  },
   "trakt": {
     "title": "Trakt",
     "connected": "已連線",

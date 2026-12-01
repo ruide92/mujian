@@ -2387,6 +2387,16 @@
     "failedToLoad": "加载任务失败",
     "noTasks": "没有正在运行的任务"
   },
+  "sessions": {
+    "title": "正在播放",
+    "empty": "现在没有人在播放",
+    "emptyHint": "有人开始看的时候，这里会显示是谁、在哪台设备、播到了哪里。",
+    "transcoding": "转码",
+    "direct": "直连",
+    "paused": "已暂停",
+    "localNetwork": "局域网",
+    "loadFailed": "这台服务器没有响应"
+  },
   "trakt": {
     "title": "Trakt",
     "connected": "已连接",

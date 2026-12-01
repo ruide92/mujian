@@ -37,6 +37,7 @@ import '../media/media_server_client.dart';
 import '../media/playback_report_metadata.dart';
 import '../media/server_capabilities.dart';
 import '../media/subtitle_search_result.dart';
+import '../media/active_session.dart';
 import '../models/audio_quality_preset.dart';
 import '../models/jellyfin/jellyfin_account_preferences.dart';
 import '../models/jellyfin/jellyfin_display_preferences.dart';
@@ -103,6 +104,7 @@ part 'jellyfin_client/parts/live_tv_dvr.dart';
 part 'jellyfin_client/parts/images_downloads.dart';
 part 'jellyfin_client/parts/metadata_edit.dart';
 part 'jellyfin_client/parts/subtitles.dart';
+part 'jellyfin_client/parts/sessions.dart';
 
 /// Canonical declarations of the [JellyfinClient] internals that the `part`
 /// mixins call into.
@@ -282,7 +284,8 @@ class JellyfinClient
         _JellyfinLiveTvMethods,
         _JellyfinImageDownloadMethods,
         _JellyfinMetadataEditMethods,
-        _JellyfinSubtitleMethods
+        _JellyfinSubtitleMethods,
+        _JellyfinSessionMethods
     implements
         MediaServerClient,
         SeasonEpisodePagingClient,
