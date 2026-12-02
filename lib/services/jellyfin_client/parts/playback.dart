@@ -291,7 +291,15 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     final isTrack = metadata.kind == MediaKind.track;
     final preset = options.qualityPreset;
     final audioPreset = options.audioQualityPreset ?? AudioQualityPreset.original;
-    final wantsOriginal = isTrack ? audioPreset.isOriginal : preset.isOriginal;
+    // See [jellyfinKeepsOriginalOutput]: a forced transcode (the HTTP 500
+    // recovery) drops Original, so the negotiation below asks for an encode
+    // instead of handing back the URL the server just refused.
+    final wantsOriginal = jellyfinKeepsOriginalOutput(
+      isTrack: isTrack,
+      audioPreset: audioPreset,
+      preset: preset,
+      forceTranscode: options.forceTranscode,
+    );
     final requestedAudioStreamId = options.selectedAudioStreamId == null
         ? options.preferredAudioTrack == null
               ? null
@@ -345,6 +353,12 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         audioStreamIndex: requestedAudioStreamId,
         subtitleStreamIndex: requestedSubtitleStreamId,
         audioProfile: isTrack,
+        // Withhold both direct paths during a forced transcode, so the server
+        // has to produce a `TranscodingUrl` instead of answering with the file
+        // it just refused. Null everywhere else, which is what lets the server
+        // direct-play a file that fits the cap.
+        enableDirectPlay: options.forceTranscode ? false : null,
+        enableDirectStream: options.forceTranscode ? false : null,
         // A capped preset is the only way a transcode is asked for, and on one the server
         // burns the selected embedded stream in rather than serving it as a file the client
         // would fetch as well. A selected external *file* keeps `External`, so it is still

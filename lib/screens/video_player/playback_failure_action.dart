@@ -97,19 +97,23 @@ PlaybackFailureAction resolvePlaybackFailureAction({
 ///
 /// The 500 itself stays terminal (see [resolvePlaybackFailureAction]): this
 /// never retries the refused request. It only lets the viewer ask for a
-/// different one: a Plex transcode with direct play withheld and no cap of
-/// ours, so the server picks whatever output its limit admits, as Plex Web
-/// does when the server will not serve the file. Only an on-demand Plex open
-/// at Original quality qualifies, on a server that can transcode, and only
-/// once per item ([fallbackAlreadyUsed]): a transcode that is refused too is
-/// the server's final answer.
+/// different one: a transcode with direct play withheld and no cap of ours, so
+/// the server picks whatever output its limit admits.
+///
+/// Any backend that can transcode qualifies. This used to be Plex-only while
+/// the forced-transcode request was Plex's decision and start handshake;
+/// Jellyfin and Emby now honour `PlaybackInitializationOptions.forceTranscode`
+/// on their own negotiation (they withhold `EnableDirectPlay` and
+/// `EnableDirectStream`), so the offer no longer has to be backend-specific.
+/// Only an on-demand open at Original quality qualifies, on a server that can
+/// transcode, and only once per item ([fallbackAlreadyUsed]): a transcode that
+/// is refused too is the server's final answer.
 bool offersServerLimitTranscode({
   required bool isLive,
-  required bool isPlexBacked,
   required bool serverSupportsTranscoding,
   required TranscodeQualityPreset requestedPreset,
   required bool fallbackAlreadyUsed,
 }) {
-  if (isLive || !isPlexBacked || !serverSupportsTranscoding) return false;
+  if (isLive || !serverSupportsTranscoding) return false;
   return requestedPreset.isOriginal && !fallbackAlreadyUsed;
 }

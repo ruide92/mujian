@@ -288,7 +288,6 @@ extension _VideoPlayerErrorMethods on VideoPlayerScreenState {
     if (!mounted) return;
     final offerTranscode = offersServerLimitTranscode(
       isLive: widget.isLive,
-      isPlexBacked: _currentMetadata.backend == MediaBackend.plex,
       serverSupportsTranscoding: _serverSupportsTranscoding,
       requestedPreset: _currentOpenRequest?.qualityPreset ?? _selectedQualityPreset,
       fallbackAlreadyUsed: _serverLimitFallbackUsed,
