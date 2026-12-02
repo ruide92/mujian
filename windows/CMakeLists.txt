@@ -1,6 +1,15 @@
 cmake_minimum_required(VERSION 3.19)
 project(plezy LANGUAGES CXX)
 
+# Plugin sources are UTF-8, but MSVC reads them with the system code page unless
+# told otherwise. On a Chinese-locale Windows that is 936, so any non-ASCII byte
+# in a plugin comment raises C4819, which the plugin projects promote to an
+# error (/WX) and the whole build fails before it reaches our code. Declaring
+# the encoding is the fix; it also makes the execution-charset explicit.
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+
 # libmpv comes from our unified build repository
 # (https://github.com/edde746/mpv-build), which publishes per-commit,
 # content-addressed dev packages in the classic mpv-dev shape:

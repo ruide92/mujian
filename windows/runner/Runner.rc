@@ -95,8 +95,8 @@ BEGIN
             VALUE "FileDescription", "Mujian" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "Mujian" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 edde746. All rights reserved." "\0"
-            VALUE "OriginalFilename", "Mujian.exe" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025 edde746; (C) 2026 Mujian. All rights reserved." "\0"
+            VALUE "OriginalFilename", "mujian.exe" "\0"
             VALUE "ProductName", "Mujian" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

@@ -13,6 +13,19 @@ param(
     [switch]$EmitScriptOnly
 )
 
+# Inno Setup only accepts non-ASCII .iss content when the file is UTF-8 *with* a
+# BOM. Writing the generated script as ASCII silently turns the product name
+# into question marks, so the encoding is derived from the host PowerShell:
+# PS 7 spells the BOM-writing encoding utf8BOM, PS 5.1 spells it plain utf8.
+$ScriptEncoding = if ($PSVersionTable.PSVersion.Major -ge 6) { 'utf8BOM' } else { 'utf8' }
+
+# The product name is U+5E55 U+95F4. It is built from code points instead of
+# being written literally because Windows PowerShell 5.1 parses .ps1 files
+# without a BOM as ANSI/936, which would turn the literal into mojibake before
+# Inno Setup ever sees it. Keeping this file pure ASCII makes it parse the same
+# under 5.1 and pwsh, and keeps the shebang on line 1 intact.
+$ProductName = -join ([char]0x5E55, [char]0x95F4)
+
 function New-InnoSetupScript {
     param(
         [Parameter(Mandatory)][string]$Version,
@@ -39,10 +52,13 @@ Source: "staging\arm64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
     }
 
     return @"
-#define Name "Plezy"
+#define Name "$ProductName"
 #define Version "$Version"
-#define Publisher "edde746"
-#define ExeName "plezy.exe"
+#define Publisher "Mujian"
+; Must match BINARY_NAME in windows/CMakeLists.txt. The upstream value here
+; ("plezy.exe") produced shortcuts pointing at a file that this fork never
+; builds, which is why installed shortcuts came out broken and icon-less.
+#define ExeName "mujian.exe"
 
 [Setup]
 AppId={{$AppGuid}
@@ -53,7 +69,7 @@ DefaultDirName={autopf}\{#Name}
 DefaultGroupName={#Name}
 AllowNoIcons=yes
 OutputDir=.
-OutputBaseFilename=plezy-windows-installer
+OutputBaseFilename=mujian-windows-installer
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -68,7 +84,7 @@ ArchitecturesInstallIn64BitMode=$ArchAllowed
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-ElevationRequired=Plezy is installed in %1, which requires administrator privileges to update.%n%nRe-run this installer using "Run as administrator", or download the latest installer from https://github.com/edde746/plezy/releases/latest
+ElevationRequired=$ProductName is installed in %1, which requires administrator privileges to update.%n%nRe-run this installer using "Run as administrator".
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -87,7 +103,7 @@ Filename: "{app}\{#ExeName}"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: 
 [Code]
 const
   UninstallSubkey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{$AppGuid}_is1';
-  WriteProbeName = 'plezy-write-probe.tmp';
+  WriteProbeName = 'mujian-write-probe.tmp';
 
 function IsNoRun: Boolean;
 begin
@@ -207,7 +223,7 @@ begin
 
     { A machine-wide install that took over a directory registered per-user
       leaves that user's uninstall entry and Start Menu group pointing at files
-      this install now owns, listing Plezy twice in Apps & Features. }
+      this install now owns, listing the app twice in Apps & Features. }
     if IsAdminInstallMode then
     begin
       if RegQueryStringValue(HKCU, UninstallSubkey, 'Inno Setup: App Path', PreviousDir) and
@@ -261,7 +277,7 @@ if ($EmitScriptOnly) {
     $EmittedScript = Join-Path $ResolvedOutput $SetupScript
     Write-Host "`nGenerating Inno Setup script only..." -ForegroundColor Cyan
     New-InnoSetupScript -Version $Version -HasX64 ([bool]$HasX64) -HasArm64 ([bool]$HasArm64) |
-        Out-File -FilePath $EmittedScript -Encoding ASCII
+        Out-File -FilePath $EmittedScript -Encoding $ScriptEncoding
     Write-Host "Created: $EmittedScript" -ForegroundColor Green
     exit 0
 }
@@ -286,7 +302,7 @@ if (-not (Get-Command 7z -ErrorAction SilentlyContinue)) {
 
 if ($HasX64) {
     Write-Host "`nCreating x64 portable archive..." -ForegroundColor Cyan
-    $X64Portable = Join-Path $ResolvedOutput "plezy-windows-x64-portable.7z"
+    $X64Portable = Join-Path $ResolvedOutput "mujian-windows-x64-portable.7z"
     Push-Location $X64BuildDir
     try {
         if (Test-Path $X64Portable) { Remove-Item $X64Portable -Force }
@@ -299,7 +315,7 @@ if ($HasX64) {
 
 if ($HasArm64) {
     Write-Host "`nCreating arm64 portable archive..." -ForegroundColor Cyan
-    $Arm64Portable = Join-Path $ResolvedOutput "plezy-windows-arm64-portable.7z"
+    $Arm64Portable = Join-Path $ResolvedOutput "mujian-windows-arm64-portable.7z"
     Push-Location $Arm64BuildDir
     try {
         if (Test-Path $Arm64Portable) { Remove-Item $Arm64Portable -Force }
@@ -327,7 +343,7 @@ if ($HasArm64) {
 
 Write-Host "`nGenerating Inno Setup script..." -ForegroundColor Cyan
 New-InnoSetupScript -Version $Version -HasX64 ([bool]$HasX64) -HasArm64 ([bool]$HasArm64) |
-    Out-File -FilePath $SetupScript -Encoding ASCII
+    Out-File -FilePath $SetupScript -Encoding $ScriptEncoding
 Write-Host "Created: $SetupScript" -ForegroundColor Green
 
 Write-Host "`nChecking for Inno Setup..." -ForegroundColor Cyan
@@ -362,4 +378,4 @@ Remove-Item $StagingDir -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "`nBuild complete!" -ForegroundColor Green
 if ($HasX64)   { Write-Host "Portable (x64):   $X64Portable" -ForegroundColor White }
 if ($HasArm64) { Write-Host "Portable (arm64): $Arm64Portable" -ForegroundColor White }
-Write-Host "Installer:        $(Join-Path $ResolvedOutput 'plezy-windows-installer.exe')" -ForegroundColor White
+Write-Host "Installer:        $(Join-Path $ResolvedOutput 'mujian-windows-installer.exe')" -ForegroundColor White
