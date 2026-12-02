@@ -34,6 +34,7 @@ import 'package:plezy/providers/hidden_libraries_provider.dart';
 import 'package:plezy/providers/libraries_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/screens/discover_screen.dart';
+import 'package:plezy/screens/home/home_bento_header.dart';
 import 'package:plezy/screens/main_screen.dart';
 import 'package:plezy/services/data_aggregation_service.dart';
 import 'package:plezy/services/multi_server_manager.dart';
@@ -600,10 +601,9 @@ void main() {
     TvDetectionService.debugSetAppleTVOverride(false);
     await SettingsService.getInstance();
     tester.view.devicePixelRatio = 1.0;
-    // Phone-width viewport: the autoplaying hero is the narrow-screen first
-    // screen now. From 720 logical pixels up the home opens on the Bento header
-    // instead (see the wide-layout test below), so asserting hero behaviour on a
-    // 1280-wide viewport would be asserting a layout that no longer exists.
+    // Phone-width viewport: this is the layout the hero indicators were
+    // designed for. The desktop wall is asserted separately in the wide-layout
+    // test below, where the compact grid is opt-in rather than the default.
     tester.view.physicalSize = const Size(640, 960);
     addTearDown(() {
       tester.view.resetDevicePixelRatio();
@@ -741,6 +741,121 @@ void main() {
 
     // Dispose the screen so the hero's periodic timers are cancelled before
     // the binding's pending-timer check.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('desktop keeps the scrolling poster wall; the compact grid is opt-in', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(false);
+    final settings = await SettingsService.getInstance();
+    expect(
+      settings.read(SettingsService.homeBentoLayout),
+      isFalse,
+      reason: 'bento must never replace the hero by default',
+    );
+
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(1280, 720);
+    addTearDown(() {
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetPhysicalSize();
+    });
+
+    final onDeck = [
+      testMediaItem(
+        id: 'movie_wide',
+        backend: MediaBackend.plex,
+        kind: MediaKind.movie,
+        title: 'Wide Movie',
+        viewOffsetMs: 1800000,
+        serverId: 'server_1',
+        serverName: 'Server',
+      ),
+    ];
+    final client = _FakeMediaServerClient(hubs: const [], continueWatching: onDeck);
+    final manager = MultiServerManager()..debugRegisterClientForTesting(client);
+    final multiServerProvider = testMultiServerProvider(manager);
+    final hiddenLibrariesProvider = HiddenLibrariesProvider();
+    final librariesProvider = LibrariesProvider();
+    final watchTogetherProvider = WatchTogetherProvider();
+    final companionRemoteProvider = CompanionRemoteProvider();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    final profileRegistry = _FakeProfileRegistry(db);
+    final connectionRegistry = _FakeConnectionRegistry(db);
+    final profileConnectionRegistry = _FakeProfileConnectionRegistry(db);
+    final storage = await StorageService.getInstance();
+    final plexHome = PlexHomeService(
+      connections: connectionRegistry,
+      profileConnections: profileConnectionRegistry,
+      storage: storage,
+      plexHomeUserFetcher: (_) async => const [],
+    );
+    final activeProfileProvider = ActiveProfileProvider(
+      registry: profileRegistry,
+      plexHome: plexHome,
+      connections: connectionRegistry,
+      profileConnections: profileConnectionRegistry,
+      storage: storage,
+    );
+    final discoverProvider = DiscoverProvider(
+      multiServerProvider,
+      hiddenLibrariesProvider,
+      librariesProvider,
+      profileId: null,
+      isProfileBinding: () => activeProfileProvider.isBinding,
+    );
+    addTearDown(() async {
+      discoverProvider.dispose();
+      activeProfileProvider.dispose();
+      companionRemoteProvider.dispose();
+      watchTogetherProvider.dispose();
+      librariesProvider.dispose();
+      hiddenLibrariesProvider.dispose();
+      multiServerProvider.dispose();
+      await plexHome.dispose();
+      await db.close();
+    });
+
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: MultiProvider(
+          providers: [
+            ChangeNotifierProvider<MultiServerProvider>.value(value: multiServerProvider),
+            ChangeNotifierProvider<HiddenLibrariesProvider>.value(value: hiddenLibrariesProvider),
+            ChangeNotifierProvider<LibrariesProvider>.value(value: librariesProvider),
+            ChangeNotifierProvider<WatchTogetherProvider>.value(value: watchTogetherProvider),
+            ChangeNotifierProvider<CompanionRemoteProvider>.value(value: companionRemoteProvider),
+            ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfileProvider),
+            ChangeNotifierProvider<DiscoverProvider>.value(value: discoverProvider),
+          ],
+          child: InputModeTracker(
+            child: MaterialApp(
+              theme: monoTheme(MonoPalette.dark),
+              home: MainScreenFocusScope(
+                focusSidebar: () {},
+                sideNavigationWidth: SideNavigationRailState.expandedWidth,
+                reservedSideNavigationWidth: SideNavigationRailState.tvCollapsedWidth,
+                foregroundLeft: 0,
+                foregroundWidth: 1280,
+                viewportWidth: 1280,
+                child: const DiscoverScreen(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(HomeBentoHeader), findsNothing, reason: 'desktop default is the auto-scrolling poster wall');
+    expect(find.byType(PageView), findsOneWidget);
+
+    await settings.write(SettingsService.homeBentoLayout, true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(HomeBentoHeader), findsOneWidget, reason: 'compact grid stays available as an opt-in');
+    expect(find.byType(PageView), findsNothing);
+
     await tester.pumpWidget(const SizedBox());
   });
 

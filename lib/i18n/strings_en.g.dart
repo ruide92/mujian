@@ -1500,6 +1500,24 @@ class Translations$settings$en {
 	/// en: 'Home rows'
 	String get homeRows => 'Home rows';
 
+	/// en: 'Edit categories'
+	String get homeCategories => 'Edit categories';
+
+	/// en: 'Arrange the home screen: choose the big scrolling poster wall or the compact card grid, and decide which rows appear.'
+	String get homeCategoriesDescription => 'Arrange the home screen: choose the big scrolling poster wall or the compact card grid, and decide which rows appear.';
+
+	/// en: 'Compact card grid on desktop'
+	String get homeBentoLayout => 'Compact card grid on desktop';
+
+	/// en: 'Off by default: desktop keeps the big auto-scrolling poster wall. Turn on to replace it with the compact card grid.'
+	String get homeBentoLayoutDescription => 'Off by default: desktop keeps the big auto-scrolling poster wall. Turn on to replace it with the compact card grid.';
+
+	/// en: 'Show watch history row'
+	String get showWatchHistoryRow => 'Show watch history row';
+
+	/// en: 'Put recently watched titles on the home screen, newest first.'
+	String get showWatchHistoryRowDescription => 'Put recently watched titles on the home screen, newest first.';
+
 	/// en: 'Reorder the rows on your home screen, or switch off the ones you never open. A row a server starts sending later lands at the bottom, still visible.'
 	String get homeRowsDescription => 'Reorder the rows on your home screen, or switch off the ones you never open. A row a server starts sending later lands at the bottom, still visible.';
 
@@ -3412,6 +3430,9 @@ class Translations$discover$en {
 
 	/// en: 'Continue Watching in ${library}'
 	String continueWatchingIn({required Object library}) => 'Continue Watching in ${library}';
+
+	/// en: 'Watch History'
+	String get watchHistory => 'Watch History';
 
 	/// en: 'Select Version'
 	String get selectVersion => 'Select Version';
@@ -8831,6 +8852,12 @@ extension on Translations {
 			'settings.libraryAndCards' => 'Library & Cards',
 			'settings.homeScreen' => 'Home Screen',
 			'settings.homeRows' => 'Home rows',
+			'settings.homeCategories' => 'Edit categories',
+			'settings.homeCategoriesDescription' => 'Arrange the home screen: choose the big scrolling poster wall or the compact card grid, and decide which rows appear.',
+			'settings.homeBentoLayout' => 'Compact card grid on desktop',
+			'settings.homeBentoLayoutDescription' => 'Off by default: desktop keeps the big auto-scrolling poster wall. Turn on to replace it with the compact card grid.',
+			'settings.showWatchHistoryRow' => 'Show watch history row',
+			'settings.showWatchHistoryRowDescription' => 'Put recently watched titles on the home screen, newest first.',
 			'settings.homeRowsDescription' => 'Reorder the rows on your home screen, or switch off the ones you never open. A row a server starts sending later lands at the bottom, still visible.',
 			'settings.homeRowsEmpty' => 'The home screen has not loaded any rows yet. Go back, let it load once, then come here.',
 			'settings.homeRowsEmptyRow' => 'Nothing here yet',
@@ -8842,14 +8869,14 @@ extension on Translations {
 			'settings.navigation' => 'Navigation',
 			'settings.window' => 'Window',
 			'settings.liveTv' => 'Live TV',
+			_ => null,
+		} ?? switch (path) {
 			'settings.player' => 'Player',
 			'settings.videoAndDisplay' => 'Video & Display',
 			'settings.audio' => 'Audio',
 			'settings.quality' => 'Quality',
 			'settings.subtitles' => 'Subtitles',
 			'settings.seekAndTiming' => 'Seek & Timing',
-			_ => null,
-		} ?? switch (path) {
 			'settings.behavior' => 'Behavior',
 			'settings.gestures' => 'Gestures',
 			'settings.gestureBrightnessSwipe' => 'Brightness Swipe',
@@ -9356,14 +9383,14 @@ extension on Translations {
 			'profiles.signOutPlexDeleteDownloads' => 'Also delete downloads',
 			'profiles.signOutPlexDeleteDownloadsDescription' => 'Otherwise they stay on this device and come back when you sign back in to this account.',
 			'profiles.signedOutPlex' => 'Signed out of Plex.',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.signOutFailed' => 'Sign out failed.',
 			'profiles.sectionTitle' => 'Profiles',
 			'profiles.summarySingle' => 'Add profiles to mix managed users and local identities',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profiles · active: ${activeName}',
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profiles',
 			'profiles.removeConnectionTitle' => 'Remove connection?',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Remove ${displayName}\'s access to ${connectionLabel}. Other profiles keep it.',
 			'profiles.deleteProfileTitle' => 'Delete profile?',
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => 'Remove ${displayName} and its connections. Servers stay available.',
@@ -9483,6 +9510,7 @@ extension on Translations {
 			'discover.addMediaToLibraries' => 'Add some media to your libraries',
 			'discover.continueWatching' => 'Continue Watching',
 			'discover.continueWatchingIn' => ({required Object library}) => 'Continue Watching in ${library}',
+			'discover.watchHistory' => 'Watch History',
 			'discover.selectVersion' => 'Select Version',
 			'discover.nextUp' => 'Next Up',
 			'discover.nextUpIn' => ({required Object library}) => 'Next Up in ${library}',
@@ -9869,6 +9897,8 @@ extension on Translations {
 			'liveTv.tomorrow' => 'Tomorrow',
 			'liveTv.midnight' => 'Midnight',
 			'liveTv.overnight' => 'Overnight',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.morning' => 'Morning',
 			'liveTv.daytime' => 'Daytime',
 			'liveTv.evening' => 'Evening',
@@ -9876,8 +9906,6 @@ extension on Translations {
 			'liveTv.whatsOn' => 'What\'s On',
 			'liveTv.watchChannel' => 'Watch Channel',
 			'liveTv.favorites' => 'Favorites',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.reorderFavorites' => 'Reorder Favorites',
 			'liveTv.noFavoriteChannels' => 'No favorite channels',
 			'liveTv.noFavoriteChannelsHint' => 'Show all channels, then long-press a channel to add it to your favorites.',
@@ -10383,6 +10411,8 @@ extension on Translations {
 			'videoSettings.hdrToneMappingPlayer' => 'Player',
 			'videoSettings.hdrToneMappingPlayerDescription' => 'Map to the display\'s peak brightness in the player, then tell the compositor the result.',
 			'videoSettings.hdrToneMappingFailed' => 'Couldn\'t change HDR tone mapping — the previous mode is still active.',
+			_ => null,
+		} ?? switch (path) {
 			'videoSettings.audioOutput' => 'Audio Output',
 			'videoSettings.performanceOverlay' => 'Performance Overlay',
 			'videoSettings.audioOutputDolbyAtmos' => 'Dolby Atmos',
@@ -10390,8 +10420,6 @@ extension on Translations {
 			'videoSettings.audioOutputSurround' => 'Surround',
 			'videoSettings.audioOutputSpatial' => 'Spatial Audio',
 			'videoSettings.audioOutputStereo' => 'Stereo',
-			_ => null,
-		} ?? switch (path) {
 			'videoSettings.audioNormalization' => 'Normalize Loudness',
 			'videoSettings.audioNormalizationDisablesPassthrough' => 'Decodes audio to PCM; passthrough is off while this is on',
 			'performanceOverlay.color' => 'Color',

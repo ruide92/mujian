@@ -44,6 +44,7 @@ import '../profiles/profile.dart';
 import '../profiles/profile_activation.dart';
 import '../profiles/profile_avatar.dart';
 import '../services/settings_service.dart';
+import '../services/local_playback_history.dart';
 import '../widgets/settings_builder.dart';
 import '../widgets/fitting_title_text.dart';
 import '../widgets/tv_browse_rail.dart';
@@ -61,6 +62,7 @@ import '../utils/snackbar_helper.dart';
 import '../utils/video_player_navigation.dart';
 import '../utils/layout_constants.dart';
 import '../utils/home_hub_layout.dart';
+import '../utils/home_watch_history.dart';
 import '../utils/platform_detector.dart';
 import '../utils/tone_mapped_logo_image.dart';
 import '../theme/mono_tokens.dart';
@@ -92,6 +94,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   /// the build code reading naturally.
   late final DiscoverProvider _discover;
   int _seenLoadGeneration = 0;
+
+  /// Device-local play times, merged with the server's own last-played stamp
+  /// when building the Watch History row. Read once per visit: the provider
+  /// refreshes the items, this map changes only when this device plays something.
+  Map<String, int> _localPlayedAtMs = const {};
 
   List<MediaItem> get _onDeck => _discover.onDeck;
 
@@ -150,6 +157,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   FocusNode? _railClaimFocusOrigin;
 
   GlobalKey<HubSectionState>? _continueWatchingHubKey;
+  GlobalKey<HubSectionState>? _watchHistoryHubKey;
   final Map<String, GlobalKey<HubSectionState>> _hubKeysByIdentity = {};
   List<GlobalKey<HubSectionState>> _orderedHubKeys = const [];
   final _tvBrowseRailKey = GlobalKey<TvBrowseRailState>();
@@ -197,12 +205,16 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _hubKeysByIdentity.removeWhere((identity, _) => !liveIdentities.contains(identity));
     _orderedHubKeys = ordered;
     _continueWatchingHubKey ??= GlobalKey<HubSectionState>();
+    _watchHistoryHubKey ??= GlobalKey<HubSectionState>();
   }
 
   List<GlobalKey<HubSectionState>> get _allHubKeys {
     final keys = <GlobalKey<HubSectionState>>[];
     if (_continueWatchingHubKey != null && _onDeck.isNotEmpty) {
       keys.add(_continueWatchingHubKey!);
+    }
+    if (_watchHistoryHubKey != null && _watchHistoryHub != null) {
+      keys.add(_watchHistoryHubKey!);
     }
     keys.addAll(_orderedHubKeys);
     return keys;
@@ -239,7 +251,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   static const int _bentoItemCount = 3;
 
   bool _usesBentoHome(BuildContext context) =>
-      !PlatformDetector.isTV() && MediaQuery.sizeOf(context).width >= 720 && _onDeck.isNotEmpty;
+      !PlatformDetector.isTV() &&
+      MediaQuery.sizeOf(context).width >= 720 &&
+      _onDeck.isNotEmpty &&
+      SettingsService.instance.read(SettingsService.homeBentoLayout);
 
   /// Continue-watching items the bento did not already show.
   MediaHub get _continueWatchingRemainder {
@@ -253,6 +268,25 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       more: _hasMoreContinueWatching,
       items: rest,
     );
+  }
+
+  /// A real history shelf, distinct from Continue Watching: finished plays
+  /// belong here, while only in-progress items belong in the hero and the
+  /// resume row. Both come from the same already-loaded items, so this costs
+  /// no extra request.
+  MediaHub? get _watchHistoryHub {
+    if (!SettingsService.instance.read(SettingsService.showWatchHistoryRow)) return null;
+    return buildWatchHistoryHub(
+      [..._onDeck, for (final hub in _hubs) ...hub.items],
+      title: t.discover.watchHistory,
+      localPlayedAtMs: _localPlayedAtMs,
+    );
+  }
+
+  Future<void> _loadLocalPlaybackHistory() async {
+    final history = await LocalPlaybackHistory.snapshot();
+    if (!mounted || history.isEmpty) return;
+    setState(() => _localPlayedAtMs = history);
   }
 
   Widget _buildBentoHeader() {
@@ -482,6 +516,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _discover.addListener(_onDiscoverChanged);
     _updateHubKeys();
     unawaited(_discover.load());
+    unawaited(_loadLocalPlaybackHistory());
     _startAutoScroll();
   }
 
@@ -710,6 +745,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   @override
   void onTabShown() {
     _isTabVisible = true;
+    unawaited(_loadLocalPlaybackHistory());
     _discover.refreshIfStale();
     if (!_isAutoScrollPaused) {
       _startAutoScroll();
@@ -1064,15 +1100,26 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       onPressed: _openSessions,
                     ),
                   ),
-                  // Row arrangement — the sheet needs the rows, and this is the
-                  // only screen that has them without re-asking every server.
+                  // Category editing — an icon alone read as "view options",
+                  // so wide windows get the words. The sheet needs the rows,
+                  // and this is the only screen that has them without
+                  // re-asking every server.
                   FocusableAction(
                     onPressed: _openHomeRows,
-                    child: IconButton(
-                      icon: const AppIcon(Symbols.view_stream_rounded),
-                      tooltip: t.settings.homeRows,
-                      onPressed: _openHomeRows,
-                    ),
+                    child: MediaQuery.sizeOf(context).width >= 720
+                        ? Tooltip(
+                            message: t.settings.homeRows,
+                            child: TextButton.icon(
+                              icon: const AppIcon(Symbols.view_stream_rounded, size: 18),
+                              label: Text(t.settings.homeCategories),
+                              onPressed: _openHomeRows,
+                            ),
+                          )
+                        : IconButton(
+                            icon: const AppIcon(Symbols.view_stream_rounded),
+                            tooltip: t.settings.homeCategories,
+                            onPressed: _openHomeRows,
+                          ),
                   ),
                   // Server Tasks — Plex-only (`/activities` API has no
                   // Jellyfin equivalent), hide the button entirely on
@@ -1101,6 +1148,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       prefs: const [
         SettingsService.showServerNameOnHubs,
         SettingsService.showHeroSection,
+        SettingsService.homeBentoLayout,
+        SettingsService.showWatchHistoryRow,
         SettingsService.hideSpoilers,
         SettingsService.libraryDensity,
         SettingsService.episodePosterMode,
@@ -1125,6 +1174,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final theme = Theme.of(context);
     final continueWatchingHub = _onDeck.isEmpty ? null : _continueWatchingHub;
+    final watchHistoryHub = _watchHistoryHub;
+    // Rows above the server hubs: Continue Watching (or its bento remainder,
+    // which only exists when there are items left) and Watch History. D-pad
+    // indices follow the rows that actually rendered.
+    final hasContinueRow =
+        continueWatchingHub != null && (!_usesBentoHome(context) || _onDeck.length > _bentoItemCount);
+    final rowsBeforeHubs = (hasContinueRow ? 1 : 0) + (watchHistoryHub != null ? 1 : 0);
     return Material(
       color: theme.scaffoldBackgroundColor,
       child: Stack(
@@ -1185,6 +1241,22 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     ),
                   ),
 
+                // Watch history: finished plays, not resumable ones. It is a
+                // separate row so "continue" keeps its single meaning.
+                if (watchHistoryHub != null)
+                  SliverToBoxAdapter(
+                    child: HubSection(
+                      key: _watchHistoryHubKey,
+                      hub: watchHistoryHub,
+                      focusMemory: _hubFocusMemory,
+                      icon: hubIconFor(watchHistoryHub),
+                      onRefresh: _discover.updateItem,
+                      onVerticalNavigation: (isUp) => _handleVerticalNavigation(rowsBeforeHubs - 1, isUp),
+                      onNavigateUp: hasContinueRow ? null : _focusTopBoundary,
+                      onNavigateToSidebar: _navigateToSidebar,
+                    ),
+                  ),
+
                 // Recommendation Hubs (Trending, Top in Genre, etc.)
                 for (int i = 0; i < _hubs.length; i++)
                   SliverToBoxAdapter(
@@ -1195,9 +1267,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       icon: hubIconFor(_hubs[i]),
                       showServerName: showServerNameOnHubs || hubsSpanMultipleServers,
                       onRefresh: _discover.updateItem,
-                      // Hub index is i + 1 if continue watching exists, otherwise i
-                      onVerticalNavigation: (isUp) => _handleVerticalNavigation(_onDeck.isNotEmpty ? i + 1 : i, isUp),
-                      onNavigateUp: (i == 0 && _onDeck.isEmpty) ? _focusTopBoundary : null,
+                      onVerticalNavigation: (isUp) => _handleVerticalNavigation(i + rowsBeforeHubs, isUp),
+                      onNavigateUp: (i == 0 && rowsBeforeHubs == 0) ? _focusTopBoundary : null,
                       onNavigateToSidebar: _navigateToSidebar,
                     ),
                   ),

@@ -9,6 +9,7 @@ import '../../services/settings_service.dart';
 import '../../theme/mono_tokens.dart';
 import '../../utils/home_hub_layout.dart';
 import '../../widgets/app_icon.dart';
+import '../../widgets/focusable_list_tile.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
 
@@ -37,6 +38,8 @@ class HomeRowsScreen extends StatefulWidget {
 class _HomeRowsScreenState extends State<HomeRowsScreen> {
   late List<MediaHub> _rows;
   late Set<String> _hidden;
+  late bool _compactDesktopHome;
+  late bool _showWatchHistory;
 
   @override
   void initState() {
@@ -44,6 +47,18 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
     final service = SettingsService.instance;
     _rows = homeHubEditorRows(widget.hubs, order: service.read(SettingsService.homeHubOrder));
     _hidden = service.read(SettingsService.homeHubHidden).toSet();
+    _compactDesktopHome = service.read(SettingsService.homeBentoLayout);
+    _showWatchHistory = service.read(SettingsService.showWatchHistoryRow);
+  }
+
+  Future<void> _setCompactDesktopHome(bool value) async {
+    setState(() => _compactDesktopHome = value);
+    await SettingsService.instance.write(SettingsService.homeBentoLayout, value);
+  }
+
+  Future<void> _setShowWatchHistory(bool value) async {
+    setState(() => _showWatchHistory = value);
+    await SettingsService.instance.write(SettingsService.showWatchHistoryRow, value);
   }
 
   List<String> get _orderKeys => [for (final hub in _rows) hubLayoutKey(hub)];
@@ -89,9 +104,30 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return SettingsPage(
-      title: Text(t.settings.homeRows),
+      title: Text(t.settings.homeCategories),
       children: [
         _buildIntro(colorScheme),
+        SettingsGroup(
+          title: t.settings.homeScreen,
+          children: [
+            FocusableSwitchListTile(
+              key: const ValueKey('home-compact-desktop'),
+              secondary: const AppIcon(Symbols.grid_view_rounded),
+              title: Text(t.settings.homeBentoLayout),
+              subtitle: Text(t.settings.homeBentoLayoutDescription),
+              value: _compactDesktopHome,
+              onChanged: _setCompactDesktopHome,
+            ),
+            FocusableSwitchListTile(
+              key: const ValueKey('home-watch-history'),
+              secondary: const AppIcon(Symbols.history_rounded),
+              title: Text(t.settings.showWatchHistoryRow),
+              subtitle: Text(t.settings.showWatchHistoryRowDescription),
+              value: _showWatchHistory,
+              onChanged: _setShowWatchHistory,
+            ),
+          ],
+        ),
         SettingsGroup(
           title: t.settings.homeRows,
           children: [
@@ -124,7 +160,7 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
   Widget _buildIntro(ColorScheme colorScheme) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
     child: Text(
-      t.settings.homeRowsDescription,
+      t.settings.homeCategoriesDescription,
       style: TextStyle(fontSize: 12, height: 1.5, color: colorScheme.onSurfaceVariant),
     ),
   );

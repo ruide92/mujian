@@ -611,6 +611,12 @@ class Translations$settings$zh extends Translations$settings$en {
 	@override String get libraryAndCards => '媒体库与卡片';
 	@override String get homeScreen => '主屏幕';
 	@override String get homeRows => '首页行';
+	@override String get homeCategories => '类目编辑';
+	@override String get homeCategoriesDescription => '整理首页：选择大屏滚动海报或紧凑卡片网格，决定哪些行出现。';
+	@override String get homeBentoLayout => '桌面使用紧凑卡片网格';
+	@override String get homeBentoLayoutDescription => '默认关闭，桌面保留大屏滚动海报；打开后用紧凑卡片网格替换。';
+	@override String get showWatchHistoryRow => '显示观看历史行';
+	@override String get showWatchHistoryRowDescription => '在首页按最近观看时间排列已看过的影片与剧集。';
 	@override String get homeRowsDescription => '调整首页各行的顺序，或把不想看的行关掉。新出现的行会排在最后并保持显示。';
 	@override String get homeRowsEmpty => '首页还没加载出任何行。回到首页让它加载一次，再过来调整。';
 	@override String get homeRowsEmptyRow => '本地暂无内容';
@@ -1360,6 +1366,7 @@ class Translations$discover$zh extends Translations$discover$en {
 	@override String get addMediaToLibraries => '请向你的媒体库添加一些媒体';
 	@override String get continueWatching => '继续观看';
 	@override String continueWatchingIn({required Object library}) => '${library} 中继续观看';
+	@override String get watchHistory => '观看历史';
 	@override String get nextUp => '接下来';
 	@override String nextUpIn({required Object library}) => '${library} 中接下来';
 	@override String get recentlyAdded => '最近添加';
@@ -3959,6 +3966,12 @@ extension on TranslationsZh {
 			'settings.libraryAndCards' => '媒体库与卡片',
 			'settings.homeScreen' => '主屏幕',
 			'settings.homeRows' => '首页行',
+			'settings.homeCategories' => '类目编辑',
+			'settings.homeCategoriesDescription' => '整理首页：选择大屏滚动海报或紧凑卡片网格，决定哪些行出现。',
+			'settings.homeBentoLayout' => '桌面使用紧凑卡片网格',
+			'settings.homeBentoLayoutDescription' => '默认关闭，桌面保留大屏滚动海报；打开后用紧凑卡片网格替换。',
+			'settings.showWatchHistoryRow' => '显示观看历史行',
+			'settings.showWatchHistoryRowDescription' => '在首页按最近观看时间排列已看过的影片与剧集。',
 			'settings.homeRowsDescription' => '调整首页各行的顺序，或把不想看的行关掉。新出现的行会排在最后并保持显示。',
 			'settings.homeRowsEmpty' => '首页还没加载出任何行。回到首页让它加载一次，再过来调整。',
 			'settings.homeRowsEmptyRow' => '本地暂无内容',
@@ -3970,14 +3983,14 @@ extension on TranslationsZh {
 			'settings.navigation' => '导航',
 			'settings.window' => '窗口',
 			'settings.liveTv' => '直播电视',
+			_ => null,
+		} ?? switch (path) {
 			'settings.player' => '播放器',
 			'settings.videoAndDisplay' => '视频与显示',
 			'settings.audio' => '音频',
 			'settings.quality' => '画质',
 			'settings.subtitles' => '字幕',
 			'settings.seekAndTiming' => '跳转与计时',
-			_ => null,
-		} ?? switch (path) {
 			'settings.behavior' => '行为',
 			'settings.gestures' => '手势',
 			'settings.gestureBrightnessSwipe' => '亮度滑动',
@@ -4484,14 +4497,14 @@ extension on TranslationsZh {
 			'profiles.sectionTitle' => '用户资料',
 			'profiles.summarySingle' => '添加用户资料，以便同时使用受管理用户和本地用户身份',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} 个用户资料 · 当前：${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} 个用户资料',
 			'profiles.removeConnectionTitle' => '移除连接？',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '移除 ${displayName} 对 ${connectionLabel} 的访问权限。其他用户资料仍可使用此连接。',
 			'profiles.deleteProfileTitle' => '删除用户资料？',
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => '移除 ${displayName} 及其连接。服务器仍可供其他用户资料使用。',
 			'profiles.profileNameLabel' => '用户资料名称',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.pinProtectionLabel' => 'PIN 保护',
 			'profiles.pinManagedByPlex' => 'PIN 由 Plex 管理。在 plex.tv 上编辑。',
 			'profiles.noPinSetEditOnPlex' => '未设置 PIN。如需设置，请在 plex.tv 上编辑 Plex Home 用户。',
@@ -4607,6 +4620,7 @@ extension on TranslationsZh {
 			'discover.addMediaToLibraries' => '请向你的媒体库添加一些媒体',
 			'discover.continueWatching' => '继续观看',
 			'discover.continueWatchingIn' => ({required Object library}) => '${library} 中继续观看',
+			'discover.watchHistory' => '观看历史',
 			'discover.nextUp' => '接下来',
 			'discover.nextUpIn' => ({required Object library}) => '${library} 中接下来',
 			'discover.recentlyAdded' => '最近添加',
@@ -4997,6 +5011,8 @@ extension on TranslationsZh {
 			'liveTv.favorites' => '收藏',
 			'liveTv.reorderFavorites' => '重新排序收藏',
 			'liveTv.noFavoriteChannels' => '没有收藏的频道',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.noFavoriteChannelsHint' => '显示所有频道，然后长按某个频道将其加入收藏。',
 			'liveTv.showAllChannels' => '显示所有频道',
 			'liveTv.favoritesLoadFailed' => '无法加载收藏。请检查网络连接后重试。',
@@ -5004,8 +5020,6 @@ extension on TranslationsZh {
 			'liveTv.joinSession' => '加入正在进行的会话',
 			'liveTv.watchFromStart' => ({required Object minutes}) => '从头观看（${minutes}分钟前开始）',
 			'liveTv.watchLive' => '观看直播',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.goToLive' => '跳至直播',
 			'liveTv.record' => '录制',
 			'liveTv.recordEpisode' => '录制单集',
@@ -5511,6 +5525,8 @@ extension on TranslationsZh {
 			'videoSettings.audioOutputStereo' => '立体声',
 			'videoSettings.audioNormalization' => '响度标准化',
 			'videoSettings.audioNormalizationDisablesPassthrough' => '将音频解码为 PCM；开启时直通关闭',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.color' => '颜色',
 			'performanceOverlay.performance' => '性能',
 			'performanceOverlay.buffer' => '缓冲',
@@ -5518,8 +5534,6 @@ extension on TranslationsZh {
 			'performanceOverlay.decoder' => '解码器',
 			'performanceOverlay.rawDecoder' => '原始解码器',
 			'performanceOverlay.tunneling' => '隧道',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.passthrough' => '直通',
 			'performanceOverlay.aspect' => '宽高比',
 			'performanceOverlay.rotation' => '旋转',

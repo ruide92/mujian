@@ -612,6 +612,12 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get libraryAndCards => '媒體庫與卡片';
 	@override String get homeScreen => '主畫面';
 	@override String get homeRows => '首頁列';
+	@override String get homeCategories => '類目編輯';
+	@override String get homeCategoriesDescription => '整理首頁：選擇大螢幕捲動海報或緊湊卡片網格，決定哪些列出現。';
+	@override String get homeBentoLayout => '桌面使用緊湊卡片網格';
+	@override String get homeBentoLayoutDescription => '預設關閉，桌面保留大螢幕捲動海報；開啟後以緊湊卡片網格取代。';
+	@override String get showWatchHistoryRow => '顯示觀看歷史列';
+	@override String get showWatchHistoryRowDescription => '在首頁依最近觀看時間排列已看過的影片與劇集。';
 	@override String get homeRowsDescription => '調整首頁各列的順序，或把不想看的列關掉。新出現的列會排在最後並保持顯示。';
 	@override String get homeRowsEmpty => '首頁還沒載出任何列。回到首頁讓它載入一次，再過來調整。';
 	@override String get homeRowsEmptyRow => '本機暫無內容';
@@ -1361,6 +1367,7 @@ class _Translations$discover$zh_Hant extends Translations$discover$zh {
 	@override String get addMediaToLibraries => '請向您的媒體庫新增一些媒體內容';
 	@override String get continueWatching => '繼續觀看';
 	@override String continueWatchingIn({required Object library}) => '繼續在 ${library} 觀看';
+	@override String get watchHistory => '觀看歷史';
 	@override String get nextUp => '接下來播放';
 	@override String nextUpIn({required Object library}) => '接下來在 ${library} 播放';
 	@override String get recentlyAdded => '最近新增';
@@ -3960,6 +3967,12 @@ extension on TranslationsZhHant {
 			'settings.libraryAndCards' => '媒體庫與卡片',
 			'settings.homeScreen' => '主畫面',
 			'settings.homeRows' => '首頁列',
+			'settings.homeCategories' => '類目編輯',
+			'settings.homeCategoriesDescription' => '整理首頁：選擇大螢幕捲動海報或緊湊卡片網格，決定哪些列出現。',
+			'settings.homeBentoLayout' => '桌面使用緊湊卡片網格',
+			'settings.homeBentoLayoutDescription' => '預設關閉，桌面保留大螢幕捲動海報；開啟後以緊湊卡片網格取代。',
+			'settings.showWatchHistoryRow' => '顯示觀看歷史列',
+			'settings.showWatchHistoryRowDescription' => '在首頁依最近觀看時間排列已看過的影片與劇集。',
 			'settings.homeRowsDescription' => '調整首頁各列的順序，或把不想看的列關掉。新出現的列會排在最後並保持顯示。',
 			'settings.homeRowsEmpty' => '首頁還沒載出任何列。回到首頁讓它載入一次，再過來調整。',
 			'settings.homeRowsEmptyRow' => '本機暫無內容',
@@ -3971,14 +3984,14 @@ extension on TranslationsZhHant {
 			'settings.navigation' => '導覽',
 			'settings.window' => '視窗',
 			'settings.liveTv' => '直播電視',
+			_ => null,
+		} ?? switch (path) {
 			'settings.player' => '播放器',
 			'settings.videoAndDisplay' => '影片與顯示器',
 			'settings.audio' => '音訊',
 			'settings.quality' => '畫質',
 			'settings.subtitles' => '字幕',
 			'settings.seekAndTiming' => '跳轉與計時',
-			_ => null,
-		} ?? switch (path) {
 			'settings.behavior' => '行為',
 			'settings.gestures' => '手勢',
 			'settings.gestureBrightnessSwipe' => '亮度滑動手勢',
@@ -4485,14 +4498,14 @@ extension on TranslationsZhHant {
 			'profiles.sectionTitle' => '使用者設定檔',
 			'profiles.summarySingle' => '新增使用者設定檔，以同時管理託管使用者與本地身分',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} 個設定檔 · 使用中：${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} 個設定檔',
 			'profiles.removeConnectionTitle' => '移除連線？',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '將移除 ${displayName} 對 ${connectionLabel} 的存取權限。其他使用者設定檔仍可使用此連線。',
 			'profiles.deleteProfileTitle' => '刪除使用者設定檔？',
 			'profiles.deleteProfileMessage' => ({required Object displayName}) => '將移除 ${displayName} 及其連線資訊。伺服器仍維持可用狀態。',
 			'profiles.profileNameLabel' => '使用者設定檔名稱',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.pinProtectionLabel' => 'PIN 碼保護',
 			'profiles.pinManagedByPlex' => 'PIN 碼由 Plex 管理。請至 plex.tv 進行編輯。',
 			'profiles.noPinSetEditOnPlex' => '未設定 PIN 碼。如需啟用 PIN 碼限制，請在 plex.tv 編輯 Home 使用者設定。',
@@ -4608,6 +4621,7 @@ extension on TranslationsZhHant {
 			'discover.addMediaToLibraries' => '請向您的媒體庫新增一些媒體內容',
 			'discover.continueWatching' => '繼續觀看',
 			'discover.continueWatchingIn' => ({required Object library}) => '繼續在 ${library} 觀看',
+			'discover.watchHistory' => '觀看歷史',
 			'discover.nextUp' => '接下來播放',
 			'discover.nextUpIn' => ({required Object library}) => '接下來在 ${library} 播放',
 			'discover.recentlyAdded' => '最近新增',
@@ -4998,6 +5012,8 @@ extension on TranslationsZhHant {
 			'liveTv.favorites' => '最愛',
 			'liveTv.reorderFavorites' => '重新排序最愛頻道',
 			'liveTv.noFavoriteChannels' => '沒有最愛頻道',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.noFavoriteChannelsHint' => '顯示所有頻道，然後長按頻道即可將其加入最愛。',
 			'liveTv.showAllChannels' => '顯示所有頻道',
 			'liveTv.favoritesLoadFailed' => '無法載入最愛頻道。請檢查網路連線後重試。',
@@ -5005,8 +5021,6 @@ extension on TranslationsZhHant {
 			'liveTv.joinSession' => '加入進行中的「一起看」',
 			'liveTv.watchFromStart' => ({required Object minutes}) => '從頭觀看（自 ${minutes} 分鐘前開始）',
 			'liveTv.watchLive' => '觀看直播',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.goToLive' => '跳至直播點',
 			'liveTv.record' => '錄製',
 			'liveTv.recordEpisode' => '錄製單集',
@@ -5512,6 +5526,8 @@ extension on TranslationsZhHant {
 			'videoSettings.audioOutputStereo' => '立體聲',
 			'videoSettings.audioNormalization' => '音量標準化',
 			'videoSettings.audioNormalizationDisablesPassthrough' => '將音訊解碼為 PCM；開啟時直通關閉',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.color' => '色彩',
 			'performanceOverlay.performance' => '效能',
 			'performanceOverlay.buffer' => '緩衝',
@@ -5519,8 +5535,6 @@ extension on TranslationsZhHant {
 			'performanceOverlay.decoder' => '解碼器',
 			'performanceOverlay.rawDecoder' => '原始解碼器',
 			'performanceOverlay.tunneling' => '通道模式',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.passthrough' => '直通',
 			'performanceOverlay.aspect' => '寬高比',
 			'performanceOverlay.rotation' => '旋轉角度',
