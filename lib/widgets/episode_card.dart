@@ -17,6 +17,7 @@ import '../media/media_item.dart';
 import '../media/media_item_types.dart';
 import '../widgets/collapsible_text.dart';
 import '../widgets/download_status_icon.dart';
+import '../widgets/media_progress_bar.dart';
 import '../widgets/watched_indicator.dart';
 import '../widgets/optimized_media_image.dart';
 import '../utils/platform_detector.dart';
@@ -40,6 +41,15 @@ class EpisodeCard extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onNavigateUp;
 
+  /// Lay the artwork on top of the text instead of beside it.
+  ///
+  /// The row form keeps a 144px thumbnail next to the copy, which is compact
+  /// but makes a season hard to scan: every still is small and the list runs
+  /// down one long column. The grid form gives each episode a full-width 16:9
+  /// frame so the picture is readable at a glance, and the caller places
+  /// several per row.
+  final bool gridMode;
+
   const EpisodeCard({
     super.key,
     required this.episode,
@@ -52,6 +62,7 @@ class EpisodeCard extends StatefulWidget {
     this.localPosterPath,
     this.focusNode,
     this.onNavigateUp,
+    this.gridMode = false,
   });
 
   @override
@@ -163,150 +174,242 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
                   borderRadius: BorderRadius.circular(FocusTheme.defaultBorderRadius),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    SizedBox(
-                      width: 144,
-                      child: Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: const BorderRadius.all(Radius.circular(6)),
-                            child: AspectRatio(
-                              aspectRatio: 16 / 9,
-                              child: shouldBlur
-                                  ? ClipRect(
-                                      child: ImageFiltered(
-                                        imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                                        child: _buildEpisodeThumbnail(episode),
-                                      ),
-                                    )
-                                  : _buildEpisodeThumbnail(episode),
-                            ),
-                          ),
-
-                          Positioned.fill(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.all(Radius.circular(6)),
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [Colors.transparent, Colors.black.withValues(alpha: 0.2)],
-                                ),
-                              ),
-                              child: Center(
-                                child: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.6),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const AppIcon(
-                                    Symbols.play_arrow_rounded,
-                                    fill: 1,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          Positioned.fill(
-                            child: WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Selector<DownloadProvider, _DownloadSlice>(
-                            selector: (_, p) =>
-                                _DownloadSlice.from(p.getProgress(episode.globalKey), p.isQueueing(episode.globalKey)),
-                            builder: (context, slice, _) {
-                              Widget? downloadStatusIcon;
-
-                              // Only show download status in online mode
-                              if (!widget.isOffline && episode.serverId != null) {
-                                final status = slice.status;
-                                final mutedBase = tokens(context).textMuted;
-
-                                if (slice.isQueueing) {
-                                  downloadStatusIcon = DownloadQueueingSpinner(size: 12, color: mutedBase);
-                                } else if (status != null) {
-                                  final iconSize = status == DownloadStatus.downloading ? 14.0 : 12.0;
-                                  downloadStatusIcon = DownloadStatusIcon(
-                                    status: status,
-                                    size: iconSize,
-                                    variant: DownloadStatusIconVariant.muted,
-                                    mutedBase: mutedBase,
-                                    progress: slice.progressPercent,
-                                  );
-                                }
-                                // Note: No icon shown if not downloaded (null)
-                              }
-
-                              final index = episode.index;
-                              // The prefix mirrors the server-provided episode
-                              // number verbatim, including a genuine episode 0.
-                              final titleText = index != null ? '$index. ${episode.title!}' : episode.title!;
-                              return Row(
-                                children: [
-                                  if (downloadStatusIcon != null) ...[downloadStatusIcon, const SizedBox(width: 8)],
-                                  Expanded(
-                                    child: Text(
-                                      titleText,
-                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: .bold),
-                                      maxLines: 2,
-                                      overflow: .ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-
-                          if (!shouldBlur && episode.summary != null && episode.summary!.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            if (PlatformDetector.isTV())
-                              Text(
-                                episode.summary!,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, height: 1.3),
-                                maxLines: 3,
-                                overflow: .ellipsis,
-                              )
-                            else
-                              CollapsibleText(
-                                text: episode.summary!,
-                                maxLines: 3,
-                                small: true,
-                                suppressExpandSemantics: true,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, height: 1.3),
-                              ),
-                          ],
-
-                          const SizedBox(height: 6),
-                          _buildEpisodeMetaRow(context, episode, qualityLabels),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                child: widget.gridMode
+                    ? _buildGridBody(context, episode, shouldBlur: shouldBlur, qualityLabels: qualityLabels)
+                    : _buildRowBody(context, episode, shouldBlur: shouldBlur, qualityLabels: qualityLabels),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// VidHub-style layout: a 16:9 still across the card with the title, meta
+  /// and resume bar underneath. Meant to be placed several per row.
+  Widget _buildGridBody(
+    BuildContext context,
+    MediaItem episode, {
+    required bool shouldBlur,
+    required List<String> qualityLabels,
+  }) {
+    final mutedStyle = Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, fontSize: 12);
+    final titleText = episode.index != null ? '${episode.index}. ${episode.title ?? ''}' : (episode.title ?? '');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 8, 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(6)),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  shouldBlur
+                      ? ClipRect(
+                          child: ImageFiltered(
+                            imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                            child: _buildEpisodeThumbnail(episode),
+                          ),
+                        )
+                      : _buildEpisodeThumbnail(episode),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.25)],
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), shape: BoxShape.circle),
+                      child: const AppIcon(Symbols.play_arrow_rounded, fill: 1, color: Colors.white, size: 20),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
+                  ),
+                  if ((episode.viewOffsetMs ?? 0) > 0 && (episode.durationMs ?? 0) > 0)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: MediaProgressBar(
+                        viewOffset: episode.viewOffsetMs!,
+                        duration: episode.durationMs!,
+                        minHeight: 3,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            titleText,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: .bold),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (!shouldBlur && episode.summary != null && episode.summary!.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              episode.summary!,
+              style: mutedStyle?.copyWith(height: 1.25),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          const SizedBox(height: 4),
+          _buildEpisodeMetaRow(context, episode, qualityLabels),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRowBody(
+    BuildContext context,
+    MediaItem episode, {
+    required bool shouldBlur,
+    required List<String> qualityLabels,
+  }) {
+    return Row(
+      crossAxisAlignment: .start,
+      children: [
+        SizedBox(
+          width: 144,
+          child: Stack(
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(6)),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: shouldBlur
+                      ? ClipRect(
+                          child: ImageFiltered(
+                            imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                            child: _buildEpisodeThumbnail(episode),
+                          ),
+                        )
+                      : _buildEpisodeThumbnail(episode),
+                ),
+              ),
+
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.all(Radius.circular(6)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Colors.black.withValues(alpha: 0.2)],
+                    ),
+                  ),
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), shape: BoxShape.circle),
+                      child: const AppIcon(Symbols.play_arrow_rounded, fill: 1, color: Colors.white, size: 20),
+                    ),
+                  ),
+                ),
+              ),
+
+              Positioned.fill(
+                child: WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(width: 10),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Selector<DownloadProvider, _DownloadSlice>(
+                selector: (_, p) =>
+                    _DownloadSlice.from(p.getProgress(episode.globalKey), p.isQueueing(episode.globalKey)),
+                builder: (context, slice, _) {
+                  Widget? downloadStatusIcon;
+
+                  // Only show download status in online mode
+                  if (!widget.isOffline && episode.serverId != null) {
+                    final status = slice.status;
+                    final mutedBase = tokens(context).textMuted;
+
+                    if (slice.isQueueing) {
+                      downloadStatusIcon = DownloadQueueingSpinner(size: 12, color: mutedBase);
+                    } else if (status != null) {
+                      final iconSize = status == DownloadStatus.downloading ? 14.0 : 12.0;
+                      downloadStatusIcon = DownloadStatusIcon(
+                        status: status,
+                        size: iconSize,
+                        variant: DownloadStatusIconVariant.muted,
+                        mutedBase: mutedBase,
+                        progress: slice.progressPercent,
+                      );
+                    }
+                    // Note: No icon shown if not downloaded (null)
+                  }
+
+                  final index = episode.index;
+                  // The prefix mirrors the server-provided episode
+                  // number verbatim, including a genuine episode 0.
+                  final titleText = index != null ? '$index. ${episode.title!}' : episode.title!;
+                  return Row(
+                    children: [
+                      if (downloadStatusIcon != null) ...[downloadStatusIcon, const SizedBox(width: 8)],
+                      Expanded(
+                        child: Text(
+                          titleText,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: .bold),
+                          maxLines: 2,
+                          overflow: .ellipsis,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+
+              if (!shouldBlur && episode.summary != null && episode.summary!.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                if (PlatformDetector.isTV())
+                  Text(
+                    episode.summary!,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, height: 1.3),
+                    maxLines: 3,
+                    overflow: .ellipsis,
+                  )
+                else
+                  CollapsibleText(
+                    text: episode.summary!,
+                    maxLines: 3,
+                    small: true,
+                    suppressExpandSemantics: true,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, height: 1.3),
+                  ),
+              ],
+
+              const SizedBox(height: 6),
+              _buildEpisodeMetaRow(context, episode, qualityLabels),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

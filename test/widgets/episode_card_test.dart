@@ -127,9 +127,29 @@ void main() {
 
     expect(find.byType(MediaProgressBar), findsOneWidget);
   });
+
+  testWidgets('grid mode stacks the still above the title instead of beside it', (tester) async {
+    final episode = testMediaItem(
+      id: 'grid_episode',
+      backend: MediaBackend.plex,
+      kind: MediaKind.episode,
+      title: 'A Wide Still',
+      index: 2,
+      durationMs: 45 * 60 * 1000,
+    );
+
+    await _pumpEpisodeCard(tester, episode, gridMode: true);
+
+    final titleRect = tester.getRect(find.text('2. A Wide Still'));
+    final stillRect = tester.getRect(find.byType(AspectRatio).first);
+    // The still sits fully above the title: same horizontal band, higher on
+    // screen. The row layout would put them side by side instead.
+    expect(stillRect.bottom, lessThanOrEqualTo(titleRect.top));
+    expect(stillRect.width, greaterThan(stillRect.height));
+  });
 }
 
-Future<void> _pumpEpisodeCard(WidgetTester tester, MediaItem episode) async {
+Future<void> _pumpEpisodeCard(WidgetTester tester, MediaItem episode, {bool gridMode = false}) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   PlexApiCache.initialize(db);
   JellyfinApiCache.initialize(db);
@@ -156,7 +176,7 @@ Future<void> _pumpEpisodeCard(WidgetTester tester, MediaItem episode) async {
           home: Scaffold(
             body: SizedBox(
               width: 360,
-              child: EpisodeCard(episode: episode, isOffline: true, onTap: () {}),
+              child: EpisodeCard(episode: episode, isOffline: true, gridMode: gridMode, onTap: () {}),
             ),
           ),
         ),

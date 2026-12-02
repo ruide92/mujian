@@ -3110,57 +3110,131 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   Widget _buildEpisodesList() {
     final client = _getMediaClientForMetadata(context);
     final hasPinnedLastEpisode = _hasPinnedLastEpisodeInList;
-    return ListView.builder(
-      addAutomaticKeepAlives: false,
-      addSemanticIndexes: false,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: .zero,
-      itemCount: _episodes.length + (_episodeListHasMore || _episodeListLoadingMore || _episodeListPageError ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == _episodes.length) {
-          return _buildEpisodeListTail();
-        }
-        final episode = _episodes[index];
-        String? localPosterPath;
-        if (widget.isOffline && episode.serverId != null) {
-          final artworkRef = context.read<DownloadProvider>().getArtworkPaths(episode.globalKey);
-          localPosterPath = artworkRef?.getLocalPath(DownloadStorageService.instance, ServerId(episode.serverId!));
-        }
-        return EpisodeCard(
-          episode: episode,
-          client: client,
-          isOffline: widget.isOffline,
-          autofocus: false,
-          focusNode: _episodeListFocusNode(episode: episode, index: index, hasPinnedLastEpisode: hasPinnedLastEpisode),
-          onNavigateUp: index == 0
-              ? () {
-                  if (!_showEpisodesDirectly) {
-                    _focusSelectedSeasonTab();
-                  } else if (!PlatformDetector.isTV() && _metadata.summary?.isNotEmpty == true) {
-                    _overviewFocusNode.requestFocus();
-                    _scrollSectionIntoView(_overviewSectionKey);
-                  } else {
-                    _scrollController.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
-                    _playButtonFocusNode.requestFocus();
+    final isTv = PlatformDetector.isTV();
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // VidHub lays a season out as big landscape stills, several per row, so
+        // a viewer can tell episodes apart by picture. Keep the compact single
+        // column on narrow windows and on TV, where the D-pad walks a vertical
+        // list one tile at a time.
+        final columns = _episodeGridColumns(constraints.maxWidth, isTv: isTv);
+
+        Widget buildCard(int index) {
+          final episode = _episodes[index];
+          String? localPosterPath;
+          if (widget.isOffline && episode.serverId != null) {
+            final artworkRef = context.read<DownloadProvider>().getArtworkPaths(episode.globalKey);
+            localPosterPath = artworkRef?.getLocalPath(DownloadStorageService.instance, ServerId(episode.serverId!));
+          }
+          return EpisodeCard(
+            episode: episode,
+            client: client,
+            isOffline: widget.isOffline,
+            autofocus: false,
+            gridMode: columns > 1,
+            focusNode: _episodeListFocusNode(
+              episode: episode,
+              index: index,
+              hasPinnedLastEpisode: hasPinnedLastEpisode,
+            ),
+            onNavigateUp: index == 0
+                ? () {
+                    if (!_showEpisodesDirectly) {
+                      _focusSelectedSeasonTab();
+                    } else if (!PlatformDetector.isTV() && _metadata.summary?.isNotEmpty == true) {
+                      _overviewFocusNode.requestFocus();
+                      _scrollSectionIntoView(_overviewSectionKey);
+                    } else {
+                      _scrollController.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOut,
+                      );
+                      _playButtonFocusNode.requestFocus();
+                    }
                   }
-                }
-              : null,
-          localPosterPath: localPosterPath,
-          onTap: () async {
-            await navigateToVideoPlayerWithRefresh(
-              context,
-              metadata: episode,
-              isOffline: widget.isOffline,
-              onRefresh: () => unawaited(_refreshItemInPlace(episode)),
-              isLaunchCurrent: () => _canUseDetail,
-            );
+                : null,
+            localPosterPath: localPosterPath,
+            onTap: () async {
+              await navigateToVideoPlayerWithRefresh(
+                context,
+                metadata: episode,
+                isOffline: widget.isOffline,
+                onRefresh: () => unawaited(_refreshItemInPlace(episode)),
+                isLaunchCurrent: () => _canUseDetail,
+              );
+            },
+            onRefresh: widget.isOffline ? null : _refreshItemInPlace,
+            onListRefresh: widget.isOffline ? null : _refreshCurrentEpisodes,
+          );
+        }
+
+        if (columns > 1) {
+          // A sliver grid would need the whole screen to be a grid; this list is
+          // a shrink-wrapped block inside the details column. Build one row per
+          // item so the tiles stay lazy — a Column would mount every episode of
+          // a 250-episode season at once.
+          const gap = 12.0;
+          final cardWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
+          final rowCount = (_episodes.length / columns).ceil();
+          final hasTail = _episodeListHasMore || _episodeListLoadingMore || _episodeListPageError;
+          return ListView.builder(
+            addAutomaticKeepAlives: false,
+            addSemanticIndexes: false,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: .zero,
+            itemCount: rowCount + (hasTail ? 1 : 0),
+            itemBuilder: (context, row) {
+              if (row == rowCount) {
+                return Padding(padding: const EdgeInsets.only(top: 12), child: _buildEpisodeListTail());
+              }
+              return Padding(
+                padding: EdgeInsets.only(top: row == 0 ? 0 : gap),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var c = 0; c < columns; c++) ...[
+                      if (c > 0) const SizedBox(width: gap),
+                      SizedBox(
+                        width: cardWidth,
+                        child: (row * columns + c) < _episodes.length ? buildCard(row * columns + c) : null,
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
+          );
+        }
+
+        return ListView.builder(
+          addAutomaticKeepAlives: false,
+          addSemanticIndexes: false,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: .zero,
+          itemCount:
+              _episodes.length + (_episodeListHasMore || _episodeListLoadingMore || _episodeListPageError ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index == _episodes.length) {
+              return _buildEpisodeListTail();
+            }
+            return buildCard(index);
           },
-          onRefresh: widget.isOffline ? null : _refreshItemInPlace,
-          onListRefresh: widget.isOffline ? null : _refreshCurrentEpisodes,
         );
       },
     );
+  }
+
+  /// How many landscape episode tiles fit in [width]. Two on a normal desktop
+  /// details column, three on a wide window; one below the tablet breakpoint.
+  int _episodeGridColumns(double width, {required bool isTv}) {
+    if (isTv) return 1;
+    if (width >= 1100) return 3;
+    if (width >= 560) return 2;
+    return 1;
   }
 
   bool _shouldUseLastEpisodeFocusNode({
@@ -3436,6 +3510,13 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
 
   /// Trigger lazy paging when the tail sentinel nears the viewport. Read-only —
   /// must never scroll (it runs inside the scroll listener).
+  ///
+  /// Two conditions, because the tail's absolute position alone stopped being
+  /// a reliable signal once seasons render as a multi-column grid: with three
+  /// episodes per row the list is a third as tall, so on a long details page
+  /// the tail can sit beyond two viewports even when the user has scrolled all
+  /// the way down. Reaching the bottom of the scroll extent is the real
+  /// "show me more" gesture, so it also triggers.
   void _maybeTriggerEpisodePaging() {
     if (!_episodeListHasMore || _episodeListLoadingMore || _episodeListPageError) return;
     final tailContext = _episodeTailKey.currentContext;
@@ -3445,7 +3526,17 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     final tailTop = render.localToGlobal(Offset.zero).dy;
     final viewportHeight = MediaQuery.sizeOf(context).height;
     // Prefetch once the tail is within ~one viewport of the visible bottom.
-    if (tailTop <= viewportHeight * 2) unawaited(_loadMoreEpisodeList());
+    if (tailTop <= viewportHeight * 2) {
+      unawaited(_loadMoreEpisodeList());
+      return;
+    }
+    final positions = _scrollController.positions;
+    if (positions.length != 1) return;
+    final position = positions.first;
+    if (!position.hasContentDimensions) return;
+    // Within half a viewport of the end: the next page must exist by the time
+    // the user reaches the last row.
+    if (position.extentAfter <= viewportHeight * 0.5) unawaited(_loadMoreEpisodeList());
   }
 
   void _onLastEpisodeFocusChanged() {
