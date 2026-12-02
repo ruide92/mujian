@@ -17,6 +17,7 @@ import '../focus/input_mode_tracker.dart';
 import '../focus/key_event_utils.dart';
 
 import '../media/media_item.dart';
+import '../media/media_kind.dart';
 import '../media/media_item_types.dart';
 import '../media/media_server_client.dart';
 import '../media/media_hub.dart';
@@ -59,10 +60,10 @@ import '../utils/hub_icons.dart';
 import '../utils/media_navigation_helper.dart';
 import '../utils/provider_extensions.dart';
 import '../utils/snackbar_helper.dart';
-import '../utils/video_player_navigation.dart';
 import '../utils/layout_constants.dart';
 import '../utils/home_hub_layout.dart';
 import '../utils/home_watch_history.dart';
+import '../utils/home_recommendations.dart';
 import '../utils/platform_detector.dart';
 import '../utils/tone_mapped_logo_image.dart';
 import '../theme/mono_tokens.dart';
@@ -101,6 +102,45 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   Map<String, int> _localPlayedAtMs = const {};
 
   List<MediaItem> get _onDeck => _discover.onDeck;
+
+  /// The hero's own shelf: unseen titles worth pitching, best first.
+  ///
+  /// Recomputed only when the provider hands over new lists or the local day
+  /// rolls over — the rotation seed is date-salted, so a rebuild in place must
+  /// not reshuffle what the user is currently looking at.
+  List<MediaItem> _heroRecommendationsCache = const [];
+  (List<MediaItem>, List<MediaHub>, int)? _heroRecommendationsCacheKey;
+
+  List<MediaItem> get _heroRecommendations {
+    final dayIndex = homeRecommendationDayIndex(DateTime.now());
+    final key = (_onDeck, _hubs, dayIndex);
+    if (key == _heroRecommendationsCacheKey) return _heroRecommendationsCache;
+    final pool = <MediaItem>[..._onDeck, for (final hub in _hubs) ...hub.items];
+    _heroRecommendationsCache = buildHomeRecommendations(
+      pool,
+      // Anything already on a row is not a discovery: the same poster in the
+      // hero and one row down is exactly the duplication the user complained
+      // about, only taller.
+      watchedTitleKeys: {...continueWatchingTitleKeys(_onDeck), ...?_watchHistoryTitleKeys},
+      now: DateTime.now(),
+    );
+    _heroRecommendationsCacheKey = key;
+    return _heroRecommendationsCache;
+  }
+
+  Set<String>? get _watchHistoryTitleKeys {
+    final hub = _watchHistoryHub;
+    if (hub == null) return null;
+    return {for (final item in hub.items) homeRecommendationTitleKey(item)};
+  }
+
+  /// What the carousel actually shows. A library with nothing unseen to offer
+  /// falls back to Continue Watching, which is still the most useful thing on
+  /// screen when everything has been watched.
+  List<MediaItem> get _heroItems {
+    final recommendations = _heroRecommendations;
+    return recommendations.isEmpty ? _onDeck : recommendations;
+  }
 
   /// The server's rows with the user's arrangement applied — see
   /// [applyHomeHubLayout]. Memoised on the provider's list identity plus the
@@ -220,7 +260,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     return keys;
   }
 
-  bool get _isHeroSectionVisible => _onDeck.isNotEmpty && context.settingsRead(SettingsService.showHeroSection);
+  bool get _isHeroSectionVisible => _heroItems.isNotEmpty && context.settingsRead(SettingsService.showHeroSection);
 
   // Memoized on provider list identity (the provider always replaces _onDeck/
   // _hubs with fresh instances on change, never mutates in place) so unrelated
@@ -542,7 +582,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final generation = _discover.loadGeneration;
     final isNewLoad = generation != _seenLoadGeneration;
     _seenLoadGeneration = generation;
-    final heroOutOfBounds = _heroIndex.value >= _onDeck.length;
+    final heroOutOfBounds = _heroIndex.value >= _heroItems.length;
     final signature = _renderSignature;
     final renderChanged = isNewLoad || heroOutOfBounds || signature != _seenRenderSignature;
     _seenRenderSignature = signature;
@@ -555,11 +595,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     }
     _applyPendingTvBrowseRailFocus();
 
-    if ((isNewLoad || heroOutOfBounds) && _heroController.hasClients && _onDeck.isNotEmpty) {
+    if ((isNewLoad || heroOutOfBounds) && _heroController.hasClients && _heroItems.isNotEmpty) {
       _heroController.jumpToPage(0);
     }
     // Focus hero when fresh content lands, but only if no modal route is on top
-    if (isNewLoad && !PlatformDetector.isTV() && _onDeck.isNotEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
+    if (isNewLoad && !PlatformDetector.isTV() && _heroItems.isNotEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
       _heroFocusNode.requestFocus();
     }
 
@@ -572,7 +612,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       if (PlatformDetector.isTV() && (hasContent || (!_isLoading && !_areHubsLoading))) {
         _initialLoadComplete = true;
         _focusTvBrowseRailWhenReady(initial: true);
-      } else if (!PlatformDetector.isTV() && _onDeck.isNotEmpty) {
+      } else if (!PlatformDetector.isTV() && _heroItems.isNotEmpty) {
         _initialLoadComplete = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
@@ -619,14 +659,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         }
       },
       onRight: () {
-        if (_heroIndex.value < _onDeck.length - 1) {
+        if (_heroIndex.value < _heroItems.length - 1) {
           _heroController.nextPage(duration: tokens(context).slow, curve: Curves.easeInOut);
         }
       },
       onSelect: () {
         final heroIndex = _heroIndex.value;
-        if (_onDeck.isNotEmpty && heroIndex < _onDeck.length) {
-          navigateToMediaItem(context, _onDeck[heroIndex], playDirectly: true);
+        if (_heroItems.isNotEmpty && heroIndex < _heroItems.length) {
+          navigateToMediaItem(context, _heroItems[heroIndex], playDirectly: true);
         }
       },
     )(node, event);
@@ -676,14 +716,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
     _startIndicatorProgress();
     _autoScrollTimer = Timer.periodic(_heroAutoScrollDuration, (timer) {
-      if (_onDeck.isEmpty || !_heroController.hasClients || _isAutoScrollPaused) {
+      if (_heroItems.isEmpty || !_heroController.hasClients || _isAutoScrollPaused) {
         return;
       }
 
       // Validate current index is within bounds before calculating next page
-      if (_heroIndex.value >= _onDeck.length) _heroIndex.value = 0;
+      if (_heroIndex.value >= _heroItems.length) _heroIndex.value = 0;
 
-      final nextPage = (_heroIndex.value + 1) % _onDeck.length;
+      final nextPage = (_heroIndex.value + 1) % _heroItems.length;
       _heroController.animateToPage(nextPage, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
       // Wait for page transition to complete before resetting progress
       Future.delayed(const Duration(milliseconds: 500), () {
@@ -766,7 +806,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   // Helper method to calculate visible dot range (max 5 dots)
   ({int start, int end}) _getVisibleDotRange() {
-    final totalDots = _onDeck.length;
+    final totalDots = _heroItems.length;
     if (totalDots <= 5) {
       return (start: 0, end: totalDots - 1);
     }
@@ -781,7 +821,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   // Helper method to determine dot size based on position
   double _getDotSize(int dotIndex, int start, int end) {
-    final totalDots = _onDeck.length;
+    final totalDots = _heroItems.length;
 
     // If we have 5 or fewer dots, all are full size (8px)
     if (totalDots <= 5) {
@@ -1187,7 +1227,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               Builder(
                 builder: (context) {
                   if (_usesBentoHome(context)) return _buildBentoHeader();
-                  if (_onDeck.isNotEmpty && showHeroSection) {
+                  if (_heroItems.isNotEmpty && showHeroSection) {
                     return _buildHeroSection();
                   }
                   // Add top padding when hero is not shown
@@ -1427,6 +1467,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final useSideNav = PlatformDetector.shouldUseSideNavigation(context);
     final isTv = PlatformDetector.isTV();
     final viewportHeight = MediaQuery.sizeOf(context).height;
+    final heroItems = _heroItems;
     final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     // Mobile keeps its fixed hero, except where that would swamp the screen.
     // A landscape phone is shorter than the hero itself: fill the viewport
@@ -1451,15 +1492,15 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               Positioned.fill(child: _buildHeroBackdrop(heroHeight)),
               PageView.builder(
                 controller: _heroController,
-                itemCount: _onDeck.length,
+                itemCount: heroItems.length,
                 onPageChanged: (index) {
-                  if (index >= 0 && index < _onDeck.length) {
+                  if (index >= 0 && index < heroItems.length) {
                     _heroIndex.value = index;
                     _resetAutoScrollTimer();
                   }
                 },
                 itemBuilder: (context, index) {
-                  return _buildHeroItem(_onDeck[index], heroHeight);
+                  return _buildHeroItem(heroItems[index], heroHeight);
                 },
               ),
               // Page indicators with animated progress and pause/play button.
@@ -1571,6 +1612,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   /// sliding two images past each other with a hard seam (#2660).
   Widget _buildHeroBackdrop(double heroHeight) {
     final isTv = PlatformDetector.isTV();
+    final heroItems = _heroItems;
     return IgnorePointer(
       child: Stack(
         fit: StackFit.expand,
@@ -1599,9 +1641,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   builder: (context, heroIndex, _) => HeroCarouselBackdrop(
                     controller: _heroController,
                     currentIndex: heroIndex,
-                    itemCount: _onDeck.length,
+                    itemCount: heroItems.length,
                     backdropBuilder: (context, index, active, artSize) =>
-                        _buildHeroArtwork(_onDeck[index], heroHeight, artSize: artSize, active: active),
+                        _buildHeroArtwork(heroItems[index], heroHeight, artSize: artSize, active: active),
                   ),
                 ),
               ),
@@ -1747,7 +1789,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       alignment: alignLeft ? Alignment.centerLeft : Alignment.center,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: isTv ? TvLayoutConstants.heroContentMaxWidth : double.infinity,
+                          // A reading column, not a band. Uncapped, the synopsis
+                          // on a 1280-wide window runs edge to edge at ~90
+                          // characters a line, which is past the point where the
+                          // eye can find the next line's start. Every serious
+                          // player caps the hero copy; 680 keeps two lines of
+                          // Chinese at a comfortable measure.
+                          maxWidth: isTv ? TvLayoutConstants.heroContentMaxWidth : isLargeScreen ? 680 : double.infinity,
                         ),
                         child: Column(
                           crossAxisAlignment: alignLeft ? CrossAxisAlignment.start : CrossAxisAlignment.center,
@@ -1869,6 +1917,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         final heroItem = context.withFreshWatchState(rawHeroItem);
         final hasProgress = heroItem.hasActiveProgress;
         final isTv = PlatformDetector.isTV();
+        // The hero now pitches unseen titles, which can be a whole series. A
+        // series has no single file to start, so the button opens the episode
+        // list instead of lying about it — the label and icon follow suit.
+        final opensSeries =
+            heroItem.kind == MediaKind.show || heroItem.kind == MediaKind.season;
 
         final minutesLeft = hasProgress ? ((heroItem.durationMs! - heroItem.viewOffsetMs!) / 60_000).round() : 0;
 
@@ -1884,7 +1937,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
             return InkWell(
               onTap: () {
                 appLogger.d('Playing: ${heroItem.title}');
-                navigateToVideoPlayer(context, metadata: heroItem);
+                // Routed through the shared navigation helper so a series
+                // opens its detail surface rather than handing the player a
+                // container it cannot play.
+                navigateToMediaItem(context, heroItem, playDirectly: true);
               },
               borderRadius: BorderRadius.all(Radius.circular(isTv ? 32 : 24)),
               child: AnimatedContainer(
@@ -1901,7 +1957,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 child: Row(
                   mainAxisSize: .min,
                   children: [
-                    AppIcon(Symbols.play_arrow_rounded, fill: 1, size: isTv ? 28 : 20, color: foregroundColor),
+                    AppIcon(
+                      opensSeries ? Symbols.info_rounded : Symbols.play_arrow_rounded,
+                      fill: opensSeries ? 0 : 1,
+                      size: isTv ? 28 : 20,
+                      color: foregroundColor,
+                    ),
                     SizedBox(width: isTv ? 12 : 8),
                     if (hasProgress) ...[
                       // Progress bar
@@ -1934,7 +1995,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       ),
                     ] else
                       Text(
-                        t.common.play,
+                        opensSeries ? t.common.details : t.common.play,
                         style: TextStyle(
                           color: foregroundColor,
                           fontSize: isTv ? 18 : 14,

@@ -510,10 +510,17 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
         mainAxisSize: .min,
         children: [
           // Hub header (NOT focusable - titles should not be focusable)
+          //
+          // The vertical padding is the section's entire rhythm on the mobile
+          // list: rows are stacked with no other gap, so 2px of padding above
+          // a title meant the title sat on the bottom of the row above it and
+          // the posters started one hairline below it. The asymmetry is
+          // deliberate — more air above than below, so a title reads as the
+          // start of its own row rather than as a caption of the previous one.
           Padding(
             padding: widget.inset
-                ? EdgeInsets.symmetric(vertical: isTv ? 6 : 2)
-                : EdgeInsets.fromLTRB(leadingPadding - 4, isTv ? 6 : 2, 8, isTv ? 8 : 2),
+                ? EdgeInsets.symmetric(vertical: isTv ? 8 : 6)
+                : EdgeInsets.fromLTRB(leadingPadding - 4, isTv ? 14 : 22, 8, isTv ? 10 : 12),
             child: ExcludeFocus(
               child: InkWell(
                 mouseCursor: widget.hub.more ? SystemMouseCursors.click : MouseCursor.defer,

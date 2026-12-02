@@ -57,7 +57,32 @@ class CastMemberStrip extends StatefulWidget {
 
   /// The strip's fixed height for a given card width:
   /// image + inner padding + text area + list padding + focus scale headroom.
-  static double heightForCardWidth(double cardWidth) => cardWidth + _innerPadding * 2 + 66 + 10;
+  ///
+  /// The text area is measured from the theme rather than hard-coded. It holds
+  /// a two-line name ([TextTheme.bodyMedium]) and a one-line role
+  /// ([TextTheme.bodySmall]) separated by 2px; the old literal of 66 was
+  /// exactly that sum at the Latin line heights, and went 6px short the moment
+  /// the type scale got CJK-sized line heights — which surfaced as an overflow
+  /// stripe under every cast member on a narrow page.
+  static double heightForCardWidth(BuildContext context, double cardWidth) {
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    double lines(TextStyle? style, int count) {
+      final size = scaler.scale(style?.fontSize ?? 14);
+      return size * (style?.height ?? 1.2) * count;
+    }
+
+    final textArea =
+        _nameGap + lines(theme.textTheme.bodyMedium, 2) + _nameRoleGap + lines(theme.textTheme.bodySmall, 1);
+    return cardWidth + _innerPadding * 2 + textArea + 10;
+  }
+
+  /// Gap between the portrait and the name block.
+  static const double _nameGap = 8;
+
+  /// Gap between the name and the role line.
+  static const double _nameRoleGap = 2;
+
 
   static double _itemExtentForCardWidth(double cardWidth) => cardWidth + _innerPadding * 2 + 4;
 
@@ -175,7 +200,7 @@ class CastMemberStripState extends State<CastMemberStrip> {
       descendantsAreFocusable: false,
       onKeyEvent: _handleKeyEvent,
       child: SizedBox(
-        height: CastMemberStrip.heightForCardWidth(cardWidth),
+        height: CastMemberStrip.heightForCardWidth(context, cardWidth),
         child: HorizontalScrollWithArrows(
           controller: _scrollController,
           builder: (scrollController) => ListView.builder(
@@ -219,14 +244,14 @@ class CastMemberStripState extends State<CastMemberStrip> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: CastMemberStrip._nameGap),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(member.name, style: nameStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
                                 if (member.secondary != null) ...[
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: CastMemberStrip._nameRoleGap),
                                   Text(
                                     member.secondary!,
                                     style: secondaryStyle,

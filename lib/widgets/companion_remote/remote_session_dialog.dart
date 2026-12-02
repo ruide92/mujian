@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../mixins/mounted_set_state_mixin.dart';
@@ -8,6 +13,7 @@ import '../../providers/companion_remote_provider.dart';
 import '../../services/companion_remote/companion_remote_host_controller.dart';
 import '../../services/settings_service.dart';
 import '../../theme/mono_tokens.dart';
+import '../../utils/app_logger.dart';
 import '../../utils/dialogs.dart';
 import '../../focus/focusable_button.dart';
 import '../../focus/key_event_utils.dart';
@@ -90,6 +96,32 @@ class _RemoteSessionDialogState extends State<RemoteSessionDialog> with MountedS
   }
 
   void _close() => Navigator.of(context).pop();
+
+  /// Whether there is an OS window to minimise at all.
+  static bool get _hasDesktopWindow => !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+
+  /// Put the *app window* away, not the dialog.
+  ///
+  /// The host server runs in this process, so a minimised window keeps the
+  /// phone connected and controlling — which is the entire point of the
+  /// button. It used to just close the panel, so the button looked dead: the
+  /// panel disappeared and nothing else happened.
+  void _minimize() {
+    // Close first and minimise in the background: the panel must react to the
+    // tap immediately, and it must react even where there is no window to
+    // minimise (mobile, or a platform channel that never answers).
+    _close();
+    if (!_hasDesktopWindow) return;
+    unawaited(_minimizeWindow());
+  }
+
+  Future<void> _minimizeWindow() async {
+    try {
+      await windowManager.minimize();
+    } catch (e, stackTrace) {
+      appLogger.w('Companion remote: minimising the window failed', error: e, stackTrace: stackTrace);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -209,12 +241,12 @@ class _RemoteSessionDialogState extends State<RemoteSessionDialog> with MountedS
                         const SizedBox(width: 8),
                         FocusableButton(
                           focusNode: _minimizeFocusNode,
-                          onPressed: _close,
+                          onPressed: _minimize,
                           onBack: _close,
                           onNavigateUp: () => _closeFocusNode.requestFocus(),
                           onNavigateLeft: () => _toggleFocusNode.requestFocus(),
                           useBackgroundFocus: true,
-                          child: FilledButton(onPressed: _close, child: Text(t.companionRemote.session.minimize)),
+                          child: FilledButton(onPressed: _minimize, child: Text(t.companionRemote.session.minimize)),
                         ),
                       ],
                     ),

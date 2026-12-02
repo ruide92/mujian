@@ -237,6 +237,56 @@ ThemeData monoTheme(MonoPalette palette) {
 /// palette's theme alive.
 ThemeData monoThemeUncached(MonoPalette palette) => _buildMonoTheme(palette, platform: defaultTargetPlatform);
 
+/// The type scale the app actually reads Chinese in.
+///
+/// [Typography.englishLike2021] is a Latin geometry. Its line heights assume
+/// glyphs with ascenders and descenders that leave most of the em box empty,
+/// so at the same numbers a Chinese line looks cramped: full-width glyphs fill
+/// the box, consecutive lines nearly touch, and a paragraph reads as a solid
+/// block instead of text. Every style here gets a line height sized for
+/// full-width glyphs, and the small sizes get a little tracking so dense CJK
+/// runs stop blurring into each other.
+///
+/// Sizes and weights still come from the M3 scale — only rhythm and tracking
+/// change, so layout code that reasons about font size keeps working.
+///
+/// [fontFamilyFallback] has to be written into every style here rather than
+/// left to `ThemeData`: the platform fallback is applied by `ThemeData` to its
+/// *default* text theme and then merged under the one passed in, and a style
+/// derived with `copyWith` carries its own (empty) family list, so the merge
+/// never reaches it. Passing it explicitly keeps the bundled CJK fonts on the
+/// styles widgets actually read.
+TextTheme _readingTextTheme(TextTheme base, MonoPalette c, {List<String>? fontFamilyFallback}) {
+  TextStyle? tune(TextStyle? style, {required double height, double? letterSpacing, FontWeight? weight, Color? color}) =>
+      style?.copyWith(
+        height: height,
+        letterSpacing: letterSpacing,
+        fontWeight: weight,
+        color: color,
+        fontFamilyFallback: fontFamilyFallback,
+      );
+
+  return base.copyWith(
+    // Display sizes stay tight: they are short and single-line, and a loose
+    // headline reads as a typesetting mistake rather than as air.
+    displayLarge: tune(base.displayLarge, height: 1.08, letterSpacing: -1.0, weight: .w700),
+    displayMedium: tune(base.displayMedium, height: 1.12, letterSpacing: -0.6, weight: .w700),
+    displaySmall: tune(base.displaySmall, height: 1.16, letterSpacing: -0.4, weight: .w700),
+    headlineLarge: tune(base.headlineLarge, height: 1.22),
+    headlineMedium: tune(base.headlineMedium, height: 1.26),
+    headlineSmall: tune(base.headlineSmall, height: 1.30),
+    titleLarge: tune(base.titleLarge, height: 1.34, weight: .w600),
+    titleMedium: tune(base.titleMedium, height: 1.46, weight: .w600),
+    titleSmall: tune(base.titleSmall, height: 1.46, weight: .w600),
+    bodyLarge: tune(base.bodyLarge, height: 1.60, color: c.text),
+    bodyMedium: tune(base.bodyMedium, height: 1.58, color: c.text),
+    bodySmall: tune(base.bodySmall, height: 1.50, color: c.textMuted),
+    labelLarge: tune(base.labelLarge, height: 1.45),
+    labelMedium: tune(base.labelMedium, height: 1.45, letterSpacing: 0.1),
+    labelSmall: tune(base.labelSmall, height: 1.45, letterSpacing: 0.2),
+  );
+}
+
 ThemeData _buildMonoTheme(MonoPalette c, {required TargetPlatform platform}) {
   final brightness = c.brightness;
   final onAccent = c.onAccent;
@@ -259,14 +309,18 @@ ThemeData _buildMonoTheme(MonoPalette c, {required TargetPlatform platform}) {
     shape: const WidgetStatePropertyAll(StadiumBorder()),
   );
 
+  // Linux resolves UI text through fontconfig, which on a minimal desktop
+  // may have no CJK font at all; the bundled subtitle fonts (pubspec
+  // `fonts:`) cover it. Other platforms keep their native CJK fonts.
+  // Applied both here and inside [_readingTextTheme] — see that comment.
+  const linuxCjkFallback = ['Go Noto Current', 'Go Noto Current Hangul'];
+  final fontFamilyFallback = platform == TargetPlatform.linux ? linuxCjkFallback : null;
+
   final base = ThemeData(
     platform: platform,
     useMaterial3: true,
     brightness: brightness,
-    // Linux resolves UI text through fontconfig, which on a minimal desktop
-    // may have no CJK font at all; the bundled subtitle fonts (pubspec
-    // `fonts:`) cover it. Other platforms keep their native CJK fonts.
-    fontFamilyFallback: platform == TargetPlatform.linux ? const ['Go Noto Current', 'Go Noto Current Hangul'] : null,
+    fontFamilyFallback: fontFamilyFallback,
     colorScheme: ColorScheme(
       brightness: brightness,
       // Accent: everything Material derives from primary (switches, sliders,
@@ -317,14 +371,11 @@ ThemeData _buildMonoTheme(MonoPalette c, {required TargetPlatform platform}) {
       foregroundColor: c.text,
       titleTextStyle: TextStyle(color: c.text, fontSize: 18, fontWeight: .w700, letterSpacing: -0.2),
     ),
-    textTheme: Typography.englishLike2021
-        .apply(bodyColor: c.text, displayColor: c.text)
-        .copyWith(
-          displayLarge: const TextStyle(fontWeight: .w700, letterSpacing: -0.5),
-          titleMedium: const TextStyle(fontWeight: .w600),
-          bodyMedium: TextStyle(color: c.text),
-          bodySmall: TextStyle(color: c.textMuted),
-        ),
+    textTheme: _readingTextTheme(
+      Typography.englishLike2021.apply(bodyColor: c.text, displayColor: c.text),
+      c,
+      fontFamilyFallback: fontFamilyFallback,
+    ),
     cardTheme: CardThemeData(
       color: c.surface,
       elevation: 0,

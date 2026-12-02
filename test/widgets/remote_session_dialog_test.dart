@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -73,6 +74,36 @@ void main() {
     await _pressDpadKey(tester, LogicalKeyboardKey.select, PhysicalKeyboardKey.select);
     await tester.pumpAndSettle();
 
+    expect(find.byType(RemoteSessionDialog), findsNothing);
+  });
+
+  testWidgets('Minimize puts the app window away instead of only closing the panel', (tester) async {
+    // The button used to be a bare Navigator.pop(), so tapping it looked dead:
+    // the panel vanished and the window stayed exactly where it was. It must
+    // reach the window manager.
+    final calls = <String>[];
+    const channel = MethodChannel('window_manager');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+
+    final provider = _FakeCompanionRemoteProvider();
+    addTearDown(provider.dispose);
+
+    await _pumpDialogLauncher(tester, provider);
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(t.companionRemote.session.minimize));
+    await tester.pumpAndSettle();
+
+    // No window to minimise off desktop, so the panel closing is the whole
+    // contract there — which the first test already covers.
+    if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      expect(calls, contains('minimize'));
+    }
     expect(find.byType(RemoteSessionDialog), findsNothing);
   });
 }

@@ -277,7 +277,13 @@ class MediaCard extends StatefulWidget {
   /// Inset between a captioned grid card's cell and its artwork.
   static const EdgeInsets gridCardPadding = EdgeInsets.fromLTRB(3, 3, 3, 1);
 
-  static const TextStyle _gridTitleStyle = TextStyle(fontWeight: .w600, fontSize: 13, height: 1.1);
+  /// Grid card title.
+  ///
+  /// The line height is deliberately not the 1.1 the poster grid used to
+  /// carry: these titles are read in Chinese, where every glyph fills the
+  /// em box and consecutive lines at 1.1 touch. 1.25 keeps a visible gap
+  /// without costing a second text line's worth of band height.
+  static const TextStyle _gridTitleStyle = TextStyle(fontWeight: .w600, fontSize: 13, height: 1.25);
 
   /// Height a captioned grid card spends outside its artwork: the vertical
   /// [gridCardPadding], the poster→title gap, and one title plus one caption
@@ -934,7 +940,7 @@ class _MediaCardList extends StatelessWidget {
                     if (enableDetailLinks && item is MediaItem && _hasClickableTitle(item as MediaItem))
                       _ClickableText(
                         text: (item as MediaItem).displayTitle,
-                        style: TextStyle(fontWeight: .w600, fontSize: _titleFontSize, height: 1.2),
+                        style: TextStyle(fontWeight: .w600, fontSize: _titleFontSize, height: 1.3),
                         onTap: () => _navigateToFocusedDetail(context, item as MediaItem, isOffline: isOffline),
                       )
                     else
@@ -943,7 +949,7 @@ class _MediaCardList extends StatelessWidget {
                           _displayTitle(),
                           maxLines: 2,
                           overflow: .ellipsis,
-                          style: TextStyle(fontWeight: .w600, fontSize: _titleFontSize, height: 1.2),
+                          style: TextStyle(fontWeight: .w600, fontSize: _titleFontSize, height: 1.3),
                         ),
                       ),
                     const SizedBox(height: 4),
@@ -1208,8 +1214,15 @@ Widget _buildPosterImage(
 class _MediaCardHelpers {
   /// The caption's metrics without its color, so grid geometry can measure it
   /// without depending on the theme's color tokens.
+  ///
+  /// The line height stays at 1.1 and the size at 11 on purpose: the grid
+  /// reserves this line inside every cell (`gridCaptionBandHeight`), and any
+  /// change here has to round identically to the laid-out text or every poster
+  /// in the grid gains or loses a pixel of height and gets cropped (#2830).
+  /// Legibility is bought with tracking instead — width only, so the reserved
+  /// band is untouched.
   static TextStyle? _captionMetricsStyle(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11, height: 1.1);
+      Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11, height: 1.1, letterSpacing: 0.15);
 
   static TextStyle? _captionStyle(BuildContext context) =>
       _captionMetricsStyle(context)?.copyWith(color: tokens(context).textMuted);
