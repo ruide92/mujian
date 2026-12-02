@@ -31,6 +31,13 @@ void main() {
     expect(hub.items.single.title, 'Unwatched');
   });
 
+  test('resumable items stay in Continue Watching, not in history', () {
+    final inProgress = testMediaItem(id: 'resume', title: 'Resume me', lastViewedAt: 5000, viewOffsetMs: 1800000);
+
+    expect(build([inProgress]), isNull);
+    expect(build([inProgress, older])!.items.map((item) => item.title).toList(), ['Older']);
+  });
+
   test('the same item is not listed twice, newest timestamp wins', () {
     final earlierCopy = testMediaItem(id: 'newer', title: 'Stale copy', lastViewedAt: 2000);
     final hub = build([newer, earlierCopy])!;

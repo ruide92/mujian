@@ -15,6 +15,10 @@ const int homeWatchHistoryLimit = 24;
 /// Nothing is fetched here: a history row that needed a round trip per item
 /// would be the slowest thing on the first screen. Items the current rows do
 /// not carry simply are not in the shelf yet.
+///
+/// An item with a non-zero resume offset is still Continue Watching, not
+/// history. Putting it in both rows is what made the desktop home look like
+/// it had duplicated itself.
 MediaHub? buildWatchHistoryHub(
   Iterable<MediaItem> candidates, {
   required String title,
@@ -23,6 +27,9 @@ MediaHub? buildWatchHistoryHub(
   final byKey = <String, ({int playedAt, MediaItem item})>{};
 
   for (final item in candidates) {
+    // In-progress items belong to the Continue Watching row and the hero.
+    if ((item.viewOffsetMs ?? 0) > 0) continue;
+
     final localAt =
         localPlayedAtMs[item.globalKey] ??
         (item.seriesGlobalKey == null ? null : localPlayedAtMs[item.seriesGlobalKey]);

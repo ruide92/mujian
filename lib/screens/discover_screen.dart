@@ -1100,26 +1100,16 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       onPressed: _openSessions,
                     ),
                   ),
-                  // Category editing — an icon alone read as "view options",
-                  // so wide windows get the words. The sheet needs the rows,
-                  // and this is the only screen that has them without
-                  // re-asking every server.
+                  // Row/category editing. Keep the same icon-only chrome as
+                  // the surrounding toolbar buttons; the name lives in the
+                  // tooltip and on the settings page, not as a lone label.
                   FocusableAction(
                     onPressed: _openHomeRows,
-                    child: MediaQuery.sizeOf(context).width >= 720
-                        ? Tooltip(
-                            message: t.settings.homeRows,
-                            child: TextButton.icon(
-                              icon: const AppIcon(Symbols.view_stream_rounded, size: 18),
-                              label: Text(t.settings.homeCategories),
-                              onPressed: _openHomeRows,
-                            ),
-                          )
-                        : IconButton(
-                            icon: const AppIcon(Symbols.view_stream_rounded),
-                            tooltip: t.settings.homeCategories,
-                            onPressed: _openHomeRows,
-                          ),
+                    child: IconButton(
+                      icon: const AppIcon(Symbols.view_stream_rounded),
+                      tooltip: t.settings.homeCategories,
+                      onPressed: _openHomeRows,
+                    ),
                   ),
                   // Server Tasks — Plex-only (`/activities` API has no
                   // Jellyfin equivalent), hide the button entirely on
