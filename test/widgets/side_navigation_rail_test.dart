@@ -13,6 +13,9 @@ import 'package:plezy/media/media_kind.dart';
 import 'package:plezy/media/media_library.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/media/server_capabilities.dart';
+import 'package:plezy/profiles/active_profile_provider.dart';
+import 'package:plezy/profiles/profile.dart';
+import 'package:plezy/profiles/profile_avatar.dart';
 import 'package:plezy/navigation/navigation_tabs.dart';
 import 'package:plezy/providers/catalog_sources_provider.dart';
 import 'package:plezy/providers/hidden_libraries_provider.dart';
@@ -20,7 +23,6 @@ import 'package:plezy/providers/libraries_provider.dart';
 import 'package:plezy/providers/multi_server_provider.dart';
 import 'package:plezy/services/multi_server_manager.dart';
 import 'package:plezy/services/settings_service.dart';
-import 'package:plezy/theme/mono_tokens.dart';
 import 'package:plezy/utils/platform_detector.dart';
 import 'package:plezy/widgets/app_icon.dart';
 import 'package:plezy/widgets/side_navigation_rail.dart';
@@ -103,6 +105,29 @@ Finder _librariesChevron(IconData icon) {
   return find.descendant(of: find.widgetWithText(NavigationRailItem, 'Libraries'), matching: find.byIcon(icon));
 }
 
+/// Just enough of [ActiveProfileProvider] for the account row: who is active
+/// and how many other profiles exist.
+class _FakeProfiles extends Fake implements ActiveProfileProvider {
+  _FakeProfiles({required this.active, required this.others});
+
+  @override
+  final Profile? active;
+
+  final int others;
+
+  @override
+  List<Profile> get profiles => [?active, for (var i = 0; i < others; i++) active!];
+
+  @override
+  String? avatarUrlFor(String profileId) => null;
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
+}
+
 Future<void> _pumpBasicRail(
   WidgetTester tester, {
   GlobalKey<SideNavigationRailState>? sideNavKey,
@@ -114,6 +139,7 @@ Future<void> _pumpBasicRail(
   double? height,
   CatalogSourcesProvider? catalogSources,
   ValueChanged<bool>? onFloatingPanelChanged,
+  ActiveProfileProvider? profile,
 }) async {
   await SettingsService.getInstance();
 
@@ -150,6 +176,7 @@ Future<void> _pumpBasicRail(
           ChangeNotifierProvider<HiddenLibrariesProvider>.value(value: hiddenLibrariesProvider),
           ChangeNotifierProvider<MultiServerProvider>.value(value: multiServerProvider),
           if (catalogSources != null) ChangeNotifierProvider<CatalogSourcesProvider>.value(value: catalogSources),
+          if (profile != null) ChangeNotifierProvider<ActiveProfileProvider>.value(value: profile),
         ],
         child: MaterialApp(
           theme: ThemeData(extensions: const [testMonoTokens]),
@@ -243,7 +270,7 @@ void main() {
     expect(_railSurfaceOpacity(tester).opacity, 1.0);
   });
 
-  testWidgets('closed desktop rail shows icon-only pill destinations', (tester) async {
+  testWidgets('closed desktop rail shows icon-only block destinations', (tester) async {
     await _pumpBasicRail(tester);
 
     // Collapsed destinations are icon-only; labels appear only expanded.
@@ -255,8 +282,10 @@ void main() {
       tester.getSize(pillFinder),
       const Size(NavigationRailItem.collapsedIndicatorWidth, NavigationRailItem.collapsedIndicatorHeight),
     );
-    // Home is the selected tab: the pill carries the active indicator tint.
-    expect(_railItemDecoration(tester, homeItem)?.color, testMonoTokens.text.withValues(alpha: 0.1));
+    // Home is the selected tab: the block carries the active indicator tint and
+    // the selection bar that keeps the position while collapsed.
+    expect(_railItemDecoration(tester, homeItem)?.color, testMonoTokens.text.withValues(alpha: 0.09));
+    expect(_railItemDecoration(tester, homeItem)?.borderRadius, BorderRadius.circular(NavigationRailItem.itemRadius));
 
     // Pill (and its icon) are centered in the rail.
     final rail = find.descendant(of: find.byType(SideNavigationRail), matching: find.byType(AnimatedContainer)).first;
@@ -266,13 +295,49 @@ void main() {
     );
   });
 
-  testWidgets('expanded rail destination uses a full-width stadium indicator', (tester) async {
+  testWidgets('expanded rail destination uses a full-width rounded indicator', (tester) async {
     await _pumpBasicRail(tester, alwaysExpanded: true);
 
     final homeItem = find.byType(NavigationRailItem).first;
     final indicator = find.descendant(of: homeItem, matching: find.byType(Container)).first;
     expect(tester.getSize(indicator), const Size(SideNavigationRailState.expandedWidth - 24, 48));
-    expect(_railItemDecoration(tester, homeItem)?.borderRadius, BorderRadius.circular(MonoTokens.radiusFull));
+    expect(_railItemDecoration(tester, homeItem)?.borderRadius, BorderRadius.circular(NavigationRailItem.itemRadius));
+    // A selected first-level row wears a 3px bar on its leading edge.
+    final bar = find
+        .descendant(of: homeItem, matching: find.byType(Container))
+        .evaluate()
+        .where((element) => tester.getSize(find.byWidget(element.widget)).width == 3)
+        .first
+        .widget;
+    final barLeft = tester.getTopLeft(find.byWidget(bar)).dx;
+    expect(barLeft, tester.getTopLeft(indicator).dx);
+  });
+
+  testWidgets('the active profile closes the rail as an account row', (tester) async {
+    final profile = _FakeProfiles(
+      active: LocalProfile(id: 'local-1', displayName: '小雅', createdAt: DateTime(2026, 1, 1)),
+      others: 1,
+    );
+    await _pumpBasicRail(tester, alwaysExpanded: true, profile: profile);
+
+    // Expanded: picture, the profile's name, and a chevron because another
+    // profile exists to switch to.
+    final row = find.byType(NavigationRailItem).last;
+    expect(find.descendant(of: row, matching: find.text('小雅')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byType(ProfileAvatar)), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byIcon(Symbols.expand_more_rounded)), findsOneWidget);
+    // An account row is never a destination: no selection tint.
+    expect(_railItemDecoration(tester, row)?.color, anyOf(isNull, equals(Colors.transparent)));
+
+    // It is the last stop of the rail's D-pad order.
+    final rail = tester.state<SideNavigationRailState>(find.byType(SideNavigationRail));
+    expect(rail.debugFocusOrder.last, 'profile');
+  });
+
+  testWidgets('no active profile means no account row', (tester) async {
+    await _pumpBasicRail(tester, alwaysExpanded: true);
+    final rail = tester.state<SideNavigationRailState>(find.byType(SideNavigationRail));
+    expect(rail.debugFocusOrder, isNot(contains('profile')));
   });
 
   testWidgets('expanded TV rail keeps a transparent surface', (tester) async {
@@ -326,7 +391,7 @@ void main() {
     await _pumpBasicRail(tester, alwaysExpanded: true);
 
     final selectedItem = find.byType(NavigationRailItem).first;
-    expect(_railItemDecoration(tester, selectedItem)?.color, testMonoTokens.text.withValues(alpha: 0.1));
+    expect(_railItemDecoration(tester, selectedItem)?.color, testMonoTokens.text.withValues(alpha: 0.09));
   });
 
   testWidgets('D-pad sidebar focus hides selected item background after focus moves', (tester) async {

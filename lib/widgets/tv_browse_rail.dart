@@ -150,7 +150,10 @@ class TvBrowseRailLayout {
     required double itemGap,
   }) {
     final f = LibraryDensity.factor(density);
-    final minWidth = (useWideLayout ? 200 : 130) * scale;
+    // The floor guards the card *plus one gutter*: the unit the eye reads.
+    // Flooding the card alone let a wide setting (spacious is 32) pin the two
+    // lowest densities onto the same width on a 960 canvas.
+    final minWidth = ((useWideLayout ? 200 : 130) * scale - itemGap).clamp(0.0, double.infinity);
     final maxWidth = (useWideLayout ? 420 : 250) * scale;
     final targetCards = useWideLayout ? 4.2 - (f * 1.4) : 7.0 - (f * 2.0);
     final usableWidth = (availableWidth - horizontalPadding).clamp(1.0, double.infinity).toDouble();

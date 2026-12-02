@@ -2418,7 +2418,8 @@ void main() {
           theme: monoTheme(MonoPalette.dark),
           home: Scaffold(
             body: SizedBox(
-              width: 1060,
+              // The viewport minus the docked rail it sits beside.
+              width: 1280 - SideNavigationRailState.expandedWidth,
               height: 720,
               child: TvBrowseRail(
                 focusMemory: focusMemory,

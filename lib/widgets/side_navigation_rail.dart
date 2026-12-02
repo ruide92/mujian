@@ -32,7 +32,12 @@ import '../providers/multi_server_provider.dart';
 import '../services/fullscreen_state_manager.dart';
 import '../theme/mono_tokens.dart';
 import '../widgets/backend_badge.dart';
+import 'brand_mark.dart';
 import '../i18n/strings.g.dart';
+import '../profiles/active_profile_provider.dart';
+import '../profiles/profile.dart';
+import '../profiles/profile_avatar.dart';
+import '../screens/profile/profile_switch_screen.dart';
 
 enum _LibraryNavSection { visible, hidden }
 
@@ -72,16 +77,21 @@ KeyEventResult _handleRailItemKey(KeyEvent event, {required VoidCallback onSelec
 
 /// Reusable navigation rail item widget that handles focus, selection, and interaction.
 ///
-/// Renders the two M3 Expressive destination layouts and morphs between them:
-/// collapsed is an icon-only 56x32 pill indicator centered in the strip
-/// (announced via [collapsedLabel]); expanded is a full-width stadium row
-/// with leading icon and [label]. Items that never render collapsed
+/// Renders the two destination layouts and morphs between them: collapsed is
+/// an icon-only 40x36 rounded block centered in the strip (announced via
+/// [collapsedLabel]); expanded is a full-width rounded row with leading icon
+/// and [label]. A selected first-level row shows a 3px bar on its left edge;
+/// a [subItem] shows a short dash instead. Items that never render collapsed
 /// (library rows) leave [collapsedLabel] null and always use the expanded
 /// layout.
 class NavigationRailItem extends StatelessWidget {
-  /// M3E collapsed-rail active indicator geometry.
-  static const double collapsedIndicatorWidth = 56;
-  static const double collapsedIndicatorHeight = 32;
+  /// Corner radius shared by the collapsed indicator and the expanded row.
+  static const double itemRadius = 6;
+
+  /// Collapsed-rail active indicator geometry: keeps the selection bar, so a
+  /// collapsed rail never loses which destination is active.
+  static const double collapsedIndicatorWidth = 40;
+  static const double collapsedIndicatorHeight = 36;
 
   /// Fixed collapsed item height so the collapse morph interpolates between
   /// known extents (32px pill + breathing room).
@@ -132,6 +142,16 @@ class NavigationRailItem extends StatelessWidget {
   final double expandedHeight;
   final bool suppressSelectedBackground;
 
+  /// Second-level row (a library under the Libraries header): no icon, an
+  /// indented label and a short white dash as its selection mark instead of
+  /// the block highlight and bar used by first-level destinations.
+  final bool subItem;
+
+  /// Whether a selected row draws the bar on its left edge. Off for rows that
+  /// are "selected" only as the owner of a deeper selection (the Libraries
+  /// header while one of its libraries is active).
+  final bool selectionBar;
+
   /// Background tint while keyboard-focused, and its stronger variant used
   /// when the item also shows its selected background.
   final double focusAlpha;
@@ -161,6 +181,8 @@ class NavigationRailItem extends StatelessWidget {
     this.expandedContentWidth = SideNavigationRailState.expandedWidth - 24,
     this.expandedHeight = 48,
     this.suppressSelectedBackground = false,
+    this.subItem = false,
+    this.selectionBar = true,
     this.focusAlpha = 0.12,
     this.selectedFocusAlpha = 0.15,
     this.onNavigateRight,
@@ -169,9 +191,9 @@ class NavigationRailItem extends StatelessWidget {
   Color? _indicatorColorForLayout(MonoTokens t, {required bool focused, required bool collapsedLayout}) {
     // The collapsed TV rail is a transparent overlay strip; a persistent
     // active pill over artwork is noise there, so it shows focus only.
-    final showSelected = isSelected && !suppressSelectedBackground && !(collapsedLayout && PlatformDetector.isTV());
+    final showSelected = isSelected && !subItem && !suppressSelectedBackground && !(collapsedLayout && PlatformDetector.isTV());
     if (focused) return t.text.withValues(alpha: showSelected ? selectedFocusAlpha : focusAlpha);
-    if (showSelected) return t.text.withValues(alpha: 0.1);
+    if (showSelected) return t.text.withValues(alpha: 0.09);
     return null;
   }
 
@@ -180,6 +202,25 @@ class NavigationRailItem extends StatelessWidget {
       _indicatorColorForLayout(t, focused: focused, collapsedLayout: true),
       _indicatorColorForLayout(t, focused: focused, collapsedLayout: false),
       expansion,
+    );
+  }
+
+  /// The 3px bar on the leading edge of a selected first-level row.
+  Widget _selectionBar(Widget child, MonoTokens t) {
+    if (!isSelected || !selectionBar || subItem || PlatformDetector.isTV()) return child;
+    return Stack(
+      children: [
+        child,
+        Positioned(
+          left: 0,
+          top: 9,
+          bottom: 9,
+          child: Container(
+            width: 3,
+            decoration: BoxDecoration(color: t.text, borderRadius: BorderRadius.circular(2)),
+          ),
+        ),
+      ],
     );
   }
 
@@ -211,9 +252,9 @@ class NavigationRailItem extends StatelessWidget {
             alignment: .center,
             decoration: BoxDecoration(
               color: _indicatorColor(t, focused: focused, expansion: 0),
-              borderRadius: BorderRadius.circular(MonoTokens.radiusFull),
+              borderRadius: BorderRadius.circular(itemRadius),
             ),
-            child: _leadingIcon(t),
+            child: _selectionBar(_leadingIcon(t), t),
           ),
         ),
       ),
@@ -257,7 +298,15 @@ class NavigationRailItem extends StatelessWidget {
   }) {
     return Row(
       children: [
-        if (showLeading) _leadingIcon(t) else SizedBox(width: iconSize, height: iconSize),
+        if (subItem) ...[
+          const SizedBox(width: 22),
+          // A dash, not a block: the row keeps its place when the selection
+          // moves on, and reads as a second level under the Libraries header.
+          Container(width: 5, height: 1, color: isSelected ? t.text : const Color(0x00000000)),
+        ] else if (showLeading)
+          _leadingIcon(t)
+        else
+          SizedBox(width: iconSize, height: iconSize),
         const SizedBox(width: 11),
         Expanded(child: _labelAtOpacity(context, labelOpacity)),
         ?_trailingAtOpacity(labelOpacity),
@@ -269,12 +318,19 @@ class NavigationRailItem extends StatelessWidget {
     return Container(
       constraints: fixedHeight ? null : BoxConstraints(minHeight: expandedHeight),
       alignment: .centerLeft,
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: fixedHeight ? 0 : 8),
       decoration: BoxDecoration(
         color: _indicatorColor(t, focused: focused, expansion: 1),
-        borderRadius: BorderRadius.circular(MonoTokens.radiusFull),
+        borderRadius: BorderRadius.circular(itemRadius),
       ),
-      child: _buildExpandedContent(context, t, labelOpacity: 1, showLeading: true),
+      // Padding sits inside the selection bar so the 3px bar hugs the row's
+      // left edge instead of being pushed in by the horizontal inset.
+      child: _selectionBar(
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: fixedHeight ? 0 : 8),
+          child: _buildExpandedContent(context, t, labelOpacity: 1, showLeading: true),
+        ),
+        t,
+      ),
     );
   }
 
@@ -312,8 +368,9 @@ class NavigationRailItem extends StatelessWidget {
               height: lerpDouble(collapsedIndicatorHeight, expandedHeight, expansion),
               decoration: BoxDecoration(
                 color: _indicatorColor(t, focused: focused, expansion: expansion),
-                borderRadius: BorderRadius.circular(MonoTokens.radiusFull),
+                borderRadius: BorderRadius.circular(itemRadius),
               ),
+              child: _selectionBar(const SizedBox.shrink(), t),
             ),
           ),
           Positioned(
@@ -371,7 +428,7 @@ class NavigationRailItem extends StatelessWidget {
             child: InkWell(
               canRequestFocus: false,
               onTap: onTap,
-              borderRadius: BorderRadius.circular(MonoTokens.radiusFull),
+              borderRadius: BorderRadius.circular(itemRadius),
               child: UnconstrainedBox(
                 alignment: .centerLeft,
                 constrainedAxis: Axis.vertical,
@@ -437,9 +494,9 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
   bool _isTouchExpanded = false;
   bool _lastReportedFloatingPanel = false;
   Timer? _collapseTimer;
-  static const double collapsedWidth = 80.0;
+  static const double collapsedWidth = 64.0;
   static const double tvCollapsedWidth = 48.0;
-  static const double expandedWidth = 220.0;
+  static const double expandedWidth = 236.0;
   static const double _horizontalPadding = 12.0;
   static const double _collapsedHorizontalPadding = 4.0;
   static const double _itemGap = 4.0;
@@ -475,6 +532,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
   static const _kSettings = 'settings';
   static const _kReconnect = 'reconnect';
   static const _kFullscreen = 'fullscreen';
+  static const _kProfile = 'profile';
   static const _kHiddenLibraries = 'hiddenLibraries';
   static const _kServerHeaderPrefix = 'serverHeader';
   static const _kLibraryItemPrefix = 'library';
@@ -677,6 +735,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     required bool hasLiveTv,
     required bool hasNowPlaying,
     required bool hasExplore,
+    required bool hasProfile,
   }) {
     return {
       _kHome,
@@ -689,6 +748,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
       _kReconnect,
       if (hasHiddenLibraries) _kHiddenLibraries,
       if (_showFullscreenToggle) _kFullscreen,
+      if (hasProfile) _kProfile,
       if (hasLiveTv) 'liveTv',
       ..._focusKeysForLibraryRows(visibleRows),
       if (_hiddenLibrariesExpanded) ..._focusKeysForLibraryRows(hiddenRows),
@@ -759,6 +819,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     required bool hasNowPlaying,
     required bool hasExplore,
     required bool isCollapsed,
+    required bool hasProfile,
   }) {
     return [
       if (widget.isOfflineMode && widget.onReconnect != null) _kReconnect,
@@ -783,8 +844,14 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
       if (_showDownloads) _kDownloads,
       _kSettings,
       if (_showFullscreenToggle) _kFullscreen,
+      if (hasProfile) _kProfile,
     ];
   }
+
+  /// The D-pad order the rail last rendered, for tests.
+  @visibleForTesting
+  List<String> get debugFocusOrder => _lastFocusOrder;
+  List<String> _lastFocusOrder = const [];
 
   void _debugAssertUniqueFocusOrder(List<String> focusOrder) {
     assert(() {
@@ -890,6 +957,11 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     // mini-player for that.
     final musicService = context.watch<MusicPlaybackService?>();
     final nowPlayingTrack = widget.isOfflineMode || !PlatformDetector.isTV() ? null : musicService?.currentTrack;
+    // Nullable watch: rail tests and hosts without the profile session scope
+    // simply never show the account row. TV keeps its own top-bar menu.
+    final activeProfile = widget.isOfflineMode || PlatformDetector.isTV()
+        ? null
+        : context.watch<ActiveProfileProvider?>()?.active;
 
     // Listen to fullscreen + the groupLibrariesByServer / showExploreTab
     // settings so the rail rebuilds when they are toggled in Appearance, and to
@@ -927,6 +999,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
             hasLiveTv: hasLiveTv,
             hasNowPlaying: nowPlayingTrack != null,
             hasExplore: hasExplore,
+            hasProfile: activeProfile != null,
           ),
         );
         final focusOrder = _buildFocusOrder(
@@ -936,9 +1009,11 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
           hasLiveTv: hasLiveTv,
           hasNowPlaying: nowPlayingTrack != null,
           hasExplore: hasExplore,
+          hasProfile: activeProfile != null,
           isCollapsed: isCollapsed,
         );
         _debugAssertUniqueFocusOrder(focusOrder);
+        _lastFocusOrder = focusOrder;
         return TapRegion(
           onTapOutside: (_) {
             if (_isTouchExpanded) {
@@ -979,15 +1054,13 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
                           curve: expandCurve,
                           decoration: BoxDecoration(
                             color: t.surface,
-                            // Open rails read as an M3E panel: rounded
-                            // trailing corners, extra-rounded plus an edge
-                            // shadow while floating over content (modal)
-                            // instead of pushing it.
-                            borderRadius: isCollapsed
-                                ? BorderRadius.zero
-                                : BorderRadius.horizontal(
-                                    right: Radius.circular(_isFloatingPanel ? overlayCornerRadius : t.radiusLg),
-                                  ),
+                            // A docked rail is a flat strip with a hairline on
+                            // its right edge; only the floating hover panel
+                            // rounds its trailing corners.
+                            borderRadius: BorderRadius.horizontal(
+                              right: Radius.circular(_isFloatingPanel ? overlayCornerRadius : 0),
+                            ),
+                            border: _isFloatingPanel ? null : Border(right: BorderSide(color: t.outline)),
                             boxShadow: _isFloatingPanel
                                 ? [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 24)]
                                 : const [],
@@ -1013,6 +1086,10 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
                                   padding: EdgeInsets.zero,
                                   clipBehavior: Clip.hardEdge,
                                   children: [
+                                    if (!PlatformDetector.isTV()) ...[
+                                      _buildBrandHeader(isCollapsed: isCollapsed),
+                                      const SizedBox(height: 6),
+                                    ],
                                     if (widget.isOfflineMode && widget.onReconnect != null) ...[
                                       _buildReconnectItem(isCollapsed: isCollapsed),
                                       const SizedBox(height: _itemGap),
@@ -1110,6 +1187,13 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
                                 curve: expandCurve,
                                 child: _buildFullscreenItem(isCollapsed: isCollapsed),
                               ),
+                            if (activeProfile != null)
+                              AnimatedPadding(
+                                padding: .fromLTRB(horizontalPadding, _showFullscreenToggle ? 0 : 12, horizontalPadding, 12),
+                                duration: expandDuration,
+                                curve: expandCurve,
+                                child: _buildProfileItem(activeProfile, isCollapsed: isCollapsed),
+                              ),
                           ],
                         ),
                       ),
@@ -1121,6 +1205,46 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
           ),
         );
       },
+    );
+  }
+
+  /// Brand row at the top of the rail: the mark, plus its name once expanded.
+  Widget _buildBrandHeader({required bool isCollapsed}) {
+    final t = tokens(context);
+    return SizedBox(
+      height: 36,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: isCollapsed ? 10 : 13),
+        child: Row(
+          children: [
+            const BrandMark(size: 28),
+            // The name is inserted the moment the rail starts growing, while
+            // it is still 64 wide: Expanded gives it only the leftover width
+            // and the clip absorbs the rest, so the Row never overflows.
+            if (!isCollapsed)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 11),
+                  child: ClipRect(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: expandDuration,
+                      curve: expandCurve,
+                      builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
+                      child: Text(
+                        '幕间',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.clip,
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: 1.7, color: t.text),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1258,6 +1382,36 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     );
   }
 
+  /// Account row at the bottom of the rail: the active profile's picture and
+  /// name. Selecting it opens the profile switcher, the same place the
+  /// home toolbar's avatar leads.
+  Widget _buildProfileItem(Profile profile, {required bool isCollapsed}) {
+    final t = tokens(context);
+    final avatarUrl = context.watch<ActiveProfileProvider?>()?.avatarUrlFor(profile.id);
+    final hasOthers = (context.watch<ActiveProfileProvider?>()?.profiles.length ?? 0) > 1;
+
+    return NavigationRailItem(
+      icon: Symbols.person_rounded,
+      iconWidget: SizedBox(width: 22, child: Center(child: ProfileAvatar(profile: profile, size: 22, showLockBadge: false, avatarUrl: avatarUrl))),
+      label: Text(
+        profile.displayName,
+        style: TextStyle(fontSize: 13, fontWeight: .w500, color: t.textMuted),
+        overflow: .ellipsis,
+        maxLines: 1,
+      ),
+      collapsedLabel: profile.displayName,
+      isSelected: false,
+      isCollapsed: isCollapsed,
+      selectionBar: false,
+      onTap: () => Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute(builder: (context) => const ProfileSwitchScreen()),
+      ),
+      focusNode: _focusTracker.get(_kProfile),
+      trailing: hasOthers ? AppIcon(Symbols.expand_more_rounded, fill: 1, size: 18, color: t.textMuted) : null,
+      onNavigateRight: widget.onNavigateToContent,
+    );
+  }
+
   Widget _buildLibrariesSection(
     List<_LibraryNavRow> visibleRows,
     List<_LibraryNavRow> hiddenRows,
@@ -1305,6 +1459,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
           focusNode: _focusTracker.get(_kLibraries),
           // A selected library owns the highlight; the header only shows it
           // for the bare Libraries tab.
+          selectionBar: false,
           suppressSelectedBackground: widget.isSidebarFocused || widget.selectedLibraryKey != null,
           focusAlpha: 0.08,
           selectedFocusAlpha: 0.1,
@@ -1403,8 +1558,8 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
       iconSize: 14,
       leading: backend == null ? null : BackendBadge(backend: backend, size: 14, color: t.textMuted),
       label: serverName,
-      labelStyle: TextStyle(fontSize: 11, fontWeight: .w600, letterSpacing: 0.4, color: t.textMuted),
-      verticalPadding: 6,
+      labelStyle: TextStyle(fontSize: 10.5, fontWeight: .w500, letterSpacing: 1.4, color: t.textMuted),
+      verticalPadding: 8,
       isExpanded: !_collapsedServerGroupKeys.contains(_serverGroupStateKey(section, serverId)),
       onToggle: () => _toggleServerCollapse(section, serverId),
       t: t,
@@ -1447,7 +1602,7 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     required dynamic t,
   }) {
     final focusNode = _focusTracker.get(focusKey);
-    final radius = BorderRadius.circular(MonoTokens.radiusFull);
+    final radius = BorderRadius.circular(NavigationRailItem.itemRadius);
     // Sub-section header at full rail width; the smaller type alone carries
     // the hierarchy, matching M3E expanded-rail sections.
     return ListenableBuilder(
@@ -1537,8 +1692,9 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
       onTap: () => widget.onLibrarySelected(library.globalKey),
       focusNode: focusNode,
       iconSize: 18,
-      expandedHeight: 40,
-      suppressSelectedBackground: widget.isSidebarFocused,
+      expandedHeight: 34,
+      subItem: true,
+      suppressSelectedBackground: true,
       onNavigateRight: widget.onNavigateToContent,
     );
   }
