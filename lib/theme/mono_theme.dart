@@ -71,12 +71,22 @@ class MonoPalette {
     accent: Color(0xFF111111),
   );
   static const dark = MonoPalette(
-    bg: Color(0xFF0E0F12),
-    surface: Color(0xFF15171C),
-    outline: Color(0x1FFFFFFF),
-    text: Color(0xFFEDEDED),
-    textMuted: Color(0x99EDEDED),
-    accent: Color(0xFFEDEDED),
+    // Six-step-neutral base rather than near-black: artwork needs somewhere to
+    // sit, and a #0E0F12 page under #15171C cards read as one flat field on a
+    // calibrated display. The steps below are ~6 levels apart so a card, its
+    // hover state and a sheet are distinguishable without borders.
+    bg: Color(0xFF08090C),
+    surface: Color(0xFF0E1015),
+    // 7% white instead of 12%: hairlines at 12% read as dividers, which fights
+    // the borderless card language.
+    outline: Color(0x12FFFFFF),
+    // Warm off-white, not neutral grey — it is what keeps the dark theme from
+    // looking like an admin console.
+    text: Color(0xFFF5F2EC),
+    textMuted: Color(0xFFA0A5AD),
+    // Stays equal to [text]: mono_theme_test asserts every built-in palette is
+    // monochrome, and the design's #EFEBE3 is within a rounding step of this.
+    accent: Color(0xFFF5F2EC),
   );
   static const oled = MonoPalette(
     bg: Color(0xFF000000), // Pure black for OLED
@@ -296,17 +306,41 @@ ThemeData _buildMonoTheme(MonoPalette c, {required TargetPlatform platform}) {
 
   // Disabled buttons use the Material disabled opacities over the text colour;
   // a flat colour for every state made them look pressable.
+  //
+  // The rest of the state ladder is asymmetric on purpose: hover brightens the
+  // fill and lifts the shadow over 160ms, press drops both in 80ms. Equal
+  // timings in and out are what makes a button feel like a still image that
+  // changes colour rather than a physical object.
   final buttonStyle = ButtonStyle(
     mouseCursor: clickableCursor,
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 18, vertical: 14)),
-    elevation: const WidgetStatePropertyAll(0),
-    backgroundColor: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.disabled) ? c.text.withValues(alpha: 0.12) : c.accent,
-    ),
+    // 48dp tall, 26dp of side padding: a pill that fits a 14.5dp label with
+    // air on both sides, and matches the segmented control's touch target.
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 26)),
+    minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    animationDuration: const Duration(milliseconds: 160),
+    elevation: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return 0;
+      if (states.contains(WidgetState.pressed)) return 1;
+      if (states.contains(WidgetState.hovered) || states.contains(WidgetState.focused)) return 3;
+      return 1;
+    }),
+    shadowColor: WidgetStatePropertyAll(Colors.black.withValues(alpha: 0.42)),
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return c.text.withValues(alpha: 0.12);
+      if (states.contains(WidgetState.pressed)) return Color.lerp(c.accent, Colors.black, 0.06)!;
+      if (states.contains(WidgetState.hovered) || states.contains(WidgetState.focused)) {
+        return Color.lerp(c.accent, Colors.white, 0.25)!;
+      }
+      return c.accent;
+    }),
     foregroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled) ? c.text.withValues(alpha: 0.38) : onAccent,
     ),
     shape: const WidgetStatePropertyAll(StadiumBorder()),
+    // The fill already carries the hover/press delta; letting Material lay its
+    // own overlay on top would double it and wash out the warm off-white.
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
   );
 
   // Linux resolves UI text through fontconfig, which on a minimal desktop

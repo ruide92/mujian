@@ -78,6 +78,9 @@ Future<ThemeProvider> _pumpEditor(WidgetTester tester, MonoPalette initial, {Siz
 }
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  // The phone layout builds rows lazily: a row scrolled out of the viewport
+  // is not in the tree, so bring it back before ensuring it is visible.
+  if (finder.evaluate().isEmpty) await _scrollTo(tester, finder);
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
@@ -156,8 +159,11 @@ void main() {
     await _enterHex(tester, '#777777');
     expect(find.text(onPage), findsOneWidget);
     expect(find.text(onCard), findsOneWidget);
-    // The colours the failing pairs are drawn from carry a marker.
+    // The colours the failing pairs are drawn from carry a marker. The rows
+    // are built lazily and the hex field has scrolled them away: bring each
+    // one back before looking for its marker.
     for (final slot in [MonoPaletteSlot.text, MonoPaletteSlot.bg, MonoPaletteSlot.surface]) {
+      await _scrollTo(tester, _slot(slot));
       expect(find.descendant(of: _slot(slot), matching: find.byIcon(Symbols.warning_rounded)), findsOneWidget);
     }
 

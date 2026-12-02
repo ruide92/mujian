@@ -173,7 +173,15 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   String? get _errorMessage => _discover.errorMessage == null ? null : t.errors.unableToLoad(context: t.discover.title);
 
   bool _switchingProfile = false;
-  final PageController _heroController = PageController();
+
+  /// Desktop hero: a page is the main poster's width. The posters tucked
+  /// under it on both sides sit in the neighbouring page slots, so clicking
+  /// one of them selects it instead of opening the main poster. Full width
+  /// everywhere else.
+  static const double _heroPeekFraction = 0.70;
+  late final PageController _heroController = PageController(
+    viewportFraction: PlatformDetector.isDesktopOS() ? _heroPeekFraction : 1.0,
+  );
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<int> _heroIndex = ValueNotifier<int>(0);
   Timer? _autoScrollTimer;
@@ -548,6 +556,28 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     MainScreenFocusScope.focusSidebarOf(context);
   }
 
+  /// One hub row. Kept as a named builder so the sliver list stays readable.
+  /// There is deliberately no paired/columnar variant: every comparable app
+  /// (Infuse, VidHub, Plex, Jellyfin, Netflix, Apple TV) stacks full-width rows.
+  Widget _buildHub(
+    MediaHub hub,
+    int index, {
+    required int rowsBeforeHubs,
+    required bool showServerName,
+  }) {
+    return HubSection(
+      key: index < _orderedHubKeys.length ? _orderedHubKeys[index] : null,
+      hub: hub,
+      focusMemory: _hubFocusMemory,
+      icon: hubIconFor(hub),
+      showServerName: showServerName,
+      onRefresh: _discover.updateItem,
+      onVerticalNavigation: (isUp) => _handleVerticalNavigation(index + rowsBeforeHubs, isUp),
+      onNavigateUp: (index == 0 && rowsBeforeHubs == 0) ? _focusTopBoundary : null,
+      onNavigateToSidebar: _navigateToSidebar,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -596,7 +626,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _applyPendingTvBrowseRailFocus();
 
     if ((isNewLoad || heroOutOfBounds) && _heroController.hasClients && _heroItems.isNotEmpty) {
-      _heroController.jumpToPage(0);
+      _heroController.jumpToPage(_pageFor(0));
     }
     // Focus hero when fresh content lands, but only if no modal route is on top
     if (isNewLoad && !PlatformDetector.isTV() && _heroItems.isNotEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
@@ -659,8 +689,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         }
       },
       onRight: () {
+        if (_heroItems.isEmpty) return;
         if (_heroIndex.value < _heroItems.length - 1) {
           _heroController.nextPage(duration: tokens(context).slow, curve: Curves.easeInOut);
+        } else {
+          // Wrap to the first slide instead of dead-ending on the last one.
+          _jumpToHeroPage(0);
         }
       },
       onSelect: () {
@@ -709,6 +743,20 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     }
   }
 
+  /// Jump straight to a hero page from its indicator dot.
+  ///
+  /// The hero auto-advances, so without this the only way back to the first
+  /// slide is to wait for the carousel to come around — which is exactly the
+  /// complaint that the big screen has no way to "go to the first one".
+  void _jumpToHeroPage(int index) {
+    if (!_heroController.hasClients || _heroItems.isEmpty) return;
+    final clamped = index.clamp(0, _heroItems.length - 1);
+    _heroController.animateToPage(_pageFor(clamped), duration: tokens(context).slow, curve: Curves.easeInOut);
+    // Restart the dwell timer so the page the user just chose is not advanced
+    // away a moment later.
+    _startAutoScroll();
+  }
+
   void _startAutoScroll() {
     _autoScrollTimer?.cancel();
     if (PlatformDetector.isTV()) return;
@@ -724,7 +772,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       if (_heroIndex.value >= _heroItems.length) _heroIndex.value = 0;
 
       final nextPage = (_heroIndex.value + 1) % _heroItems.length;
-      _heroController.animateToPage(nextPage, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+      _heroController.animateToPage(_pageFor(nextPage), duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
       // Wait for page transition to complete before resetting progress
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted && !_isAutoScrollPaused) {
@@ -1291,18 +1339,19 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   ),
 
                 // Recommendation Hubs (Trending, Top in Genre, etc.)
+                //
+                // One hub per row, full width. A two-column arrangement was
+                // tried here and reverted: every comparable app (Infuse, VidHub,
+                // Plex, Jellyfin, Netflix, Apple TV) stacks full-width rows, and
+                // pairing them cut each hub's carousel in half at an invisible
+                // internal boundary so the two rows read as one broken strip.
                 for (int i = 0; i < _hubs.length; i++)
                   SliverToBoxAdapter(
-                    child: HubSection(
-                      key: i < _orderedHubKeys.length ? _orderedHubKeys[i] : null,
-                      hub: _hubs[i],
-                      focusMemory: _hubFocusMemory,
-                      icon: hubIconFor(_hubs[i]),
+                    child: _buildHub(
+                      _hubs[i],
+                      i,
+                      rowsBeforeHubs: rowsBeforeHubs,
                       showServerName: showServerNameOnHubs || hubsSpanMultipleServers,
-                      onRefresh: _discover.updateItem,
-                      onVerticalNavigation: (isUp) => _handleVerticalNavigation(i + rowsBeforeHubs, isUp),
-                      onNavigateUp: (i == 0 && rowsBeforeHubs == 0) ? _focusTopBoundary : null,
-                      onNavigateToSidebar: _navigateToSidebar,
                     ),
                   ),
 
@@ -1469,6 +1518,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final viewportHeight = MediaQuery.sizeOf(context).height;
     final heroItems = _heroItems;
     final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    // Desktop: one big poster per page, the neighbours peeking at both edges.
+    final useDeck = useSideNav && !isTv;
     // Mobile keeps its fixed hero, except where that would swamp the screen.
     // A landscape phone is shorter than the hero itself: fill the viewport
     // and let the item compact. A short portrait viewport (iPhone Duo, compact
@@ -1476,7 +1527,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     final heroHeight = isTv
         ? viewportHeight * 0.82
         : useSideNav
-        ? viewportHeight * 0.75
+        // 75% of a 1080p window is 810dp, which pushes the first poster row
+        // entirely below the fold: nothing tells the user the page scrolls, and
+        // the window reads as one giant image. Comparable desktop apps keep a
+        // strip of the next row visible, so cap the hero and reserve room.
+        ? math.min(viewportHeight * 0.62, viewportHeight - 220)
         : isLandscape
         ? math.min(500 + statusBarHeight, viewportHeight)
         : math.min(500 + statusBarHeight, viewportHeight * 0.65);
@@ -1489,25 +1544,58 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned.fill(child: _buildHeroBackdrop(heroHeight)),
-              PageView.builder(
-                controller: _heroController,
-                itemCount: heroItems.length,
-                onPageChanged: (index) {
-                  if (index >= 0 && index < heroItems.length) {
-                    _heroIndex.value = index;
-                    _resetAutoScrollTimer();
-                  }
-                },
-                itemBuilder: (context, index) {
-                  return _buildHeroItem(heroItems[index], heroHeight);
-                },
-              ),
+              if (!useDeck) Positioned.fill(child: _buildHeroBackdrop(heroHeight)),
+              if (useDeck)
+                NotificationListener<ScrollEndNotification>(
+                  onNotification: (_) {
+                    _settleDeckMirror();
+                    return false;
+                  },
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: AnimatedBuilder(
+                            animation: _heroController,
+                            builder: (context, _) => _buildHeroDeckStage(heroHeight),
+                          ),
+                        ),
+                      ),
+                      PageView.builder(
+                        controller: _heroController,
+                        itemCount: heroItems.length + _deckMirrors,
+                        onPageChanged: _onHeroPageChanged,
+                        itemBuilder: (context, page) => _buildHeroDeckHitArea(page),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                // The controller pages narrower on a desktop OS; a window
+                // narrow enough to drop the sidebar keeps full-width text
+                // pages, so the viewport is widened back under a clip.
+                LayoutBuilder(
+                  builder: (context, constraints) => ClipRect(
+                    child: Center(
+                      child: SizedBox(
+                        width: constraints.maxWidth / _heroController.viewportFraction,
+                        height: heroHeight,
+                        child: PageView.builder(
+                          controller: _heroController,
+                          itemCount: heroItems.length,
+                          onPageChanged: _onHeroPageChanged,
+                          itemBuilder: (context, index) => _buildHeroItem(heroItems[index], heroHeight),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               // Page indicators with animated progress and pause/play button.
               // Hidden on TV only (issue #600: pointer-only control unreachable
               // via d-pad) — never gated on transient input mode, which back-key
               // events, BT keyboards, and gamepads can flip on phones/desktop.
-              if (!isTv)
+              // The desktop deck has no dots: its pause control sits in the corner.
+              if (!isTv && !useDeck)
                 Positioned(
                   bottom: 16,
                   left: -26,
@@ -1519,27 +1607,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     child: Row(
                       mainAxisAlignment: .center,
                       children: [
-                        // Pause/Play button
-                        ClickableCursor(
-                          child: GestureDetector(
-                            onTap: () {
-                              if (_isAutoScrollPaused) {
-                                _resumeAutoScroll();
-                              } else {
-                                _pauseAutoScroll();
-                              }
-                            },
-                            child: AppIcon(
-                              _isAutoScrollPaused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
-                              fill: 1,
-                              color: Theme.of(context).colorScheme.onSurface,
-                              size: 18,
-                              semanticLabel: _isAutoScrollPaused
-                                  ? t.accessibility.autoScrollPlay
-                                  : t.accessibility.autoScrollPause,
-                            ),
-                          ),
-                        ),
+                        _buildHeroPauseButton(),
                         const SizedBox(width: 8),
                         ValueListenableBuilder<int>(
                           valueListenable: _heroIndex,
@@ -1552,7 +1620,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                                 final isActive = heroIndex == index;
                                 final dotSize = _getDotSize(index, range.start, range.end);
 
-                                return isActive
+                                return GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => _jumpToHeroPage(index),
+                                  child: isActive
                                     ? ValueListenableBuilder<double>(
                                         valueListenable: _indicatorProgress,
                                         builder: (context, progress, child) {
@@ -1591,7 +1662,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                                           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
                                           borderRadius: BorderRadius.circular(dotSize / 2),
                                         ),
-                                      );
+                                      ),
+                                    );
                               }),
                             );
                           },
@@ -1600,11 +1672,230 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     ),
                   ),
                 ),
+              if (useDeck)
+                Positioned(right: 16, bottom: 12, child: _buildHeroPauseButton()),
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// Mirror pages the desktop deck pads around its titles: one before the
+  /// first and one after the last, so both edges always show a poster and the
+  /// ring keeps turning past either end. Zero everywhere else.
+  int get _deckMirrors {
+    if (_heroItems.length < 2) return 0;
+    if (PlatformDetector.isTV() || !PlatformDetector.shouldUseSideNavigation(context)) return 0;
+    return 2;
+  }
+
+  /// [itemIndex] wrapped into 0..[count], either way round the ring.
+  int _wrap(int itemIndex, int count) => ((itemIndex % count) + count) % count;
+
+  /// The PageView position that shows item [itemIndex].
+  int _pageFor(int itemIndex) => itemIndex + (_deckMirrors ~/ 2);
+
+  /// The item a deck page at [page] shows; negative on the leading mirror.
+  int _itemFor(int page) => page - (_deckMirrors ~/ 2);
+
+  /// Called when the deck comes to rest: a mirror page is swapped for the real
+  /// page it duplicates, in place, so the ring can keep turning that way.
+  void _settleDeckMirror() {
+    if (_deckMirrors == 0 || !mounted || !_heroController.hasClients) return;
+    final pageCount = _heroItems.length + _deckMirrors;
+    final page = _heroController.page;
+    if (page == null) return;
+    if (page < 0.5) {
+      _heroController.jumpToPage(pageCount - 2);
+    } else if (page > pageCount - 1.5) {
+      _heroController.jumpToPage(1);
+    }
+  }
+
+  void _onHeroPageChanged(int index) {
+    final heroItems = _heroItems;
+    if (heroItems.isEmpty) return;
+    _heroIndex.value = _wrap(_itemFor(index), heroItems.length);
+    _resetAutoScrollTimer();
+  }
+
+  Widget _buildHeroPauseButton() {
+    return ClickableCursor(
+      child: GestureDetector(
+        onTap: () {
+          if (_isAutoScrollPaused) {
+            _resumeAutoScroll();
+          } else {
+            _pauseAutoScroll();
+          }
+        },
+        child: AppIcon(
+          _isAutoScrollPaused ? Symbols.play_arrow_rounded : Symbols.pause_rounded,
+          fill: 1,
+          color: Theme.of(context).colorScheme.onSurface,
+          size: 18,
+          semanticLabel: _isAutoScrollPaused ? t.accessibility.autoScrollPlay : t.accessibility.autoScrollPause,
+        ),
+      ),
+    );
+  }
+
+  /// Painted content of one deck poster, built once and reused while the
+  /// stack moves. Only a card's position, scale and caption opacity change
+  /// from frame to frame; the artwork, scrims and text stay as they are.
+  final Map<(String, double, double, double, ThemeData), (Widget, Widget)> _deckCardParts = {};
+
+  (Widget, Widget) _deckCardPartsFor(MediaItem heroItem, double heroHeight, Size size) {
+    final theme = Theme.of(context);
+    if (_deckCardParts.length > 24) _deckCardParts.clear();
+    return _deckCardParts.putIfAbsent(
+      (heroItem.globalKey, heroHeight, size.width, size.height, theme),
+      () => _buildDeckCardParts(heroItem, heroHeight, size),
+    );
+  }
+
+  (Widget, Widget) _buildDeckCardParts(MediaItem heroItem, double heroHeight, Size size) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final art = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.6), blurRadius: 28)],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _buildBentoArtwork(context, heroItem, size),
+            // Legibility: dark from the copy's side, and a floor that blends
+            // the card into the page below it.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.62),
+                    Colors.black.withValues(alpha: 0.28),
+                    Colors.black.withValues(alpha: 0),
+                  ],
+                  stops: const [0, 0.5, 0.85],
+                ),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [colorScheme.surface.withValues(alpha: 0), colorScheme.surface],
+                  stops: const [0.55, 1.0],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    // Only the poster in the gate carries the title and buttons.
+    return (art, _buildHeroItem(heroItem, heroHeight));
+  }
+
+  /// The desktop hero, painted as a stack. The poster in the gate is on top
+  /// at full size; the ones to its left and right are smaller and tucked under
+  /// it, so they read as posters it is lying on. Positions follow the page
+  /// controller, so a drag or an advance slides the whole stack.
+  Widget _buildHeroDeckStage(double heroHeight) {
+    final heroItems = _heroItems;
+    if (heroItems.isEmpty) return const SizedBox.shrink();
+    var page = _pageFor(0).toDouble();
+    if (_heroController.hasClients) {
+      final live = _heroController.page;
+      if (live != null) page = live;
+    }
+    final base = page.floor();
+    // The four pages a drag can show. Order does not matter: every card is
+    // keyed by the item it shows, and the painter sorts by distance below.
+    final pages = [for (var k = base - 1; k <= base + 2; k++) k];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(constraints.maxWidth * _heroController.viewportFraction, constraints.maxHeight);
+        final cards = [
+          for (final k in pages) (k, heroItems[_wrap(_itemFor(k), heroItems.length)]),
+        ]..sort((a, b) => (b.$1 - page).abs().compareTo((a.$1 - page).abs()));
+        return Stack(
+          alignment: .center,
+          clipBehavior: .hardEdge,
+          children: [
+            for (final (k, item) in cards) _buildHeroDeckCard(item, heroHeight, k - page, size, key: _deckCardKey(heroItems.length, item, k)),
+          ],
+        );
+      },
+    );
+  }
+
+  /// One poster of the stack. [d] is its distance from the gate: 0 in it,
+  /// -1 and 1 tucked under on either side. It shrinks as it leaves the gate
+  /// and its centre slides out to the side position.
+  /// Cards are keyed by the item they show, so a card keeps its own artwork
+  /// while the stack reorders, and a mirror page takes over from the real page
+  /// it copies without a reload. With fewer than four titles the window of
+  /// pages can show one item twice, so those are keyed by page instead.
+  Key _deckCardKey(int count, MediaItem item, int page) =>
+      count >= 4 ? ValueKey<String>(item.globalKey) : ValueKey<String>('deck-page-$page');
+
+  Widget _buildHeroDeckCard(MediaItem heroItem, double heroHeight, double d, Size size, {required Key key}) {
+    const sideScale = 0.62;
+    final inGate = (1 - d.abs()).clamp(0.0, 1.0);
+    final scale = sideScale + ((1 - sideScale) * inGate);
+    final sideWidth = size.width * sideScale;
+    // Ten per cent of a side poster's width lies under the main one.
+    final reach = size.width / 2 + (sideWidth / 2) - (sideWidth * 0.10);
+    final (art, text) = _deckCardPartsFor(heroItem, heroHeight, size);
+    return Transform.translate(
+      key: key,
+      offset: Offset(d * reach, 0),
+      child: Transform.scale(
+        scale: scale,
+        child: SizedBox(
+          width: size.width,
+          height: size.height,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              art,
+              Opacity(opacity: inGate, child: text),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The invisible ground of one deck page. A click on the poster in the gate
+  /// plays it; a click on one of the posters tucked under brings it round.
+  Widget _buildHeroDeckHitArea(int page) {
+    return ClickableCursor(
+      child: GestureDetector(
+        behavior: .opaque,
+        onTap: () => _activateDeckPage(page),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+
+  void _activateDeckPage(int page) {
+    final heroItems = _heroItems;
+    if (heroItems.isEmpty) return;
+    final live = _heroController.hasClients ? _heroController.page : null;
+    final inGate = live != null && (live - page).abs() < 0.5;
+    if (inGate) {
+      navigateToMediaItem(context, heroItems[_wrap(_itemFor(page), heroItems.length)], playDirectly: true);
+      return;
+    }
+    _heroController.animateToPage(page, duration: tokens(context).slow, curve: Curves.easeInOut);
+    _startAutoScroll();
   }
 
   /// Artwork and scrim behind the hero pages. One shared layer instead of
@@ -1699,6 +1990,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         width: artSize.width,
         height: artSize.height,
         fallbackColor: fallbackColor,
+        // The hero is ~2.27:1 against a 1.78:1 backdrop, so cover has to drop
+        // ~11% off the top and bottom. Centre alignment splits that evenly and
+        // lands the cut straight through faces, which sit in the upper third
+        // of nearly every key art. Bias the crop window up so the top loses
+        // ~6% instead and the discard comes out of the floor.
+        alignment: const Alignment(0, -0.35),
       ),
     );
   }
@@ -1723,10 +2020,16 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         : compact
         ? 80.0
         : 120.0;
-    final heroTitleStyle = theme.textTheme.displaySmall?.copyWith(
+    final heroTitleStyle = withDisplaySerif(theme.textTheme.displaySmall)?.copyWith(
       color: colorScheme.onSurface,
       fontWeight: .bold,
-      fontSize: isTv ? 52 : null,
+      // 60 on desktop: the hero title is the one piece of type allowed to be
+      // poster-scale, and the serif needs that size before its stroke contrast
+      // is visible. Compact viewports would push it into the logo row, so they
+      // keep a smaller step.
+      fontSize: isTv ? 52 : (compact ? 40 : 60),
+      height: 1.06,
+      letterSpacing: isTv ? null : 1.8,
       shadows: [Shadow(color: colorScheme.surface.withValues(alpha: 0.8), blurRadius: 8)],
     );
 

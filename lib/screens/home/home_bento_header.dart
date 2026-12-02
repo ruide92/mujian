@@ -76,14 +76,14 @@ class HomeBentoHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(flex: 7, child: _buildFeature(context, visible.first)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 16),
                   Expanded(
                     flex: 3,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (var i = 1; i < visible.length; i++) ...[
-                          if (i > 1) const SizedBox(height: 12),
+                          if (i > 1) const SizedBox(height: 16),
                           Expanded(child: _buildTile(context, visible[i])),
                         ],
                         if (visible.length == 1) const Expanded(child: SizedBox.shrink()),
@@ -96,14 +96,14 @@ class HomeBentoHeader extends StatelessWidget {
           else ...[
             AspectRatio(aspectRatio: 16 / 10, child: _buildFeature(context, visible.first)),
             if (visible.length > 1) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               SizedBox(
                 height: 132,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var i = 1; i < visible.length; i++) ...[
-                      if (i > 1) const SizedBox(width: 12),
+                      if (i > 1) const SizedBox(width: 16),
                       Expanded(child: _buildTile(context, visible[i])),
                     ],
                   ],
@@ -204,7 +204,7 @@ class HomeBentoHeader extends StatelessWidget {
                       item.title ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                      style: withDisplaySerif(theme.textTheme.headlineSmall)?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
                         height: 1.15,
@@ -241,7 +241,10 @@ class HomeBentoHeader extends StatelessWidget {
   Widget _buildTile(BuildContext context, MediaItem item) {
     final theme = Theme.of(context);
     return _PressableCard(
-      radius: BorderRadius.circular(maybeTokens(context)?.radiusMd ?? 12),
+      // Same corner radius as the promoted feature card. A 20dp radius beside a
+      // 12dp one reads as two different component families sitting in the same
+      // block, which is what made the header look assembled rather than laid out.
+      radius: BorderRadius.circular(maybeTokens(context)?.radiusLg ?? 20),
       semanticLabel: item.displayTitle,
       // Tiles open the item rather than resuming it. The promoted card is the
       // play affordance; a third-of-a-column tile is too small a target to drop

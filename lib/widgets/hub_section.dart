@@ -57,6 +57,12 @@ class HubSection extends StatefulWidget {
   final bool isInContinueWatching;
   final bool usesContinueWatchingAction;
   final bool showServerName;
+
+  /// Shrinks the header title so it still fits on one line when the hub only
+  /// owns half of a wide window. Wrapping instead would make rows of unequal
+  /// title length start their cards at different heights, which reads as broken
+  /// alignment when two hubs sit side by side.
+  final bool compactHeader;
   final Future<List<MediaItem>> Function()? loadMoreItems;
 
   /// Provider-reported result count shown alongside the existing hub title.
@@ -109,6 +115,7 @@ class HubSection extends StatefulWidget {
     this.isInContinueWatching = false,
     bool? usesContinueWatchingAction,
     this.showServerName = false,
+    this.compactHeader = false,
     this.loadMoreItems,
     this.totalResults,
     this.onFocusedItemChanged,
@@ -495,9 +502,21 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
     final isKeyboardMode = InputModeTracker.isKeyboardMode(context);
     final isTv = PlatformDetector.isTV();
     final leadingPadding = _leadingPaddingFor(isTv);
-    final titleStyle = Theme.of(
-      context,
-    ).textTheme.titleLarge?.copyWith(fontSize: isTv ? 26 : null, fontWeight: isTv ? FontWeight.w700 : null);
+    final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
+      fontSize: isTv ? 26 : (widget.compactHeader ? 18 : null),
+      fontWeight: isTv ? FontWeight.w700 : null,
+    );
+
+    // A trailing "View all ›" instead of a leading decorative icon. The icon
+    // was a category guess from the hub title (and a sparkle for everything the
+    // keyword table did not recognise), so most rows opened with the same
+    // meaningless glyph and the row gave no hint that it was enterable. A
+    // trailing label says what the row does without competing with the title.
+    final viewAllStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.62),
+      fontWeight: FontWeight.w500,
+      fontSize: isTv ? 19 : null,
+    );
 
     return Padding(
       padding: .only(
@@ -531,10 +550,8 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                       ? const EdgeInsets.symmetric(vertical: 2)
                       : const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Row(
-                    mainAxisSize: .min,
+                    mainAxisSize: widget.inset ? MainAxisSize.min : MainAxisSize.max,
                     children: [
-                      AppIcon(widget.icon, fill: 1, size: isTv ? 28 : null),
-                      SizedBox(width: isTv ? 12 : 8),
                       Flexible(
                         child: Text(widget.hub.title, style: titleStyle, overflow: .ellipsis, maxLines: 1),
                       ),
@@ -566,8 +583,13 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                           ),
                         ),
                       ],
+                      // Pushes the trailing affordance to the row's right edge
+                      // on the full-width layout; inset rows stay hug-to-content.
+                      if (!widget.inset) const Spacer(),
                       if (widget.hub.more && !isKeyboardMode) ...[
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 8),
+                        Text(t.common.viewAll, style: viewAllStyle, maxLines: 1),
+                        const SizedBox(width: 2),
                         AppIcon(Symbols.chevron_right_rounded, fill: 1, size: isTv ? 26 : 20),
                       ],
                     ],

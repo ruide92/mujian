@@ -161,6 +161,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/licenses/SpatialAudioBridge.txt
+    - assets/licenses/OFL-MujianSerifSC.txt
     - assets/mujian.png
     - assets/mujian_adaptive_foreground.svg
     - assets/plex_chevron.svg
@@ -193,3 +194,10 @@ flutter:
     - family: Go Noto Current Hangul
       fonts:
         - asset: assets/go-noto-kurrent-hangul.ttf
+    # 片名专用衬线。Noto Serif SC 的衍生版本：静态化到 wght=600 + 子集到 GB2312，
+    # 3.3 MB（原可变字体 24 MB），改名以规避 OFL 保留字体名与 Noto 商标。
+    # 只用于大字号标题，正文/控件仍走无衬线；缺字由 fontFamilyFallback 接管。
+    - family: Mujian Serif SC
+      fonts:
+        - asset: assets/fonts/MujianSerifSC-SemiBold.ttf
+          weight: 600

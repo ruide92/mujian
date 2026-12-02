@@ -306,7 +306,9 @@ class _CollectionDetailScreenState extends BaseMediaListDetailScreen<CollectionD
       children: [
         Text(
           widget.collection.displayTitle,
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, fontSize: isTv ? 34 : null),
+          style: withDisplaySerif(
+            theme.textTheme.headlineSmall,
+          )?.copyWith(fontWeight: FontWeight.bold, fontSize: isTv ? 34 : null),
           textAlign: align,
         ),
         const SizedBox(height: 4),

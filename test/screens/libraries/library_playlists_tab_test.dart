@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/native.dart';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,12 +194,12 @@ void main() {
     // outside the artwork stays rendered.
     expect(find.text('Playlist 0'), findsOneWidget);
 
-    // Square grids keep their square gutter spacing even on TV full-card
-    // layout.
+    // Square grids floor their gutter at the square spacing even on TV
+    // full-card layout; the user's grid-spacing setting widens it on top.
     expect(
       tester.getTopLeft(find.byKey(const Key('playlist-1'))).dx -
           tester.getTopRight(find.byKey(const Key('playlist-0'))).dx,
-      GridLayoutConstants.squareGridSpacing,
+      math.max(GridLayoutConstants.squareGridSpacing, GridSpacing.normal.gridGap),
     );
   });
 }

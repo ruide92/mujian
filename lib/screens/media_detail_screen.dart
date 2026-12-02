@@ -1189,7 +1189,9 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     TextAlign? textAlign,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    final baseStyle = (Theme.of(context).textTheme.displaySmall ?? const TextStyle()).copyWith(
+    final baseStyle = withDisplaySerif(
+      Theme.of(context).textTheme.displaySmall ?? const TextStyle(),
+    )!.copyWith(
       color: color ?? colorScheme.onSurface,
       fontWeight: fontWeight,
       fontSize: fontSize,

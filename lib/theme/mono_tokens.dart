@@ -1,6 +1,31 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+/// Display serif, for titles that name a work: hero names, detail headers,
+/// and the captions on full-bleed artwork.
+///
+/// `Mujian Serif SC` is a Noto Serif SC derivative instanced to wght=600 and
+/// subset to GB2312, so rarer glyphs fall through to [displaySerifFallback].
+///
+/// Never applied in `_readingTextTheme`: `displaySmall` and `headlineMedium`
+/// are also what the pairing codes, the connection code and the TV number
+/// spinner use, and a proportional serif would misalign their digits. Call
+/// sites opt in through [withDisplaySerif] instead.
+const String displaySerif = 'Mujian Serif SC';
+
+/// CJK faces the display serif falls back to when a title uses a glyph outside
+/// its GB2312 subset. The bundled families are always present; see pubspec.
+const List<String> displaySerifFallback = ['Go Noto Current', 'Go Noto Current Hangul'];
+
+/// Applies the display serif to [style], fallback included.
+///
+/// The fallback is applied here rather than left to `ThemeData` for the same
+/// reason documented on `_readingTextTheme`: a style derived with `copyWith`
+/// carries its own family list, so a theme-level fallback never reaches it and
+/// a rare glyph would render as a missing-glyph box.
+TextStyle? withDisplaySerif(TextStyle? style) =>
+    style?.copyWith(fontFamily: displaySerif, fontFamilyFallback: displaySerifFallback);
+
 MonoTokens tokens(BuildContext context) => Theme.of(context).extension<MonoTokens>()!;
 
 /// Null-safe [tokens] for surfaces that can render outside the app theme —

@@ -8,6 +8,7 @@ import '../media/media_item.dart';
 import '../media/media_item_types.dart';
 import '../media/media_server_client.dart';
 import '../services/device_performance.dart';
+import '../theme/mono_tokens.dart';
 import '../utils/content_utils.dart';
 import '../utils/formatters.dart';
 import '../utils/layout_constants.dart';
@@ -311,7 +312,7 @@ class TvSpotlightBackground extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return FittingTitleText(
       title,
-      style: Theme.of(context).textTheme.displaySmall?.copyWith(
+      style: withDisplaySerif(Theme.of(context).textTheme.displaySmall)?.copyWith(
         color: colorScheme.onSurface,
         fontSize: _titleFontSize(scale),
         fontWeight: .w700,

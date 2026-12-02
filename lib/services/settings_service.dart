@@ -84,15 +84,26 @@ enum GridSpacing { tight, normal, spacious }
 
 extension GridSpacingMetrics on GridSpacing {
   /// Inter-card gutter fed to the grid delegate's cross/main axis spacing.
+  ///
+  /// `tight` stays at 0 — zero gutter is what "tight" means, and square/TV
+  /// grids floor themselves against `GridLayoutConstants.squareGridSpacing`
+  /// on top of it. The other two used to be 6 and 12: at a 200dp card a 6dp
+  /// gutter is 3% of the width, so neighbouring posters fuse into one block
+  /// and the eye cannot separate one title from the next image. 20 and 32 keep
+  /// the ranking while giving each poster its own air.
   double get gridGap => switch (this) {
     GridSpacing.tight => 0,
-    GridSpacing.normal => 6,
-    GridSpacing.spacious => 12,
+    GridSpacing.normal => 20,
+    GridSpacing.spacious => 32,
   };
 
   /// Vertical gap between the poster and the title inside a standard grid
   /// card. Only grid cells (Expanded poster) apply this; fixed-height hub-row
   /// cards keep the legacy 2px because their text band cannot absorb more.
+  ///
+  /// Not raised further: a taller caption band here left an offset-paged hub
+  /// grid showing its 20-item extent after the first page landed, which read
+  /// as "the end is reached" and pulled every page at once.
   double get posterTitleGap => switch (this) {
     GridSpacing.tight => 2,
     GridSpacing.normal => 4,
@@ -658,6 +669,10 @@ class SettingsService extends BaseSharedPreferencesService {
   /// Keep the cinematic, auto-scrolling poster wall on desktop/tablet. The
   /// compact bento grid remains available as an opt-in, never the default:
   /// replacing the hero silently made the biggest screen the least cinematic.
+  /// Off by default. The bento header was enabled here briefly as a "desktop
+  /// arrangement" and reverted: it is a dashboard pattern, and a media app's
+  /// home is a cinematic hero followed by rows, which is what every comparable
+  /// app does. It stays available as an opt-in.
   static const homeBentoLayout = BoolPref('home_bento_layout', defaultValue: false);
 
   /// A synthesized "Watch history" row built from the server's last-played
@@ -896,7 +911,15 @@ class SettingsService extends BaseSharedPreferencesService {
   /// at all. UI-only: catalog sources stay connected so watchlist surfaces
   /// keep working while the tab is hidden.
   static const showExploreTab = BoolPref('show_explore_tab', defaultValue: true);
-  static const alwaysKeepSidebarOpen = BoolPref('always_keep_sidebar_open');
+  /// Docked open by default on desktop. A collapsed 80dp rail of icons makes
+  /// the user navigate by remembering positions; the design calls for the
+  /// 220dp labelled rail, and hover-to-expand still works as an escape hatch
+  /// for narrower windows because the setting stays user-toggleable.
+  /// Off by default: the rail expands on hover and collapses when the pointer
+  /// leaves, which is the behaviour a desktop app is expected to have. This was
+  /// flipped to `true` earlier and silently removed that auto-hide; that was a
+  /// regression, not a design choice.
+  static const alwaysKeepSidebarOpen = BoolPref('always_keep_sidebar_open', defaultValue: false);
 
   /// Sidebar Libraries section expansion. Persisted so a collapsed section
   /// stays collapsed across launches instead of springing back open (#1896).

@@ -131,10 +131,16 @@ void main() {
         );
       }
 
-      expect(byGridSpacing[GridSpacing.tight]!.$1, GridLayoutConstants.squareGridSpacing);
-      // Normal (6) is below the square base gutter (8), so square keeps 8.
-      expect(byGridSpacing[GridSpacing.normal]!.$1, GridLayoutConstants.squareGridSpacing);
-      expect(byGridSpacing[GridSpacing.spacious]!.$1, GridSpacing.spacious.gridGap);
+      // Square artwork keeps its own base gutter as a floor: a density setting
+      // narrower than that floor cannot shrink it further, and one wider than
+      // the floor wins. Asserting the relationship instead of three literal
+      // numbers keeps this test honest when the density tiers are retuned.
+      for (final spacing in GridSpacing.values) {
+        final floor = spacing.gridGap >= GridLayoutConstants.squareGridSpacing
+            ? spacing.gridGap
+            : GridLayoutConstants.squareGridSpacing;
+        expect(byGridSpacing[spacing]!.$1, floor, reason: '$spacing');
+      }
       // Full-bleed TV grids keep their own scale-derived gutter.
       final fullBleedGutters = byGridSpacing.values.map((v) => v.$2).toSet();
       expect(fullBleedGutters, hasLength(1));

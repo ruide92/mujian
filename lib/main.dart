@@ -1204,9 +1204,24 @@ FutureOr<SentryEvent?> _beforeSend(SentryEvent event, Hint _) {
 /// them here loads nothing until a reader runs.
 void _registerAppLicenses() {
   _registerShaderLicenses();
+  _registerBundledFontLicenses();
   // iOS covers iPhone, iPad, and Apple TV; mpv-build links SpatialAudioBridge
   // into libmpv there and not on macOS.
   if (Platform.isIOS) _registerSpatialAudioLicenses();
+}
+
+/// OFL notice for the bundled display serif.
+///
+/// `Mujian Serif SC` is a Modified Version of Noto Serif SC (instanced to a
+/// single wght=600, subset to GB2312, renamed off the upstream reserved name),
+/// so it is not covered by any pub package's notices. Unlike the iOS-only
+/// SpatialAudioBridge notice, the font ships on every platform and this
+/// registers unconditionally.
+void _registerBundledFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    final ofl = await rootBundle.loadString('assets/licenses/OFL-MujianSerifSC.txt');
+    yield LicenseEntryWithLineBreaks(const ['Mujian Serif SC (Noto Serif SC derivative)'], ofl);
+  });
 }
 
 /// Notices for the SpatialAudioBridge core compiled into libmpv, verbatim from

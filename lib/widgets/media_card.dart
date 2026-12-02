@@ -1080,14 +1080,19 @@ bool _isArtist(Object item) => item is MediaItem && item.kind == MediaKind.artis
 
 /// Artist artwork clips to a circle; everything else keeps the standard
 /// rounded rect.
+///
+/// radiusMd rather than radiusSm: at poster size (~200×300) an 8dp corner is
+/// under 4% of the width and reads as a sharp rectangle, which is what made
+/// the grid look like a file browser. 12dp is the M3 container step and reads
+/// as a card.
 Widget _clipPosterImage(BuildContext context, Object item, Widget image) {
   if (_isArtist(item)) return ClipOval(child: image);
-  return ClipRRect(borderRadius: BorderRadius.circular(tokens(context).radiusSm), child: image);
+  return ClipRRect(borderRadius: BorderRadius.circular(tokens(context).radiusMd), child: image);
 }
 
 /// Focus border radius matching [_clipPosterImage]'s clip shape.
 double _posterFocusRadius(BuildContext context, Object item) =>
-    _isArtist(item) ? _circularFocusRadius : tokens(context).radiusSm;
+    _isArtist(item) ? _circularFocusRadius : tokens(context).radiusMd;
 
 /// Watched/progress overlays are suppressed for artists: a corner checkmark
 /// sits outside the circular artwork and play-state on an artist is noise.

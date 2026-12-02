@@ -34,6 +34,7 @@ import '../services/catalog/catalog_source.dart';
 import '../services/catalog/community_ratings.dart';
 import '../services/catalog/seerr_catalog_source.dart';
 import '../services/data_aggregation_service.dart';
+import '../theme/mono_tokens.dart';
 import '../utils/app_logger.dart';
 import '../utils/catalog_navigation_helper.dart';
 import '../utils/desktop_window_padding.dart';
@@ -1479,7 +1480,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                         ],
                                         Text(
                                           item.title,
-                                          style: theme.textTheme.headlineMedium,
+                                          style: withDisplaySerif(theme.textTheme.headlineMedium),
                                           maxLines: 3,
                                           overflow: .ellipsis,
                                         ),
