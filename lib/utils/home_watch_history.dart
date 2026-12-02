@@ -5,6 +5,14 @@ import '../media/media_item.dart';
 /// "where was I" shelf, not a replacement for the server's library browser.
 const int homeWatchHistoryLimit = 24;
 
+/// The key that identifies a title on the shelf: the series for episodes and
+/// seasons, the item itself for movies and shows.
+///
+/// Deduping by the item key alone let one show appear twice — episode 2 still
+/// in Continue Watching and episode 1 already finished both point at the same
+/// poster, so the shelf looked like it had duplicated itself.
+String _titleKey(MediaItem item) => item.seriesGlobalKey ?? item.globalKey;
+
 /// Build the home's Watch History row from items the home already has.
 ///
 /// Both dialects put a last-played timestamp on their items (Jellyfin
@@ -16,19 +24,29 @@ const int homeWatchHistoryLimit = 24;
 /// would be the slowest thing on the first screen. Items the current rows do
 /// not carry simply are not in the shelf yet.
 ///
-/// An item with a non-zero resume offset is still Continue Watching, not
-/// history. Putting it in both rows is what made the desktop home look like
-/// it had duplicated itself.
+/// Two rules keep the shelf distinct from Continue Watching:
+///
+/// 1. An item with a resume offset is still in progress and belongs only to
+///    Continue Watching.
+/// 2. A title already represented in Continue Watching is skipped entirely,
+///    even by a different episode. The user sees one poster per show; showing
+///    that poster in both rows reads as a bug no matter which episodes differ.
 MediaHub? buildWatchHistoryHub(
   Iterable<MediaItem> candidates, {
   required String title,
   Map<String, int> localPlayedAtMs = const {},
+  Set<String> continueWatchingTitleKeys = const {},
 }) {
   final byKey = <String, ({int playedAt, MediaItem item})>{};
 
   for (final item in candidates) {
     // In-progress items belong to the Continue Watching row and the hero.
     if ((item.viewOffsetMs ?? 0) > 0) continue;
+
+    final key = _titleKey(item);
+    // The show is still on the resume shelf; its history would be the same
+    // poster the user just saw one row above.
+    if (continueWatchingTitleKeys.contains(key)) continue;
 
     final localAt =
         localPlayedAtMs[item.globalKey] ??
@@ -38,7 +56,6 @@ MediaHub? buildWatchHistoryHub(
     final playedAt = serverAt > localSeconds ? serverAt : localSeconds;
     if (playedAt <= 0) continue;
 
-    final key = item.globalKey;
     final previous = byKey[key];
     if (previous == null || playedAt > previous.playedAt) {
       byKey[key] = (playedAt: playedAt, item: item);
@@ -57,3 +74,7 @@ MediaHub? buildWatchHistoryHub(
     size: ranked.length,
   );
 }
+
+/// The title keys currently on the Continue Watching shelf, for
+/// [buildWatchHistoryHub].
+Set<String> continueWatchingTitleKeys(Iterable<MediaItem> onDeck) => {for (final item in onDeck) _titleKey(item)};

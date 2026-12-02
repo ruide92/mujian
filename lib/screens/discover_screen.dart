@@ -280,6 +280,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       [..._onDeck, for (final hub in _hubs) ...hub.items],
       title: t.discover.watchHistory,
       localPlayedAtMs: _localPlayedAtMs,
+      // A show still on the resume shelf must not reappear here by another
+      // episode: two rows showing the same poster reads as duplication.
+      continueWatchingTitleKeys: continueWatchingTitleKeys(_onDeck),
     );
   }
 
