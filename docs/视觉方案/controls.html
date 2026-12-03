@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>控件形体与交互 · 逐项对比</title>
+<style>
+  :root{
+    --bg:#08090C; --s1:#0E1015; --s2:#14171D; --s3:#1B1F26;
+    --l1:rgba(255,255,255,.08); --l2:rgba(255,255,255,.14);
+    --tx:#F5F2EC; --mu:#A0A5AD; --fa:#6E737C; --ac:#EFEBE3; --ink:#0A0B0E;
+    --ease:cubic-bezier(.2,0,0,1);
+    --sans:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050608;color:var(--tx);font-family:var(--sans);padding:32px 40px 64px;-webkit-font-smoothing:antialiased}
+  h2.top{font-size:15px;font-weight:500}
+  p.lead{font-size:12.5px;color:var(--mu);line-height:1.75;margin:9px 0 8px;max-width:900px}
+  p.lead b{color:var(--tx);font-weight:500}
+  .legend{display:flex;gap:8px;margin:14px 0 26px;font-size:10.5px;letter-spacing:.06em;color:var(--fa)}
+  .legend span{border:1px solid var(--l1);border-radius:20px;padding:3px 11px}
+  .sec{margin-bottom:26px}
+  .sec > h3{font-size:11px;letter-spacing:.16em;color:var(--fa);font-weight:500;margin-bottom:10px}
+  .row{display:grid;grid-template-columns:190px 190px 190px 1fr;gap:14px;align-items:center;
+       background:var(--s1);border:1px solid var(--l1);border-radius:14px;padding:16px 18px;margin-bottom:9px}
+  .cell{position:relative;display:flex;align-items:center;justify-content:center;min-height:74px;border-radius:10px;background:#0B0D11}
+  .cell::after{content:attr(data-tag);position:absolute;left:9px;top:7px;font-size:8.5px;letter-spacing:.11em;color:#4A4F57}
+  .note{font-size:11.5px;color:var(--mu);line-height:1.8}
+  .note b{color:var(--tx);font-weight:500}
+  .note code{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#B9BFC7;background:#181C22;padding:1px 4px;border-radius:3px}
+  .note .x{color:#8A6A6A}
+  .note .ok{color:#8FB09A}
+  .cap{font-size:10px;letter-spacing:.08em;color:#4A4F57;margin-bottom:5px}
+
+  .btn{display:inline-flex;align-items:center;border:none;cursor:pointer;font-family:var(--sans);background:none}
+
+  .v0-pri{height:44px;padding:0 20px;border-radius:22px;background:var(--ac);color:var(--ink);font-size:13.5px;font-weight:500;gap:9px}
+  .v0-pri:hover{background:#fff}
+
+  .v1-pri{height:48px;padding:0 26px;border-radius:24px;font-size:14.5px;font-weight:500;gap:11px;color:var(--ink);
+    background:var(--ac);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 1px rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.24);
+    transition:background 160ms var(--ease),box-shadow 160ms var(--ease),transform 160ms var(--ease)}
+  .v1-pri:hover{background:#FBF8F2;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 3px rgba(0,0,0,.34),0 10px 22px rgba(0,0,0,.34);
+    transform:translateY(-1px)}
+  .v1-pri:active{transform:scale(.984);transition-duration:80ms;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.3)}
+
+  .v2-pri{height:48px;padding:0 24px;border-radius:12px;font-size:14.5px;font-weight:500;gap:11px;color:var(--ink);
+    background:var(--ac);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 1px rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.24);
+    transition:background 160ms var(--ease),box-shadow 160ms var(--ease),transform 160ms var(--ease)}
+  .v2-pri:hover{background:#FBF8F2;transform:translateY(-1px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 3px rgba(0,0,0,.34),0 10px 22px rgba(0,0,0,.34)}
+  .v2-pri:active{transform:scale(.984);transition-duration:80ms}
+
+  .v0-sec{height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid var(--l2);color:var(--tx);font-size:13.5px}
+  .v1-sec,.v2-sec{height:48px;padding:0 24px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);color:var(--tx);font-size:14.5px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    transition:background 160ms var(--ease),border-color 160ms var(--ease),transform 160ms var(--ease)}
+  .v1-sec{border-radius:24px}
+  .v2-sec{border-radius:12px}
+  .v1-sec:hover,.v2-sec:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+  .v1-sec:active,.v2-sec:active{transform:scale(.985);transition-duration:80ms}
+
+  .v0-arrow{width:46px;height:46px;border-radius:50%;background:rgba(10,11,13,.5);border:1px solid rgba(255,255,255,.14);
+    display:flex;align-items:center;justify-content:center;color:#fff}
+  .v1-arrow{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;
+    background:rgba(16,18,22,.5);border:1px solid rgba(255,255,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 10px rgba(0,0,0,.45);
+    backdrop-filter:blur(20px) saturate(135%);
+    transition:transform 180ms var(--ease),background 180ms var(--ease),border-color 180ms var(--ease)}
+  .v1-arrow:hover{transform:scale(1.06);background:rgba(26,29,34,.8);border-color:rgba(255,255,255,.48)}
+
+  .v0-chip{height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border-radius:7px;
+    border:1px solid var(--l2);background:rgba(255,255,255,.03);color:var(--mu);font-size:12px}
+  .v1-chip,.v2-chip{height:32px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;background:rgba(239,235,227,.1);
+    border:1px solid rgba(239,235,227,.38);color:var(--tx);font-size:12.5px;cursor:pointer;
+    transition:border-color 140ms var(--ease),background 140ms var(--ease)}
+  .v1-chip{border-radius:16px}
+  .v2-chip{border-radius:8px}
+  .v1-chip:hover,.v2-chip:hover{border-color:rgba(239,235,227,.6);background:rgba(239,235,227,.15)}
+
+  .v0-seg{display:flex;border:1px solid var(--l2);border-radius:7px;height:30px;overflow:hidden}
+  .v0-seg span{display:flex;align-items:center;padding:0 11px;font-size:11.5px;color:var(--fa)}
+  .v0-seg span.on{background:rgba(255,255,255,.1);color:var(--tx)}
+  .seg{position:relative;display:flex;height:34px;padding:4px;background:rgba(0,0,0,.32);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.05)}
+  .seg.pill{border-radius:17px}
+  .seg.rect{border-radius:10px}
+  .seg .thumb{position:absolute;top:4px;left:4px;height:26px;background:#2E333B;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 3px rgba(0,0,0,.5);
+    transition:transform 240ms var(--ease),width 240ms var(--ease)}
+  .seg.pill .thumb{border-radius:13px}
+  .seg.rect .thumb{border-radius:7px}
+  .seg span{position:relative;z-index:1;display:flex;align-items:center;padding:0 13px;font-size:12px;color:var(--fa);cursor:pointer;transition:color 200ms var(--ease)}
+  .seg span.on{color:var(--tx)}
+
+  .v0-card{width:180px;height:101px;border-radius:10px;overflow:hidden;position:relative;outline:1px solid transparent;background:#15181E}
+  .v0-card img{width:100%;height:100%;object-fit:cover;opacity:.85}
+  .v0-card:hover{outline-color:rgba(239,235,227,.6)}
+  .v1-card{width:180px;height:101px;border-radius:10px;overflow:hidden;position:relative;background:#15181E;
+    border:1px solid rgba(255,255,255,.07);
+    transition:transform 240ms var(--ease),box-shadow 240ms var(--ease),border-color 240ms var(--ease)}
+  .v1-card img{width:100%;height:100%;object-fit:cover;display:block}
+  .v1-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.28);
+    box-shadow:0 2px 4px rgba(0,0,0,.4),0 14px 30px rgba(0,0,0,.5)}
+
+  .v0-focus{height:48px;padding:0 26px;border-radius:24px;background:var(--ac);color:var(--ink);font-size:14.5px;display:inline-flex;align-items:center}
+  .v1-focus{height:48px;padding:0 26px;border-radius:24px;background:var(--ac);color:var(--ink);font-size:14.5px;display:inline-flex;align-items:center;
+    outline:2px solid rgba(239,235,227,.75);outline-offset:3px;box-shadow:0 0 0 7px rgba(239,235,227,.1)}
+
+  .nest{width:150px;height:96px;border-radius:16px;background:var(--s2);border:1px solid var(--l2);padding:10px;display:flex;flex-direction:column;gap:8px}
+  .nest .in{flex:1;background:var(--s3);border:1px solid var(--l1)}
+  .nest .in.b{background:rgba(239,235,227,.12);border-color:rgba(239,235,227,.26)}
+  .nest.bad .in{border-radius:10px}
+  .nest.good .in{border-radius:6px}
+  .nest.pill .in{border-radius:6px}
+  .nest.pill{border-radius:16px}
+
+  .sh0{width:150px;height:78px;border-radius:12px;background:var(--s2);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  .sh1{width:150px;height:78px;border-radius:12px;background:var(--s2);
+    box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.42),0 14px 34px rgba(0,0,0,.46)}
+
+  table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--l1);color:var(--mu)}
+  th{color:var(--fa);font-weight:500;font-size:10px;letter-spacing:.1em}
+  td b{color:var(--tx);font-weight:500}
+  .kbd{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;background:#181C22;padding:1px 4px;border-radius:3px;color:#B9BFC7}
+</style>
+</head>
+<body>
+
+<h2 class="top">控件形体与交互 · 逐项对比</h2>
+<p class="lead">圆角形状不是变量——三列里 <b>A 是你现在的画法，B 和 C 都是圆润的，只是圆角大小不同</b>。差别全在圆角之外：高度、状态层、光照、阴影、过渡。</p>
+<p class="lead">移到每一列上就能感到差别。所有数值可以直接落到 Flutter。</p>
+<div class="legend"><span>A · 上一版（44 高 / 全圆）</span><span>B · 修正：保持胶囊（48 高）</span><span>C · 修正：12px 圆角</span><span style="border:none">← 选形状，再看工艺</span></div>
+
+<div class="sec">
+  <h3>1 · 主按钮</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="v0-pri btn"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1.2v11.6L11 7z"/></svg>继续观看</div></div>
+    <div class="cell" data-tag="B 胶囊"><div class="v1-pri btn"><svg width="15" height="17" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1.2v11.6L11 7z"/></svg>继续观看</div></div>
+    <div class="cell" data-tag="C 12px"><div class="v2-pri btn"><svg width="15" height="17" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1.2v11.6L11 7z"/></svg>继续观看</div></div>
+    <div class="note">
+      <b>高度</b> 44 → 48　<b>横向内边距</b> 20 → 26　<b>字号</b> 13.5 → 14.5　<b>图标</b> 12 → 15　<b>图标间距</b> 9 → 11<br>
+      <b>补上</b> 顶部 1px 内高光 + 近距 1px 投影 + 远距 8px 扩散<br>
+      <b>hover</b> <span class="x">瞬间跳白、无过渡</span> → <span class="ok">底色提亮 4% + 上移 1px + 阴影加深，160ms</span><br>
+      <b>按下</b> <span class="x">无</span> → <span class="ok">scale .984 / 80ms，快下慢起</span><br>
+      B 与 C 的圆角不同，但都"圆润"——A 显廉价<b>不是因为它圆，是因为它矮、秃、硬</b>：44 高装 13.5 字，上下只剩 15px，字顶满了；没有高光所以像贴纸；状态是硬切的。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>2 · 次按钮</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="v0-sec btn">详情</div></div>
+    <div class="cell" data-tag="B 胶囊"><div class="v1-sec btn">详情</div></div>
+    <div class="cell" data-tag="C 12px"><div class="v2-sec btn">详情</div></div>
+    <div class="note">
+      <b>hover 动的是描边，不是底色</b>：底色只 +3%，描边 13% → 30%。<br>
+      描边先亮，视觉上是"边缘被点亮"，比整块发亮干净得多——这是 B/C 比 A 显得精致最直接的一条。<br>
+      加 <code>inset 0 1px 0 rgba(255,255,255,.06)</code>：一条几乎看不见的顶边高光，实体感全靠它。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>3 · 圆形图标按钮（Hero 左右切换）</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="v0-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></div></div>
+    <div class="cell" data-tag="B 修正"><div class="v1-arrow"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m15 5-7 7 7 7"/></svg></div></div>
+    <div class="cell" data-tag="同一形制"><div class="v1-arrow" style="width:44px;height:44px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m15 5-7 7 7 7"/></svg></div></div>
+    <div class="note">
+      <b>描边</b> 14% → 28%：玻璃底必须靠描边定形，否则和画面糊在一起<br>
+      <b>模糊</b> 10px → 20px 并加 <code>saturate(135%)</code>：玻璃后面那层颜色才不会发灰<br>
+      <b>加</b> 顶部内高光 + 外扩散阴影，圆才有体积<br>
+      <b>hover</b> <code>scale 1.06</code>、底色 50%→80%、描边 48%，180ms<br>
+      第三列是同一套工艺做成 44px——<b>大小不改变精致度，工艺才改变</b>。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>4 · 筛选 chip</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="v0-chip">筛选 <span style="color:#6E737C">3</span></div></div>
+    <div class="cell" data-tag="B 胶囊"><div class="v1-chip">筛选 <span style="color:#9A968E">3</span></div></div>
+    <div class="cell" data-tag="C 8px"><div class="v2-chip">筛选 <span style="color:#9A968E">3</span></div></div>
+    <div class="note">
+      高度 30 → 32：和 32px 的工具行齐平，A 会矮 2px、上下错位。<br>
+      <b>未选中不填充</b>，只靠描边；选中才给 10% 底色 + 38% 描边——A 是恒常 3% 填充，看起来"脏"。<br>
+      <b>hover 提描边不整块变亮。</b>chip 表达的是"可摘掉的标签"，形状要轻，所以填充要少。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>5 · 分段控件（海报 / 列表）</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="v0-seg"><span class="on">海报</span><span>列表</span></div></div>
+    <div class="cell" data-tag="B 胶囊（点它）"><div class="seg pill" data-seg><div class="thumb"></div><span>海报</span><span>列表</span></div></div>
+    <div class="cell" data-tag="C 10px（点它）"><div class="seg rect" data-seg><div class="thumb"></div><span>海报</span><span>列表</span></div></div>
+    <div class="note">
+      A 是<b>两个 span 各自换背景</b>，切换时一下跳过去，没有过程。<br>
+      B/C 是<b>一个滑动的滑块</b>：凹槽带内阴影（<code>inset 0 1px 3px rgba(0,0,0,.5)</code>），滑块带顶边高光，<code>transform 240ms</code> 滑过去。<br>
+      这一条最容易被忽略，但它是"手上有东西在动"的直接来源。点 B 或 C 试试。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>6 · 卡片悬停</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版（hover）"><div class="v0-card"><img src="assets/still_c.png" alt=""></div></div>
+    <div class="cell" data-tag="B 修正（hover）"><div class="v1-card"><img src="assets/still_c.png" alt=""></div></div>
+    <div class="cell" data-tag="同上"><div class="v1-card"><img src="assets/still_d.png" alt=""></div></div>
+    <div class="note">
+      A 只加 1px 描边，且 <span class="x">没有过渡</span>——硬闪一下。<br>
+      B 是<b>上移 3px + 描边 + 双层阴影</b>，240ms <code>cubic-bezier(.2,0,0,1)</code>。<br>
+      <b>图片本身不放大</b>：海报放大必然模糊，位移替代缩放。<br>
+      <span style="color:#8A6A6A">仍在"不叠加缩放+发光"的验收内——位移不是缩放，两层阴影是同一个层级的两段，不是"发光"。</span>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>7 · 键盘焦点环</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="v0-focus">播放</div></div>
+    <div class="cell" data-tag="B 修正"><div class="v1-focus">播放</div></div>
+    <div class="cell" data-tag="同上"><div class="v1-focus" style="border-radius:12px">播放</div></div>
+    <div class="note">
+      A <b>完全没有画</b>。桌面产品的焦点环是必答题，而且讲究：<br>
+      <code>outline 2px</code> + <code>offset 3px</code> 外环，再加一圈 7px、10% 的柔光——外环负责"看见"，柔光负责"圆润"。<br>
+      只在键盘导航时出现（<code>:focus-visible</code>），鼠标点击不出现，否则满屏都是圈。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>8 · 同心圆角</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="nest bad"><div class="in"></div><div class="in b"></div></div></div>
+    <div class="cell" data-tag="B 修正"><div class="nest good"><div class="in"></div><div class="in b"></div></div></div>
+    <div class="cell" data-tag="同上"><div class="nest good"><div class="in"></div><div class="in b"></div></div></div>
+    <div class="note">
+      外层 16、内边距 10，内层圆角应是 <b>16 − 10 = 6</b>。<br>
+      A 用了 10，四条边宽度不均，下方两角尤其明显——这就是"圆角在打架"的观感来源。<br>
+      <b>规则：</b><code>inner = max(0, outer − padding)</code>。按钮放进工具栏、chip 放进卡片，都要按这条算。<br>
+      这一条几乎没人注意，但它决定"界面看起来是不是一个整体"。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>9 · 阴影层级</h3>
+  <div class="row">
+    <div class="cell" data-tag="A 上一版"><div class="sh0"></div></div>
+    <div class="cell" data-tag="B 修正"><div class="sh1"></div></div>
+    <div class="cell" data-tag="同上"><div class="sh1" style="border-radius:16px"></div></div>
+    <div class="note">
+      A 的弹层用 <code>0 20px 50px rgba(0,0,0,.6)</code>：一个大而糊的影，边缘全虚，像贴在玻璃上。<br>
+      B 用<b>三层</b>：<code>0 0 0 1px</code> 描边定边界（浮层必须有硬边）＋ <code>0 2px 6px</code> 近实 ＋ <code>0 14px 34px</code> 远虚。<br>
+      <b>近实远虚</b>，才是"离屏幕有高度"。
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>10 · 时序与曲线</h3>
+  <table>
+    <tr><th>场景</th><th>时长</th><th>曲线</th><th>为什么</th></tr>
+    <tr><td><b>悬停</b></td><td>140–180ms</td><td><span class="kbd">cubic-bezier(.2,0,0,1)</span></td><td>快出、缓停，像手松开后自然减速</td></tr>
+    <tr><td><b>按下</b></td><td>80ms</td><td><span class="kbd">ease-in</span></td><td>按下要"立刻"，慢一点就觉得卡</td></tr>
+    <tr><td><b>抬起</b></td><td>160ms</td><td><span class="kbd">ease-out</span></td><td>回弹要慢，手感才"弹"</td></tr>
+    <tr><td><b>滑块 / 页面切换</b></td><td>220–260ms</td><td><span class="kbd">cubic-bezier(.2,0,0,1)</span></td><td>位移距离长，需要更长时长</td></tr>
+    <tr><td><b>Hero 换片</b></td><td>420ms</td><td><span class="kbd">ease-in-out</span></td><td>画面级变化，太快会晕</td></tr>
+    <tr><td><b>焦点环出现</b></td><td>0ms</td><td>—</td><td>键盘操作要求即时，不能有动画延迟</td></tr>
+  </table>
+  <p class="note" style="margin-top:11px">现在项目里只有 <code>fast 120 / normal 200 / slow 300 / expressive 350</code> 四个时长，<b>没有曲线区分</b>——这就是"动画都对，但手感不对"的原因。</p>
+</div>
+
+<script>
+document.querySelectorAll('[data-seg]').forEach(seg => {
+  const spans = [...seg.querySelectorAll('span')];
+  const thumb = seg.querySelector('.thumb');
+  let idx = 0;
+  function move(){
+    const s = spans[idx];
+    thumb.style.width = s.offsetWidth + 'px';
+    thumb.style.transform = 'translateX(' + (s.offsetLeft - 4) + 'px)';
+  }
+  spans.forEach((s,i)=>s.onclick=()=>{ idx=i; move(); });
+  const sync=()=>spans.forEach((s,i)=>s.classList.toggle('on', i===idx));
+  spans.forEach((s,i)=>s.addEventListener('click',sync)); sync();
+  requestAnimationFrame(move);
+});
+</script>
+</body>
+</html>

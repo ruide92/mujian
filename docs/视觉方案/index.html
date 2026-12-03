@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>幕间 · 桌面高保真视觉方案 v2</title>
+<style>
+  @font-face{font-family:"Mujian Serif SC";src:url("../../assets/fonts/MujianSerifSC-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;font-display:block}
+  :root{
+    --bg:#08090C; --surface:#0E1015; --surface2:#14171D; --surface3:#1B1F26;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --line3:rgba(255,255,255,.30);
+    --text:#F5F2EC; --muted:#A0A5AD; --faint:#6E737C;
+    --accent:#EFEBE3; --ink:#0A0B0E; --status:#7EA9B8;
+    --r1:6px; --r2:10px; --r3:14px;
+    --ease:cubic-bezier(.2,0,0,1);
+    --ease-out:cubic-bezier(0,0,.2,1);
+    --hi:inset 0 1px 0 rgba(255,255,255,.10);
+    --sh1:0 1px 1px rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.24);
+    --sh2:0 2px 3px rgba(0,0,0,.34),0 10px 22px rgba(0,0,0,.34);
+    --float:0 0 0 1px rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.42),0 14px 34px rgba(0,0,0,.46);
+    --serif:"Mujian Serif SC","Songti SC","STSong",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#050608;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  .shell{display:flex;min-height:100vh}
+  .rail{width:268px;flex:0 0 268px;background:#070A0E;border-right:1px solid rgba(255,255,255,.06);padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+  .rail h1{font-size:13px;color:#cfd6dc;font-weight:500;margin-bottom:2px}
+  .rail .sub{font-size:11px;color:#5d6f7a;line-height:1.65;margin-bottom:16px}
+  .rail .grp{font-size:10px;color:#4e6570;letter-spacing:.14em;margin:15px 0 7px}
+  .rail button{display:block;width:100%;text-align:left;background:none;border:0;color:#8fa3ae;font-size:12.5px;padding:7px 9px;border-radius:8px;cursor:pointer;font-family:var(--sans);transition:background 140ms var(--ease),color 140ms var(--ease)}
+  .rail button:hover{background:rgba(255,255,255,.05);color:#cfd6dc}
+  .rail button.on{background:rgba(126,169,184,.15);color:#dbe7ec;font-weight:500}
+  .rail .note{font-size:10.5px;color:#5d6f7a;line-height:1.7;margin-top:6px;padding:0 9px}
+  .rail .note b{color:#9fb7c2;font-weight:500}
+  .canvas-wrap{flex:1;min-width:0;display:flex;align-items:flex-start;justify-content:center;padding:22px}
+  .stage-box{position:relative;box-shadow:0 26px 90px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05);border-radius:8px;overflow:hidden}
+  .stage{width:1440px;height:900px;transform-origin:top left;background:var(--bg);color:var(--text);position:relative;overflow:hidden;font-size:13.5px}
+  .stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:20;opacity:.026;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .side{position:absolute;left:0;top:0;width:220px;height:100%;background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column}
+  .side::after{content:"";position:absolute;right:0;top:0;width:1px;height:100%;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0))}
+  .brand{display:flex;align-items:baseline;gap:8px;padding:2px 10px 18px}
+  .brand b{font-size:16px;font-weight:600;letter-spacing:.06em}
+  .brand span{font-size:9px;color:var(--faint);letter-spacing:.18em}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{position:relative;display:flex;align-items:center;gap:11px;height:36px;padding:0 10px;border-radius:10px;color:var(--muted);font-size:13.5px;text-decoration:none;transition:background 140ms var(--ease),color 140ms var(--ease)}
+  .nav a .ic{width:18px;height:18px;flex:0 0 18px}
+  .nav a:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .nav a.on{background:rgba(255,255,255,.07);color:var(--text);font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .nav a.on::before{content:"";position:absolute;left:-12px;top:9px;width:2px;height:18px;background:var(--accent);border-radius:0 2px 2px 0}
+  .side .hr{height:1px;background:var(--line);margin:14px 10px}
+  .side .glabel{font-size:10px;letter-spacing:.16em;color:var(--faint);padding:0 10px;margin-bottom:8px}
+  .libs{display:flex;flex-direction:column;gap:1px}
+  .lib{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:9px;font-size:12.5px;color:var(--muted);cursor:default;transition:background 140ms var(--ease),color 140ms var(--ease)}
+  .lib:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .lib.on{color:var(--text);background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .lib .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lib .ct{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--status);flex:0 0 5px;box-shadow:0 0 6px rgba(126,169,184,.55)}
+  .dot.off{background:var(--faint);opacity:.5;box-shadow:none}
+  .lib.isoff,.lib.isoff .ct,.lib.isoff .nm{color:#5C6169}
+  .lib.isoff .dot{background:var(--faint);opacity:.4;box-shadow:none}
+  .side .foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .av{width:26px;height:26px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.06)}
+  .foot .who{font-size:12px;color:var(--muted)}
+
+  .top{position:absolute;left:220px;right:0;top:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid var(--line);background:rgba(10,11,14,.74);backdrop-filter:blur(20px) saturate(150%);z-index:6}
+  .search{display:flex;align-items:center;gap:9px;height:34px;width:272px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);color:var(--faint);font-size:12.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:background 150ms var(--ease),border-color 150ms var(--ease)}
+  .search:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.2)}
+  .search .kbd{margin-left:auto;font-size:10px;letter-spacing:.06em;color:var(--faint);border:1px solid var(--line2);border-radius:5px;padding:1px 5px}
+  .top .sp{flex:1}
+  .tact{display:flex;align-items:center;gap:3px}
+  .tbtn{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;color:var(--muted);font-size:12.5px;cursor:default;border:1px solid transparent;transition:background 150ms var(--ease),color 150ms var(--ease),border-color 150ms var(--ease)}
+  .tbtn:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:var(--text)}
+  .tbtn .ic{width:17px;height:17px}
+  .tbtn.live{color:var(--text);background:rgba(126,169,184,.1);border-color:rgba(126,169,184,.26)}
+  .tbtn.live .dot{margin-left:2px}
+
+  .hero{position:absolute;left:220px;top:56px;width:1220px;height:470px;overflow:hidden}
+  .hero .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:brightness(.88) saturate(94%) contrast(1.04)}
+  .hero .vig{position:absolute;inset:0;background:radial-gradient(125% 95% at 60% 44%,rgba(8,9,12,0) 36%,rgba(8,9,12,.44) 100%)}
+  .hero .scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,12,.97) 0%,rgba(8,9,12,.93) 24%,rgba(8,9,12,.6) 50%,rgba(8,9,12,.14) 80%),linear-gradient(180deg,rgba(8,9,12,.6) 0%,rgba(8,9,12,0) 20%,rgba(8,9,12,.08) 58%,rgba(8,9,12,.96) 100%)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.1) 40%,rgba(255,255,255,.04) 100%)}
+  .hero .body{position:absolute;left:40px;bottom:66px;width:650px}
+  .src{display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.12em;color:var(--muted);margin-bottom:16px}
+  .title{font-family:var(--serif);font-size:60px;line-height:1.06;font-weight:600;letter-spacing:.03em;margin-bottom:16px;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+  .meta{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.09em;color:var(--muted);margin-bottom:18px}
+  .meta i{width:1px;height:9px;background:rgba(255,255,255,.2);font-style:normal}
+  .meta .tag{border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:2px 7px;font-size:9.5px;letter-spacing:.1em;color:#C8C6C1;background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .ov{font-size:13.5px;line-height:1.8;color:#C6C5C1;max-width:540px;margin-bottom:26px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  .acts{display:flex;align-items:center;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:11px;height:48px;padding:0 26px;border-radius:24px;font-size:14.5px;font-weight:500;border:1px solid transparent;cursor:pointer;font-family:var(--sans);transition:background 160ms var(--ease),box-shadow 160ms var(--ease),transform 160ms var(--ease),border-color 160ms var(--ease)}
+  .btn:active{transform:scale(.984);transition-duration:80ms}
+  .btn:focus-visible{outline:2px solid rgba(239,235,227,.75);outline-offset:3px;box-shadow:0 0 0 7px rgba(239,235,227,.1)}
+  .btn.pri{background:var(--accent);color:var(--ink);box-shadow:var(--hi),var(--sh1)}
+  .btn.pri:hover{background:#FBF8F2;transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),var(--sh2)}
+  .btn.pri:active{transform:scale(.984);box-shadow:inset 0 2px 4px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.3)}
+  .btn .sep{width:1px;height:16px;background:rgba(10,11,14,.2);margin:0 1px}
+  .btn .sm{font-size:11.5px;font-weight:400;opacity:.6;letter-spacing:.02em}
+  .btn.sec{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.13);color:var(--text);padding:0 24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .btn.sec:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+  .btn.sec:active{transform:scale(.985)}
+
+  .ind{position:absolute;left:40px;bottom:24px;display:flex;align-items:center;gap:14px}
+  .ind .pp{color:var(--muted);display:flex;transition:color 140ms var(--ease)}
+  .ind .pp:hover{color:var(--text)}
+  .bars{display:flex;align-items:center;gap:7px}
+  .bars i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.24);transition:width 260ms var(--ease),background 260ms var(--ease)}
+  .bars i.on{width:26px;background:var(--accent);box-shadow:0 0 10px rgba(239,235,227,.35)}
+  .bars i.off{width:7px}
+
+  .arrow{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;
+    background:rgba(16,18,22,.5);border:1px solid rgba(255,255,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 10px rgba(0,0,0,.45);
+    backdrop-filter:blur(20px) saturate(135%);
+    opacity:0;transition:opacity 180ms var(--ease),transform 180ms var(--ease),background 180ms var(--ease),border-color 180ms var(--ease)}
+  .arrow.l{left:16px}
+  .arrow.r{right:16px}
+  .hero:hover .arrow,.hero.showarr .arrow{opacity:1}
+  .arrow:hover{transform:scale(1.06);background:rgba(26,29,34,.8);border-color:rgba(255,255,255,.48)}
+  .arrow.dis{opacity:0}
+  .hero:hover .arrow.dis,.hero.showarr .arrow.dis{opacity:.34}
+
+  .rows{position:absolute;left:220px;top:526px;width:1220px;padding:26px 40px 0}
+  .rowhead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .rowhead h3{font-size:18px;font-weight:600;letter-spacing:.01em}
+  .rowhead .n{font-size:11px;color:var(--faint);letter-spacing:.04em}
+  .rowhead .more{margin-left:auto;font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:4px;transition:color 140ms var(--ease)}
+  .rowhead .more:hover{color:var(--text)}
+  .strip{display:flex;gap:16px;margin-bottom:30px}
+  .card{width:296px;flex:0 0 296px}
+  .thumb{position:relative;width:296px;height:166px;border-radius:var(--r2);overflow:hidden;background:var(--surface2);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.4);
+    transition:transform 240ms var(--ease),box-shadow 240ms var(--ease)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .prog{position:absolute;left:0;bottom:0;height:2px;background:var(--accent);box-shadow:0 0 8px rgba(239,235,227,.5)}
+  .card:hover .thumb,.hovercard .thumb{transform:translateY(-3px);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 2px 4px rgba(0,0,0,.4),0 14px 30px rgba(0,0,0,.5)}
+  .card .cap{margin-top:9px}
+  .card .cap b{display:block;font-size:13px;font-weight:500;color:#F2EFE9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .cap span{display:block;font-size:11.5px;color:#8C9099;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .offbar{position:absolute;left:220px;right:0;top:56px;height:30px;background:rgba(126,169,184,.1);border-bottom:1px solid rgba(126,169,184,.2);display:flex;align-items:center;gap:8px;padding:0 28px;font-size:11.5px;color:#A9C4CE;z-index:5}
+  .libhead{position:absolute;left:220px;top:56px;width:1220px;padding:24px 40px 0}
+  .libhead .l1{display:flex;align-items:flex-end;gap:12px;margin-bottom:2px}
+  .libhead h2{font-size:27px;font-weight:600;letter-spacing:.01em;line-height:1.2}
+  .libhead .cnt{font-size:11.5px;color:var(--faint);padding-bottom:6px;letter-spacing:.04em}
+  .libhead .l2{display:flex;align-items:center;gap:9px;margin-top:17px}
+  .chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:transparent;font-size:12.5px;color:var(--muted);cursor:pointer;font-family:var(--sans);transition:border-color 140ms var(--ease),color 140ms var(--ease),background 140ms var(--ease)}
+  .chip:hover{border-color:rgba(255,255,255,.3);color:var(--text)}
+  .chip.on{background:rgba(239,235,227,.1);border-color:rgba(239,235,227,.38);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .chip .x{color:#9A968E;font-size:13px;line-height:1;margin-left:1px}
+  .libhead .sp{flex:1}
+
+  .seg{position:relative;display:flex;height:34px;padding:4px;border-radius:17px;background:rgba(0,0,0,.34);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.05)}
+  .seg .thumb{position:absolute;top:4px;left:4px;height:26px;border-radius:13px;background:#2E333B;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 3px rgba(0,0,0,.5);
+    transition:transform 240ms var(--ease),width 240ms var(--ease)}
+  .seg span{position:relative;z-index:1;display:flex;align-items:center;padding:0 14px;font-size:12px;color:var(--faint);cursor:pointer;transition:color 200ms var(--ease)}
+  .seg span.on{color:var(--text)}
+
+  .sumline{position:absolute;left:220px;top:172px;width:1220px;padding:0 40px;display:flex;align-items:center;gap:8px;height:34px}
+  .sumline .lb{font-size:10.5px;color:var(--faint);letter-spacing:.1em}
+  .schip{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:13px;background:rgba(239,235,227,.1);border:1px solid rgba(239,235,227,.24);font-size:11.5px;color:#DBD8D0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:border-color 140ms var(--ease)}
+  .schip:hover{border-color:rgba(239,235,227,.45)}
+  .schip .x{color:#9C9A92}
+  .clr{font-size:11px;color:var(--faint);margin-left:4px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.2);cursor:pointer;transition:color 140ms var(--ease)}
+  .clr:hover{color:var(--text)}
+
+  .grid{position:absolute;left:260px;right:40px;top:228px;display:grid;grid-template-columns:repeat(auto-fill,168px);gap:22px 26px}
+  .pi{width:168px}
+  .pf{position:relative;width:168px;height:252px;border-radius:var(--r2);overflow:hidden;background:var(--surface2);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.4);
+    transition:transform 240ms var(--ease),box-shadow 240ms var(--ease)}
+  .pf img{width:100%;height:100%;object-fit:cover;display:block}
+  .pi:hover .pf,.pfh .pf{transform:translateY(-3px);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 2px 4px rgba(0,0,0,.4),0 14px 30px rgba(0,0,0,.5)}
+  .pf .badge{position:absolute;right:7px;top:7px;min-width:20px;height:20px;padding:0 5px;border-radius:6px;
+    background:rgba(8,9,12,.72);border:1px solid rgba(255,255,255,.2);color:#EAE7E0;font-size:10.5px;
+    display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+    backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .pf .quality{position:absolute;left:7px;bottom:7px;font-size:9.5px;letter-spacing:.1em;color:#DDD9D1;
+    background:rgba(8,9,12,.66);border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:2px 5px;
+    backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .pi .cap{margin-top:9px}
+  .pi .cap b{display:block;font-size:13px;font-weight:500;line-height:1.35;color:#F2EFE9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pi .cap span{display:block;font-size:11.5px;color:#8C9099;margin-top:3px}
+
+  .skel{background:linear-gradient(90deg,#14171D 0%,#1D2129 50%,#14171D 100%);background-size:200% 100%;animation:sk 1.5s linear infinite}
+  @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .empty{position:absolute;left:260px;top:330px;width:1140px;display:flex;flex-direction:column;align-items:center;gap:13px;color:var(--muted)}
+  .empty h4{font-size:16px;font-weight:500;color:var(--text)}
+  .empty p{font-size:12.5px;color:var(--faint);line-height:1.65}
+  .empty .btn{height:40px;font-size:13px;padding:0 20px}
+
+  .pop{position:absolute;left:260px;top:178px;width:290px;background:var(--surface2);border-radius:14px;padding:8px;box-shadow:var(--float);z-index:9}
+  .pop .t{font-size:10px;color:var(--faint);letter-spacing:.12em;padding:8px 10px 6px}
+  .pop .opt{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 10px;border-radius:9px;font-size:12.5px;color:var(--muted);transition:background 130ms var(--ease),color 130ms var(--ease)}
+  .pop .opt:hover{background:rgba(255,255,255,.06);color:var(--text)}
+  .pop .opt.on{color:var(--text);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .pop .opt .ck{color:var(--accent)}
+  .pop .div{height:1px;background:var(--line);margin:6px 4px}
+  .hidden{display:none !important}
+  .stage.fade::after{content:"";position:absolute;left:220px;right:0;bottom:0;height:76px;background:linear-gradient(180deg,rgba(8,9,12,0),rgba(8,9,12,.95));pointer-events:none;z-index:7}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <h1>幕间 · 桌面高保真 v2</h1>
+    <p class="sub">1440×900 真实尺寸。控件按 B 方案（胶囊）重做，材质层已加回。<br>剧照与海报取自真实媒体库截图，仅验证比例与密度。</p>
+    <div class="grp">页面</div>
+    <button class="on" data-page="home">首页</button>
+    <button data-page="lib">媒体库二级页</button>
+    <div class="grp">状态（首页）</div>
+    <button class="on" data-state="home:none">默认</button>
+    <button data-state="home:hover">卡片 / 箭头 / 按钮反馈</button>
+    <button data-state="home:offline">来源离线</button>
+    <div class="grp">状态（媒体库）</div>
+    <button class="on" data-state="lib:none">默认</button>
+    <button data-state="lib:filter">筛选展开</button>
+    <button data-state="lib:hover">悬停海报</button>
+    <button data-state="lib:loading">首载骨架</button>
+    <button data-state="lib:empty">筛选无结果</button>
+    <div class="grp">这一版改了什么</div>
+    <p class="note">按钮 44→48 高、22→24 全圆、内边距 20→26、图标 12→15</p>
+    <p class="note">补回内高光 + 双层阴影 + 玻璃模糊 + 2.6% 噪点</p>
+    <p class="note">状态 5 档：hover 160ms、按下 80ms、回弹 160ms</p>
+    <p class="note">分段控件改为真滑块；补键盘焦点环；同心圆角</p>
+    <p class="note">灰阶拉开 6 级差；片名 47→60，元信息加字距</p>
+    <p class="note">衬线已打包：<b>Mujian Serif SC</b> 3.3MB（思源宋体 SemiBold 子集）</p>
+  </aside>
+
+  <main class="canvas-wrap">
+    <div class="stage-box" id="box">
+      <div class="stage" id="stage">
+
+        <nav class="side">
+          <div class="brand"><b>幕间</b><span>MUJIAN</span></div>
+          <div class="nav">
+            <a class="on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>发现</a>
+            <a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/></svg>媒体库</a>
+            <a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>搜索</a>
+            <a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>下载</a>
+            <a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>设置</a>
+          </div>
+          <div class="hr"></div>
+          <div class="glabel">媒体库</div>
+          <div class="libs">
+            <div class="lib on"><span class="dot" data-lib></span><span class="nm">电影</span><span class="ct">1,284</span></div>
+            <div class="lib"><span class="dot" data-lib></span><span class="nm">剧集</span><span class="ct">3,906</span></div>
+            <div class="lib"><span class="dot" data-lib></span><span class="nm">纪录片</span><span class="ct">214</span></div>
+            <div class="lib"><span class="dot" data-lib></span><span class="nm">动漫</span><span class="ct">1,102</span></div>
+            <div class="lib"><span class="dot" data-lib></span><span class="nm">蓝光原盘</span><span class="ct">87</span></div>
+            <div class="lib" id="liboff"><span class="dot off"></span><span class="nm">演唱会现场</span><span class="ct" id="liboffct">—</span></div>
+          </div>
+          <div class="foot"><div class="av">锐</div><span class="who">锐的工作台</span></div>
+        </nav>
+
+        <header class="top">
+          <div class="search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <span>搜索片名、演员、类型</span><span class="kbd">Ctrl K</span>
+          </div>
+          <div class="sp"></div>
+          <div class="tact">
+            <div class="tbtn live">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+              遥控<span class="dot"></span>
+            </div>
+            <div class="tbtn">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M6.5 6.5a8 8 0 0 0 0 11M17.5 6.5a8 8 0 0 1 0 11"/></svg>
+              会话
+            </div>
+            <div class="tbtn">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+              刷新
+            </div>
+            <div class="tbtn" style="padding:0 8px"><span class="av" style="width:28px;height:28px">锐</span></div>
+          </div>
+        </header>
+
+        <section id="p-home">
+          <div class="hero" id="hero">
+            <img class="img" src="assets/hero_a.png" alt="">
+            <div class="scrim"></div>
+            <div class="vig"></div>
+            <div class="arrow l dis"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m15 5-7 7 7 7"/></svg></div>
+            <div class="arrow r"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m9 5 7 7-7 7"/></svg></div>
+            <div class="body">
+              <div class="src"><span class="dot" data-lib></span>115 · 在线</div>
+              <h1 class="title">放射危机</h1>
+              <div class="meta">
+                <span>电影</span><i></i><span>2023</span><i></i><span>2 小时 14 分</span><i></i>
+                <span class="tag">4K</span><span class="tag">HDR</span><span class="tag">DTS-HD</span>
+              </div>
+              <p class="ov">切诺基核电站发生泄漏后，一支临时组建的抢修队必须在下一次熔毁前进入堆芯。厂区之外，撤离令与掩盖令同时下达，而他们手里的剂量计开始同时报警。</p>
+              <div class="acts">
+                <div class="btn pri">
+                  <svg width="15" height="17" viewBox="0 0 12 14" fill="currentColor"><path d="M1 1.2v11.6L11 7z"/></svg>
+                  继续观看<span class="sep"></span><span class="sm">剩 16 分钟</span>
+                </div>
+                <div class="btn sec">详情</div>
+              </div>
+            </div>
+            <div class="ind">
+              <span class="pp"><svg width="13" height="15" viewBox="0 0 13 15" fill="currentColor"><rect x="0" y="1" width="3.6" height="13" rx="1"/><rect x="8" y="1" width="3.6" height="13" rx="1"/></svg></span>
+              <span class="bars"><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span>
+            </div>
+          </div>
+
+          <div class="rows">
+            <div class="rowhead">
+              <h3>继续观看</h3><span class="n">4</span>
+              <span class="more">全部<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="strip">
+              <div class="card" data-hover><div class="thumb"><img src="assets/still_c.png" alt=""><div class="prog" style="width:38%"></div></div><div class="cap"><b>放射危机</b><span>S1 E3 · 我们喝的是污染水吗?</span></div></div>
+              <div class="card"><div class="thumb"><img src="assets/still_a.png" alt=""><div class="prog" style="width:62%"></div></div><div class="cap"><b>柏林：抱银貂的女子</b><span>S1 E2 · 第 2 集</span></div></div>
+              <div class="card"><div class="thumb"><img src="assets/still_d.png" alt=""><div class="prog" style="width:14%"></div></div><div class="cap"><b>体育老师</b><span>S1 E2 · 第 2 集</span></div></div>
+              <div class="card"><div class="thumb"><img src="assets/still_b.png" alt=""><div class="prog" style="width:81%"></div></div><div class="cap"><b>21 世纪大君夫人</b><span>S1 E2 · 你要为了一个虚名而嫁给我?</span></div></div>
+            </div>
+            <div class="rowhead" style="margin-top:-6px">
+              <h3>今晚适合看</h3><span class="n">4K · 未观看 · 按评分</span>
+            </div>
+            <div class="strip">
+              <div class="card"><div class="thumb"><img src="assets/still_b.png" alt=""></div><div class="cap"><b>首尔之春</b><span>电影 · 2023</span></div></div>
+              <div class="card"><div class="thumb"><img src="assets/still_d.png" alt=""></div><div class="cap"><b>残酷</b><span>电影 · 2022</span></div></div>
+              <div class="card"><div class="thumb"><img src="assets/still_a.png" alt=""></div><div class="cap"><b>柏林：抱银貂的女子</b><span>剧集 · 2026</span></div></div>
+              <div class="card"><div class="thumb"><img src="assets/still_c.png" alt=""></div><div class="cap"><b>放射危机</b><span>剧集 · 2023</span></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="p-lib" class="hidden">
+          <div class="offbar hidden" id="offbar"><span class="dot off"></span>「演唱会现场」当前离线，显示上次同步的内容（3 天前）</div>
+          <div class="libhead">
+            <div class="l1">
+              <h2>电影</h2>
+              <span class="cnt">共 1,284 部 · 来自 115</span>
+            </div>
+            <div class="l2">
+              <div class="chip on" id="fchip">筛选 <span style="color:#9A968E;font-size:11px">3</span></div>
+              <div class="chip">排序 · 添加时间</div>
+              <div class="chip">类型</div>
+              <div class="sp"></div>
+              <div class="seg" id="seg"><div class="thumb"></div><span class="on">海报</span><span>列表</span></div>
+            </div>
+          </div>
+
+          <div class="sumline" id="sumline">
+            <span class="lb">已筛选</span>
+            <span class="schip">2020 年后 <span class="x">×</span></span>
+            <span class="schip">4K <span class="x">×</span></span>
+            <span class="schip">未观看 <span class="x">×</span></span>
+            <span class="clr">清除全部</span>
+          </div>
+
+          <div class="grid" id="grid"></div>
+
+          <div class="empty hidden" id="empty">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--faint)"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <h4>这个条件下没有片子</h4>
+            <p>「4K」与「纪录片」在 115 里没有交集。</p>
+            <div class="btn sec">清除筛选</div>
+          </div>
+
+          <div class="pop hidden" id="pop">
+            <div class="t">筛选</div>
+            <div class="opt on"><span>4K / 杜比视界</span><span class="ck">✓</span></div>
+            <div class="opt on"><span>2020 年后</span><span class="ck">✓</span></div>
+            <div class="opt on"><span>未观看</span><span class="ck">✓</span></div>
+            <div class="div"></div>
+            <div class="opt"><span>有中文字幕</span></div>
+            <div class="opt"><span>时长 90 分钟内</span></div>
+            <div class="div"></div>
+            <div class="opt"><span>清除全部</span><span style="color:var(--faint)">3 项</span></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const post = [
+  ['assets/p_g.png','首尔之春','2023 · 2 小时 14 分','16','4K'],
+  ['assets/p_h.png','柏林：抱银貂的女子','2026 · 剧集','17',''],
+  ['assets/p3.png','残酷','2022 · 1 小时 58 分','7','HDR'],
+  ['assets/p4.png','放射危机','2023 · 剧集','','4K'],
+  ['assets/poster_e.png','体育老师','2026 · 剧集','3',''],
+  ['assets/poster_f.png','21 世纪大君夫人','2026 · 剧集','',''],
+  ['assets/p3.png','冬眠','2021 · 3 小时 17 分','',''],
+  ['assets/p4.png','漫游','2024 · 1 小时 46 分','2','4K'],
+  ['assets/poster_e.png','静默地带','2025 · 2 小时 03 分','',''],
+  ['assets/poster_f.png','第二性','2024 · 1 小时 39 分','5',''],
+  ['assets/p_g.png','林中来客','2022 · 2 小时 21 分','','HDR'],
+  ['assets/p_h.png','雨月','2020 · 1 小时 52 分','','']
+];
+const grid = document.getElementById('grid');
+grid.innerHTML = post.map(([src,t,s,b,q]) => `
+  <div class="pi">
+    <div class="pf">
+      <img src="${src}" alt="">
+      ${b?`<div class="badge">${b}</div>`:''}
+      ${q?`<div class="quality">${q}</div>`:''}
+    </div>
+    <div class="cap"><b>${t}</b><span>${s}</span></div>
+  </div>`).join('');
+
+const stage = document.getElementById('stage');
+const box = document.getElementById('box');
+function fit(){
+  const w = box.parentElement.clientWidth - 44;
+  const s = Math.min(1, w/1440);
+  stage.style.transform = 'scale('+s+')';
+  box.style.width = (1440*s)+'px';
+  box.style.height = (900*s)+'px';
+}
+window.addEventListener('resize', fit); fit();
+
+const seg = document.getElementById('seg');
+const segSpans = [...seg.querySelectorAll('span')];
+const segThumb = seg.querySelector('.thumb');
+let segIdx = 0;
+function segMove(){
+  const s = segSpans[segIdx];
+  segThumb.style.width = s.offsetWidth + 'px';
+  segThumb.style.transform = 'translateX(' + (s.offsetLeft - 4) + 'px)';
+  segSpans.forEach((x,i)=>x.classList.toggle('on', i===segIdx));
+}
+segSpans.forEach((s,i)=>s.addEventListener('click',()=>{ segIdx=i; segMove(); }));
+window.addEventListener('load', segMove);
+segMove();
+
+let page='home', st={home:'none',lib:'none'};
+const LABEL={none:'默认',hover:'悬停',offline:'来源离线',filter:'筛选展开',loading:'首载骨架',empty:'筛选无结果'};
+function render(){
+  stage.classList.toggle('fade', page==='home');
+  document.getElementById('p-home').classList.toggle('hidden', page!=='home');
+  document.getElementById('p-lib').classList.toggle('hidden', page!=='lib');
+  const s = st[page];
+  const hero = document.getElementById('hero');
+  document.querySelectorAll('.card[data-hover]').forEach(c=>c.classList.remove('hovercard'));
+  document.querySelectorAll('.pi').forEach(p=>p.classList.remove('pfh'));
+  document.getElementById('pop').classList.add('hidden');
+  document.getElementById('empty').classList.add('hidden');
+  document.getElementById('offbar').classList.add('hidden');
+  document.getElementById('sumline').classList.remove('hidden');
+  grid.classList.remove('hidden');
+  hero.classList.remove('showarr');
+  document.getElementById('liboff').classList.remove('isoff');
+  document.getElementById('liboffct').textContent='—';
+  [...grid.children].forEach(pi=>{
+    pi.querySelector('.pf').classList.remove('skel');
+    pi.querySelector('.pf img').style.opacity='';
+    pi.querySelectorAll('.badge,.quality').forEach(e=>e.style.visibility='');
+    const b=pi.querySelector('.cap b'), sp=pi.querySelector('.cap span');
+    b.style.background=''; b.style.color=''; sp.style.color='';
+  });
+  if(page==='lib'){ requestAnimationFrame(segMove); }
+  if(page==='home'){
+    if(s==='hover'){ document.querySelector('.card[data-hover]').classList.add('hovercard'); hero.classList.add('showarr'); }
+    if(s==='offline'){ document.getElementById('liboff').classList.add('isoff'); document.getElementById('liboffct').textContent='离线'; }
+  } else {
+    if(s==='filter'){ document.getElementById('pop').classList.remove('hidden'); }
+    if(s==='hover'){ document.querySelectorAll('.pi')[0].classList.add('pfh'); }
+    if(s==='loading'){
+      document.getElementById('sumline').classList.add('hidden');
+      [...grid.children].forEach(pi=>{
+        pi.querySelector('.pf').classList.add('skel');
+        pi.querySelector('.pf img').style.opacity=0;
+        pi.querySelectorAll('.badge,.quality').forEach(e=>e.style.visibility='hidden');
+        const b=pi.querySelector('.cap b'), sp=pi.querySelector('.cap span');
+        b.style.background='#14171D'; b.style.color='transparent'; sp.style.color='transparent';
+      });
+    }
+    if(s==='empty'){ grid.classList.add('hidden'); document.getElementById('empty').classList.remove('hidden'); }
+  }
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{
+  page=b.dataset.page;
+  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-state]').forEach(x=>{
+    x.classList.toggle('on', x.dataset.state.split(':')[0]===page && x.dataset.state.split(':')[1]===st[page]);
+  });
+  render();
+});
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{
+  const [p,v]=b.dataset.state.split(':');
+  st[p]=v;
+  document.querySelectorAll('[data-state]').forEach(x=>{
+    x.classList.toggle('on', x.dataset.state.split(':')[0]===page && x.dataset.state.split(':')[1]===st[page]);
+  });
+  render();
+});
+render();
+</script>
+</body>
+</html>

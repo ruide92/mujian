@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>幕间 · 界面设计稿 v3</title>
+<style>
+  :root{
+    --bg:#0D0D10;
+    --sb:#050506;
+    --line:rgba(255,255,255,.09);
+    --t1:#FFFFFF;
+    --t2:#B4AFA8;
+    --t3:#7B766F;
+    --accent:#FFFFFF;
+    --sans:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#000}
+  body{
+    font-family:var(--sans);color:var(--t1);background:#000;
+    min-width:1540px;padding:60px 50px 90px;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  svg{display:block}
+
+  .doc-head{width:1440px;margin:0 auto 46px;display:flex;align-items:flex-end;gap:28px}
+  .doc-head h1{font-size:27px;font-weight:700;letter-spacing:.02em}
+  .doc-head .sub{font-size:10.5px;color:var(--t3);letter-spacing:.22em;margin-top:9px}
+  .doc-head .meta{margin-left:auto;text-align:right;font-size:11px;color:var(--t3);line-height:2.1;letter-spacing:.04em}
+  .doc-head .meta b{color:var(--t2);font-weight:400}
+
+  .unit{width:1440px;margin:0 auto 22px}
+  .caption{display:flex;align-items:baseline;gap:13px;margin:0 0 14px 2px}
+  .caption .no{font-size:11px;color:var(--accent);letter-spacing:.18em;font-weight:600}
+  .caption .tt{font-size:13px;color:var(--t1);letter-spacing:.06em;font-weight:500}
+  .caption .dd{font-size:11px;color:var(--t3);letter-spacing:.03em}
+  .notes{display:flex;gap:38px;margin:16px 0 0 2px;flex-wrap:wrap}
+  .notes div{font-size:11px;color:var(--t3);line-height:1.9;letter-spacing:.02em}
+  .notes b{color:var(--t2);font-weight:400}
+  .spacer{height:64px}
+
+  .screen{width:1440px;height:900px;position:relative;overflow:hidden;background:var(--bg);border-radius:12px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.10),0 30px 70px -24px rgba(0,0,0,.9)}
+  .grain{position:absolute;inset:0;z-index:60;pointer-events:none;opacity:.028;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .app{display:flex;height:100%;position:relative;z-index:2}
+
+  /* ---------- 侧栏：纯黑，和内容区明确分界 ---------- */
+  .sb{flex:0 0 236px;background:var(--sb);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;padding:20px 0 12px}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 22px 26px}
+  .mk{position:relative;aspect-ratio:1;border-radius:28%;background:#fff;flex:0 0 auto}
+  .mk::before,.mk::after{content:"";position:absolute;top:21%;width:18%;height:32%;border-radius:999px;background:#0A0A0C}
+  .mk::before{left:28.5%}
+  .mk::after{right:28.5%}
+  .mk i{position:absolute;left:28.5%;right:28.5%;bottom:21%;height:18%;border-radius:999px;background:#0A0A0C}
+  .brand .mk{width:28px;height:28px}
+  .brand-name{font-size:17px;font-weight:700;letter-spacing:.1em;line-height:1}
+  .brand-sub{font-size:7.5px;letter-spacing:.3em;color:var(--t3);margin-top:5px}
+
+  .grp{font-size:10.5px;letter-spacing:.16em;color:var(--t3);padding:18px 22px 8px;font-weight:500}
+  .grp.first{padding-top:0}
+
+  .nav{display:flex;align-items:center;gap:11px;height:38px;margin:1px 10px;padding:0 11px;
+    border-radius:6px;color:var(--t2);font-size:14px;letter-spacing:.02em;position:relative;transition:.14s}
+  .nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;opacity:.85}
+  .nav:hover{background:rgba(255,255,255,.06);color:var(--t1)}
+  .nav.active{background:rgba(255,255,255,.09);color:#fff;font-weight:600}
+  .nav.active svg{stroke:var(--accent);opacity:1}
+  .nav.active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;
+    border-radius:0 2px 2px 0;background:var(--accent)}
+  .nav .badge{margin-left:auto;font-size:10.5px;color:var(--t3);letter-spacing:.04em;font-weight:400}
+
+  .subgroup{position:relative;margin:2px 0 4px}
+  .sub{display:flex;align-items:center;height:30px;margin:0 10px;padding-left:42px;border-radius:5px;
+    font-size:13px;color:var(--t3);letter-spacing:.02em;position:relative;transition:.14s}
+  .sub:hover{color:var(--t2)}
+  .sub.on{color:#F0EBE3;font-weight:500}
+  .sub.on::before{content:"";position:absolute;left:26px;top:50%;width:5px;height:1px;background:var(--accent)}
+
+  .srv{display:flex;align-items:center;gap:8px;height:30px;margin:0 22px;font-size:12px;color:var(--t2);letter-spacing:.02em}
+  .srv .dot{width:6px;height:6px;border-radius:50%;background:#3DDC84;flex:0 0 auto}
+  .srv .dot.off{background:#3A3A3E}
+  .srv em{margin-left:auto;font-style:normal;font-size:10px;color:var(--t3);letter-spacing:.06em}
+
+  .sb-foot{margin-top:auto;padding:13px 20px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px}
+  .avatar{width:27px;height:27px;border-radius:50%;background:#26262A;border:1px solid rgba(255,255,255,.14);
+    display:grid;place-items:center;font-size:11.5px;color:#E6E1D9;flex:0 0 auto}
+  .sb-foot .nm{font-size:12.5px;color:var(--t2);letter-spacing:.02em}
+  .sb-foot .ic{margin-left:auto;color:var(--t3)}
+  .sb-foot .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+
+  /* ---------- 主区 ---------- */
+  .main{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
+  .top{position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;padding:0 36px;z-index:20}
+  .top.solid{position:relative;background:var(--bg);border-bottom:1px solid var(--line)}
+  .crumb{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);letter-spacing:.04em}
+  .crumb b{color:var(--t2);font-weight:400}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .search{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;
+    background:rgba(255,255,255,.11);color:rgba(255,255,255,.7);font-size:12px;letter-spacing:.02em;
+    backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.13);min-width:200px}
+  .search svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .search .kbd{margin-left:auto;font-size:9.5px;letter-spacing:.08em;opacity:.8}
+  .ico{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:rgba(255,255,255,.85);
+    background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(20px)}
+  .ico svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .ico.ava{background:#2A2A2E;font-size:11.5px;color:#E6E1D9}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;height:356px;overflow:hidden;flex:0 0 auto}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%;
+    filter:brightness(1.22) contrast(1.1) saturate(1.12)}
+  .hero .scrim{position:absolute;inset:0;background:
+    linear-gradient(to right,rgba(6,6,8,.92) 0%,rgba(6,6,8,.72) 30%,rgba(6,6,8,.1) 62%,transparent 80%),
+    linear-gradient(to top,var(--bg) 0%,rgba(13,13,16,.92) 8%,rgba(13,13,16,0) 46%),
+    linear-gradient(to bottom,rgba(6,6,8,.62) 0%,transparent 24%)}
+  .hero-body{position:absolute;left:40px;bottom:54px;width:520px;z-index:3}
+  .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:600}
+  .hero h1{font-size:43px;line-height:1.12;letter-spacing:.01em;font-weight:800;color:#fff;margin-top:14px}
+  .meta{display:flex;align-items:center;gap:9px;margin-top:15px;font-size:12.5px;color:rgba(255,255,255,.86);letter-spacing:.02em}
+  .meta .sp{width:2px;height:2px;border-radius:50%;background:rgba(255,255,255,.45)}
+  .meta .score{color:var(--accent);font-weight:700}
+  .hero .desc{margin-top:13px;font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.8);letter-spacing:.01em}
+  .acts{display:flex;gap:10px;margin-top:24px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:6px;
+    font-size:13.5px;letter-spacing:.02em;transition:.14s}
+  .btn.primary{background:#fff;color:#0A0A0C;font-weight:700}
+  .btn.primary:hover{background:#EBE6DE}
+  .btn.primary svg{width:13px;height:13px;fill:#0A0A0C}
+  .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(16px);font-weight:500}
+  .btn.ghost:hover{background:rgba(255,255,255,.24)}
+  .btn.ghost svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9}
+  .btn.mini{width:40px;padding:0;justify-content:center}
+  .btn.mini svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2}
+
+  .dots{position:absolute;left:40px;bottom:28px;display:flex;align-items:center;gap:6px;z-index:4}
+  .dots i{width:20px;height:3px;background:rgba(255,255,255,.28)}
+  .dots i.on{background:#fff}
+  .dots .hint{margin-left:11px;font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.12em}
+  .harr{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:38px;height:38px;
+    border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.24);
+    backdrop-filter:blur(16px);display:grid;place-items:center;opacity:.8;z-index:4}
+  .harr:hover{opacity:1;background:rgba(0,0,0,.8)}
+  .harr svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2}
+
+  /* ---------- 行 ---------- */
+  .rows{padding-top:6px;flex:1;min-height:0;overflow:hidden}
+  .row{margin-bottom:22px;padding-left:40px}
+  .row-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;padding-right:40px}
+  .row-head h2{font-size:18px;letter-spacing:.02em;font-weight:700;color:#fff}
+  .row-head .n{font-size:11px;color:var(--t3);letter-spacing:.04em}
+  .row-head .more{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:11.5px;
+    color:var(--t2);letter-spacing:.02em}
+  .row-head .more:hover{color:#fff}
+  .row-head .more svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2}
+  .track{display:flex;gap:13px;overflow:hidden}
+
+  /* 海报：双色调 + 标题在图下方，没有黑色渐变带 */
+  .pcard{flex:0 0 140px}
+  .art{position:relative;width:140px;height:210px;border-radius:8px;overflow:hidden;isolation:isolate;
+    background:linear-gradient(165deg,var(--a) 0%,var(--b) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+  .art img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.18);
+    mix-blend-mode:luminosity;opacity:.94;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .pcard:hover .art img{transform:scale(1.04)}
+  .pcard:hover .art{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+  .pt{margin-top:9px;font-size:12.5px;font-weight:600;letter-spacing:.01em;color:#F2EEE7;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pm{margin-top:3px;font-size:10.5px;color:var(--t3);letter-spacing:.03em}
+  .ptag{position:absolute;left:7px;top:7px;font-size:9.5px;letter-spacing:.1em;font-weight:700;
+    background:#fff;color:#0A0A0C;border-radius:3px;padding:2px 5px;z-index:3}
+
+  /* 剧集缩略图：真实截图，不做双色调 */
+  .ccard{flex:0 0 224px}
+  .cimg{position:relative;width:224px;height:120px;border-radius:8px;overflow:hidden;background:#15151A;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+  .cimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .cimg .sh{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5) 0%,transparent 46%)}
+  .cprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22)}
+  .cprog i{display:block;height:100%;background:var(--accent)}
+  .cimg .left{position:absolute;right:9px;bottom:9px;font-size:10px;letter-spacing:.04em;color:rgba(255,255,255,.9)}
+  .cimg .ep{position:absolute;left:9px;bottom:9px;font-size:10px;letter-spacing:.04em;color:#fff;font-weight:600}
+  .ct{margin-top:9px;font-size:12.5px;font-weight:600;color:#F2EEE7;letter-spacing:.01em}
+  .cm{margin-top:3px;font-size:10.5px;color:var(--t3);letter-spacing:.03em}
+
+  /* ---------- 媒体库页 ---------- */
+  .lib{padding:20px 36px 0;flex:1;min-height:0;overflow:hidden}
+  .lib-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px}
+  .lib-head h1{font-size:30px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+  .lib-head .st{font-size:11.5px;color:var(--t3);letter-spacing:.03em;padding-bottom:5px}
+  .lib-head .tools{margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:2px}
+  .seg{display:flex;background:rgba(255,255,255,.08);border-radius:6px;padding:2.5px}
+  .seg b{font-weight:400;font-size:11.5px;color:var(--t2);padding:5px 11px;border-radius:4px;letter-spacing:.02em}
+  .seg b.on{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+  .pill{display:flex;align-items:center;gap:6px;height:31px;padding:0 11px;border-radius:6px;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);font-size:11.5px;color:var(--t2);letter-spacing:.02em}
+  .pill svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.2}
+  .filters{display:flex;gap:7px;margin-bottom:16px;align-items:center}
+  .chip{height:28px;padding:0 12px;border-radius:6px;border:1px solid rgba(255,255,255,.12);
+    font-size:11.5px;color:var(--t2);display:flex;align-items:center;letter-spacing:.02em}
+  .chip.on{background:#fff;border-color:#fff;color:#0A0A0C;font-weight:600}
+  .filters .ln{flex:1}
+  .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+  .grid .pm{display:none}
+  .grid .pt{font-size:11.5px;margin-top:8px}
+  .grid .pcard{flex:none}
+  .grid .art{width:100%;height:auto;aspect-ratio:2/3}
+
+  /* ---------- 详情页 ---------- */
+  .bd{position:relative;height:308px;flex:0 0 auto;overflow:hidden}
+  .bd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 46%;
+    filter:brightness(1.24) contrast(1.1) saturate(1.1)}
+  .bd .scrim{position:absolute;inset:0;background:
+    linear-gradient(to right,rgba(6,6,8,.86) 0%,rgba(6,6,8,.5) 30%,rgba(6,6,8,.08) 62%,transparent 100%),
+    linear-gradient(to top,var(--bg) 0%,rgba(13,13,16,.9) 12%,rgba(13,13,16,0) 58%),
+    linear-gradient(to bottom,rgba(6,6,8,.72) 0%,transparent 30%)}
+  .back{position:absolute;left:28px;top:16px;display:flex;align-items:center;gap:6px;font-size:11.5px;
+    color:#fff;letter-spacing:.04em;z-index:5;background:rgba(0,0,0,.46);
+    border:1px solid rgba(255,255,255,.2);padding:6px 12px 6px 8px;border-radius:6px;backdrop-filter:blur(16px)}
+  .back svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2}
+
+  .dbody{position:relative;margin-top:-104px;padding:0 40px;display:flex;gap:30px;z-index:4}
+  .dposter{flex:0 0 182px;width:182px;height:273px;border-radius:8px;overflow:hidden;isolation:isolate;
+    background:linear-gradient(165deg,#3A1410,#C9614A);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+  .dposter img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.18);mix-blend-mode:luminosity;opacity:.94}
+  .dinfo{flex:1;min-width:0;padding-top:58px}
+  .dinfo .kind{font-size:10.5px;letter-spacing:.14em;color:var(--accent);font-weight:600}
+  .dinfo h1{font-size:36px;font-weight:800;letter-spacing:.01em;line-height:1.14;margin-top:10px}
+  .dinfo .orig{font-size:12px;color:var(--t3);letter-spacing:.09em;margin-top:7px}
+  .dinfo .meta{margin-top:14px;font-size:12px;color:var(--t2);letter-spacing:.02em}
+  .dinfo .score{color:var(--accent);font-weight:700;font-size:13px}
+  .tech{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .tech span{font-size:10px;letter-spacing:.06em;padding:3.5px 7px;border-radius:4px;
+    border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.78)}
+  .dinfo .acts{margin-top:18px}
+  .dinfo .desc{margin-top:16px;font-size:13px;line-height:1.75;color:rgba(255,255,255,.8);
+    max-width:640px;letter-spacing:.01em}
+  .crew{margin-top:12px;font-size:11.5px;color:var(--t3);letter-spacing:.02em}
+  .crew b{color:var(--t2);font-weight:400}
+
+  .dmore{padding:16px 40px 0;flex:1;min-height:0;overflow:hidden}
+  .dmore .row{width:auto;margin-bottom:14px;padding-left:0}
+  .ecard{flex:0 0 160px}
+  .eimg{position:relative;width:160px;height:86px;border-radius:6px;overflow:hidden;background:#15151A;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+  .eimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .eimg .sh{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),transparent 62%)}
+  .eimg .no{position:absolute;left:7px;bottom:6px;font-size:10px;letter-spacing:.04em;color:#fff;font-weight:600}
+  .eimg .play{position:absolute;right:7px;bottom:6px;width:18px;height:18px;border-radius:50%;
+    background:#fff;display:grid;place-items:center}
+  .eimg .play svg{width:7px;height:7px;fill:#0A0A0C}
+  .et{margin-top:6px;font-size:11.5px;color:var(--t2);letter-spacing:.02em}
+  .eimg.cur{box-shadow:inset 0 0 0 2px #fff}
+  .eimg.cur .no{color:#fff}
+
+  /* ---------- 侧栏设计说明 ---------- */
+  .detail{width:1440px;height:424px;display:flex;background:var(--bg);border-radius:12px;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,255,255,.10),0 28px 60px -24px rgba(0,0,0,.9);position:relative}
+  .dside{background:var(--sb);border-right:1px solid var(--line);display:flex;flex-direction:column;
+    padding:18px 0 12px;position:relative;flex:0 0 auto}
+  .dside.mini{width:64px;align-items:center;gap:2px}
+  .dside.mini .mk{width:24px;height:24px;margin-bottom:12px}
+  .ni{width:40px;height:38px;border-radius:6px;display:grid;place-items:center;color:var(--t3);position:relative}
+  .ni svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .ni.on{background:rgba(255,255,255,.09)}
+  .ni.on svg{stroke:var(--accent)}
+  .ni.on::before{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:0 2px 2px 0;background:var(--accent)}
+  .dside.mini .ava{margin-top:auto;width:26px;height:26px;border-radius:50%;background:#26262A;
+    border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;font-size:11px;color:#E6E1D9}
+  .dside.full{width:236px}
+  .dside.full .nav{height:36px}
+  .badge-n{position:absolute;width:17px;height:17px;border-radius:50%;background:var(--accent);color:#171008;
+    font-size:10px;font-weight:800;display:grid;place-items:center;z-index:5;box-shadow:0 0 0 3px var(--bg)}
+  .b1{right:-8.5px;top:72px}
+  .b2{right:-8.5px;top:104px}
+  .b3{right:-8.5px;top:141px}
+  .b4{right:-8.5px;bottom:24px}
+
+  .dnotes{flex:1;padding:24px 40px;display:flex;gap:44px}
+  .dnotes .col{flex:1}
+  .dnotes .col.fix{flex:0 0 430px}
+  .h{font-size:11px;letter-spacing:.14em;color:var(--t3);margin-bottom:18px;font-weight:600}
+  .h b{color:var(--t2);font-weight:400;letter-spacing:.02em}
+  .spec{display:flex;flex-direction:column;gap:19px}
+  .spec .it{display:flex;gap:10px}
+  .spec .it .num{flex:0 0 17px;height:17px;border-radius:50%;background:rgba(255,255,255,.12);
+    color:var(--accent);font-size:10px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+  .spec .it .tx{font-size:11.5px;line-height:1.8;color:var(--t3);letter-spacing:.01em}
+  .spec .it .tx b{color:var(--t2);font-weight:500}
+  .type-demo{display:flex;flex-direction:column;gap:13px}
+  .td{display:flex;align-items:baseline;gap:12px}
+  .td .lbl{font-size:9.5px;color:var(--t3);letter-spacing:.1em;width:44px;flex:0 0 auto}
+  .td .v{font-size:22px;letter-spacing:.01em;font-weight:800}
+  .td .v.sm{font-size:16px;letter-spacing:.02em;font-weight:700}
+  .td .v.sans{font-size:12.5px;letter-spacing:.02em;color:var(--t2);font-weight:400}
+  .shotwrap{display:grid;place-items:center;background:#050506}
+  .shot{width:1440px;display:block}
+  .icon-spec{display:flex;align-items:center;gap:22px;margin-top:18px}
+  .mk.big{width:104px;height:104px}
+  .sizes{display:flex;align-items:flex-end;gap:12px}
+  .sizes .sz{font-size:9px;letter-spacing:.08em;color:var(--t3);padding-bottom:2px;white-space:nowrap}
+  .igeo{font-size:11px;line-height:1.85;color:var(--t3);letter-spacing:.02em}
+  .igeo b{color:var(--t2);font-weight:500}
+  .rule-line{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:11px;line-height:1.9;color:var(--t3);letter-spacing:.02em}
+  .rule-line b{color:var(--t2);font-weight:400}
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <div>
+    <h1>幕间 · 界面设计稿</h1>
+    <div class="sub">MUJIAN — DESKTOP UI / V4</div>
+  </div>
+  <div class="meta">
+    <div>画布 <b>1440 × 900</b>　侧栏 <b>236 / 64</b></div>
+    <div>底色 <b>内容 #0D0D10 · 侧栏 #050506</b>　强调 <b>白</b></div>
+    <div>全站 <b>无衬线 · 纯黑白</b>　海报 <b>保留内容色</b></div>
+  </div>
+</div>
+
+<!-- ============ 01 首页：保持现有方案，不改 ============ -->
+<div class="unit">
+  <div class="caption">
+    <span class="no">01</span>
+    <span class="tt">首页 / 保持现有方案，不改</span>
+    <span class="dd">下图为当前运行中的真实窗口截图</span>
+  </div>
+
+  <div class="screen shotwrap">
+    <img class="shot" src="art/app-home.png" alt="当前运行的首页">
+    <div class="grain"></div>
+  </div>
+
+  <div class="notes">
+    <div><b>首页</b>　大图 + 单列横滑行 + 圆点和暂停键，就是你一直在用的这一版，这次一行不动</div>
+    <div><b>主题</b>　首页本来是纯黑白，其余页面和侧栏现在统一成同一套黑白</div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- ============ 02 媒体库 ============ -->
+<div class="unit">
+  <div class="caption">
+    <span class="no">02</span>
+    <span class="tt">二级页 / 媒体库 · 电影</span>
+    <span class="dd">七列海报墙，界面纯黑白，海报保留内容色</span>
+  </div>
+
+  <div class="screen">
+    <div class="app">
+      <aside class="sb">
+        <div class="brand">
+          <div class="mk"><i></i></div>
+          <div>
+            <div class="brand-name">幕间</div>
+            <div class="brand-sub">MUJIAN</div>
+          </div>
+        </div>
+
+        <div class="grp first">浏览</div>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+          <span>发现</span>
+        </a>
+        <a class="nav active">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 12h18"/></svg>
+          <span>电影</span><span class="badge">128</span>
+        </a>
+        <div class="subgroup">
+          <a class="sub on">全部 128</a>
+          <a class="sub">未观看 31</a>
+          <a class="sub">系列合集 9</a>
+        </div>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M8 22h8M12 19v3"/></svg>
+          <span>剧集</span><span class="badge">46</span>
+        </a>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.4 5.6.7-4.2 4 1.2 5.9L12 16.8 7 19l1.2-5.9-4.2-4 5.6-.7z"/></svg>
+          <span>动漫</span>
+        </a>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>
+          <span>纪录</span>
+        </a>
+
+        <div class="grp">我的</div>
+        <a class="nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>继续观看</span></a>
+        <a class="nav"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7"/><path d="M18 15v6M15 18h6"/></svg><span>片单</span></a>
+        <a class="nav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a3.8 3.8 0 017-2.1A3.8 3.8 0 0119 11c0 4.6-7 9-7 9z"/></svg><span>收藏</span></a>
+        <a class="nav"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg><span>播放历史</span></a>
+
+        <div class="grp">服务器</div>
+        <div class="srv"><i class="dot"></i><span>客厅 · NAS</span><em>在线</em></div>
+        <div class="srv"><i class="dot off"></i><span>卧室 mini</span><em>休眠</em></div>
+
+        <div class="sb-foot">
+          <div class="avatar">锐</div>
+          <div class="nm">锐的工作台</div>
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+        </div>
+      </aside>
+
+      <div class="main">
+        <div class="top solid">
+          <div class="crumb">媒体库 <span>/</span> <b>电影</b></div>
+          <div class="right">
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <span>搜索影片、演员、片单</span>
+              <span class="kbd">⌘K</span>
+            </div>
+            <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></div>
+            <div class="ico ava">锐</div>
+          </div>
+        </div>
+
+        <div class="lib">
+          <div class="lib-head">
+            <h1>电影</h1>
+            <div class="st">128 部 · 4.2 TB · 客厅 NAS</div>
+            <div class="tools">
+              <div class="seg"><b class="on">海报墙</b><b>列表</b></div>
+              <div class="pill">按添加时间 <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+            </div>
+          </div>
+
+          <div class="filters">
+            <div class="chip on">全部</div>
+            <div class="chip">未观看</div>
+            <div class="chip">已看</div>
+            <div class="chip">收藏</div>
+            <div class="ln"></div>
+            <div class="chip">类型 <svg viewBox="0 0 24 24" style="width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.4;margin-left:5px"><path d="M6 9l6 6 6-6"/></svg></div>
+            <div class="chip">年份</div>
+          </div>
+
+          <div class="grid">
+            <div class="pcard" style="--a:#1B2A4A;--b:#7E96C4"><div class="art"><img src="art/poster-snow.png"></div><div class="pt">雪线</div><div class="pm">2026 · 8.4</div></div>
+            <div class="pcard" style="--a:#3A2408;--b:#E0A055"><div class="art"><img src="art/poster-corridor.png"></div><div class="pt">第十三封信</div><div class="pm">2024 · 7.9</div></div>
+            <div class="pcard" style="--a:#10262A;--b:#7FA9A4"><div class="art"><img src="art/poster-sea.png"></div><div class="pt">海边的房间</div><div class="pm">2026 · 8.1</div></div>
+            <div class="pcard" style="--a:#2E1608;--b:#E08A3C"><div class="art"><img src="art/poster-bus.png"></div><div class="pt">末班车</div><div class="pm">2025 · 7.6</div></div>
+            <div class="pcard" style="--a:#4A4438;--b:#E8DCC4"><div class="art"><img src="art/poster-chair.png"></div><div class="pt">空椅子</div><div class="pm">2026 · 8.8</div></div>
+            <div class="pcard" style="--a:#2A1820;--b:#B07C86"><div class="art"><img src="art/poster-pier.png"></div><div class="pt">两个人的码头</div><div class="pm">2025 · 7.2</div></div>
+            <div class="pcard" style="--a:#3A1410;--b:#C9614A"><div class="art"><img src="art/poster-eye.png"><div class="ptag">新</div></div><div class="pt">她的侧影</div><div class="pm">2025 · 8.6</div></div>
+
+            <div class="pcard" style="--a:#2A1820;--b:#B07C86"><div class="art"><img src="art/poster-pier.png" style="object-position:56% 34%"></div><div class="pt">归途</div><div class="pm">2023 · 7.4</div></div>
+            <div class="pcard" style="--a:#3A2408;--b:#E0A055"><div class="art"><img src="art/poster-chair.png" style="object-position:44% 58%"></div><div class="pt">午后三时</div><div class="pm">2024 · 7.8</div></div>
+            <div class="pcard" style="--a:#1B2A4A;--b:#7E96C4"><div class="art"><img src="art/poster-snow.png" style="object-position:50% 28%"></div><div class="pt">白昼将尽</div><div class="pm">2022 · 8.0</div></div>
+            <div class="pcard" style="--a:#10262A;--b:#7FA9A4"><div class="art"><img src="art/poster-corridor.png" style="object-position:50% 66%"></div><div class="pt">暗门</div><div class="pm">2023 · 6.9</div></div>
+            <div class="pcard" style="--a:#4A4438;--b:#E8DCC4"><div class="art"><img src="art/poster-sea.png" style="object-position:50% 62%"></div><div class="pt">潮汐表</div><div class="pm">2025 · 7.7</div></div>
+            <div class="pcard" style="--a:#2E1608;--b:#E08A3C"><div class="art"><img src="art/poster-bus.png" style="object-position:38% 38%"></div><div class="pt">十七路</div><div class="pm">2024 · 7.1</div></div>
+            <div class="pcard" style="--a:#3A1410;--b:#C9614A"><div class="art"><img src="art/poster-eye.png" style="object-position:50% 56%"></div><div class="pt">无声戏</div><div class="pm">2026 · 8.3</div></div>
+
+            <div class="pcard" style="--a:#1B2A4A;--b:#7E96C4"><div class="art"><img src="art/poster-snow.png" style="object-position:44% 58%"></div><div class="pt">长夜将尽</div><div class="pm">2026 · 8.7</div></div>
+            <div class="pcard" style="--a:#10262A;--b:#7FA9A4"><div class="art"><img src="art/poster-corridor.png" style="object-position:42% 40%"></div><div class="pt">七号房</div><div class="pm">2025 · 7.3</div></div>
+            <div class="pcard" style="--a:#2A1820;--b:#B07C86"><div class="art"><img src="art/poster-sea.png" style="object-position:52% 34%"></div><div class="pt">港口</div><div class="pm">2024 · 8.2</div></div>
+            <div class="pcard" style="--a:#4A4438;--b:#E8DCC4"><div class="art"><img src="art/poster-pier.png" style="object-position:46% 60%"></div><div class="pt">白露</div><div class="pm">2026 · 7.5</div></div>
+            <div class="pcard" style="--a:#2E1608;--b:#E08A3C"><div class="art"><img src="art/poster-bus.png" style="object-position:56% 30%"></div><div class="pt">玻璃</div><div class="pm">2023 · 7.0</div></div>
+            <div class="pcard" style="--a:#3A2408;--b:#E0A055"><div class="art"><img src="art/poster-chair.png" style="object-position:52% 34%"></div><div class="pt">山中来信</div><div class="pm">2025 · 8.5</div></div>
+            <div class="pcard" style="--a:#3A1410;--b:#C9614A"><div class="art"><img src="art/poster-eye.png" style="object-position:34% 44%"></div><div class="pt">冬泳</div><div class="pm">2026 · 7.9</div></div>
+            <div class="pcard" style="--a:#1B2A4A;--b:#7E96C4"><div class="art"><img src="art/poster-bus.png" style="object-position:46% 44%"></div><div class="pt">站台</div><div class="pm">2025 · 7.8</div></div>
+            <div class="pcard" style="--a:#3A2408;--b:#E0A055"><div class="art"><img src="art/poster-pier.png" style="object-position:50% 50%"></div><div class="pt">暮色</div><div class="pm">2024 · 8.1</div></div>
+            <div class="pcard" style="--a:#4A4438;--b:#E8DCC4"><div class="art"><img src="art/poster-eye.png" style="object-position:58% 30%"></div><div class="pt">静默</div><div class="pm">2026 · 7.4</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="notes">
+    <div><b>层级</b>　二级菜单展开在选中项正下方，带 5px 白色短划标记，不用灰雾块</div>
+    <div><b>色相</b>　同一批素材按七个色相分离，墙上有冷暖对比，不再是七块抹布</div>
+    <div><b>工具</b>　海报墙 / 列表、排序、筛选压在同一行，选中态用白底反白，最醒目</div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- ============ 03 影片信息 ============ -->
+<div class="unit">
+  <div class="caption">
+    <span class="no">03</span>
+    <span class="tt">影片信息 / 详情</span>
+    <span class="dd">背景提亮 + 海报浮起 + 技术标识 + 选集</span>
+  </div>
+
+  <div class="screen">
+    <div class="app">
+      <aside class="sb">
+        <div class="brand">
+          <div class="mk"><i></i></div>
+          <div>
+            <div class="brand-name">幕间</div>
+            <div class="brand-sub">MUJIAN</div>
+          </div>
+        </div>
+
+        <div class="grp first">浏览</div>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+          <span>发现</span>
+        </a>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 12h18"/></svg>
+          <span>电影</span><span class="badge">128</span>
+        </a>
+        <a class="nav active">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M8 22h8M12 19v3"/></svg>
+          <span>剧集</span><span class="badge">46</span>
+        </a>
+        <div class="subgroup">
+          <a class="sub">最近添加</a>
+          <a class="sub on">正在追 4</a>
+          <a class="sub">系列合集</a>
+        </div>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.4 5.6.7-4.2 4 1.2 5.9L12 16.8 7 19l1.2-5.9-4.2-4 5.6-.7z"/></svg>
+          <span>动漫</span>
+        </a>
+        <a class="nav">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>
+          <span>纪录</span>
+        </a>
+
+        <div class="grp">我的</div>
+        <a class="nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>继续观看</span></a>
+        <a class="nav"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7"/><path d="M18 15v6M15 18h6"/></svg><span>片单</span></a>
+        <a class="nav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a3.8 3.8 0 017-2.1A3.8 3.8 0 0119 11c0 4.6-7 9-7 9z"/></svg><span>收藏</span></a>
+        <a class="nav"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg><span>播放历史</span></a>
+
+        <div class="grp">服务器</div>
+        <div class="srv"><i class="dot"></i><span>客厅 · NAS</span><em>在线</em></div>
+        <div class="srv"><i class="dot off"></i><span>卧室 mini</span><em>休眠</em></div>
+
+        <div class="sb-foot">
+          <div class="avatar">锐</div>
+          <div class="nm">锐的工作台</div>
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+        </div>
+      </aside>
+
+      <div class="main">
+        <div class="bd">
+          <img src="art/still-window.png" alt="">
+          <div class="scrim"></div>
+          <div class="back">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+            <span>返回</span>
+          </div>
+        </div>
+
+        <div class="dbody">
+          <div class="dposter"><img src="art/poster-eye.png" alt=""></div>
+          <div class="dinfo">
+            <div class="kind">剧集 · 第 1 季</div>
+            <h1>她的侧影</h1>
+            <div class="orig">Silhouettes in the Rain</div>
+            <div class="meta">
+              <span class="score">8.6</span> · 2025 · 8 集 × 47 分 · 16 岁以上 · 陈默 导演
+            </div>
+            <div class="tech">
+              <span>4K</span><span>HDR10</span><span>杜比视界</span><span>DTS-HD MA 5.1</span><span>简体中文</span><span>内封字幕</span>
+            </div>
+            <div class="acts">
+              <a class="btn primary">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>继续播放 · S01E03</span>
+              </a>
+              <a class="btn ghost">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>片单</span>
+              </a>
+              <a class="btn ghost mini">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="18" r="1.4"/></svg>
+              </a>
+            </div>
+            <div class="desc">
+              雨夜，一位录音师在旧公寓里录到一段不该存在的对话。她循着声音找人，却发现每个回声都指向自己。
+            </div>
+            <div class="crew">导演 <b>陈默</b>　编剧 <b>林知远</b>　主演 <b>李雨 / 周牧 / 何清</b></div>
+          </div>
+        </div>
+
+        <div class="dmore">
+          <div class="row">
+            <div class="row-head">
+              <h2>选集</h2>
+              <span class="n">第 1 季 · 8 集</span>
+              <a class="more">全部 <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+            </div>
+            <div class="track">
+              <div class="ecard" style="--a:#1B2A4A;--b:#7E96C4">
+                <div class="eimg"><img src="art/still-window.png" style="object-position:56% 50%"><div class="sh"></div><div class="no">E01</div></div>
+                <div class="et">雨声</div>
+              </div>
+              <div class="ecard" style="--a:#10262A;--b:#7FA9A4">
+                <div class="eimg"><img src="art/still-alley.png" style="object-position:46% 50%"><div class="sh"></div><div class="no">E02</div></div>
+                <div class="et">回声</div>
+              </div>
+              <div class="ecard" style="--a:#2E1608;--b:#E08A3C">
+                <div class="eimg cur"><img src="art/hero-platform.png" style="object-position:58% 46%"><div class="sh"></div><div class="no">E03 · 观看中</div><div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+                <div class="et">第三个夜晚</div>
+              </div>
+              <div class="ecard" style="--a:#3A2408;--b:#E0A055">
+                <div class="eimg"><img src="art/poster-corridor.png" style="object-position:50% 56%"><div class="sh"></div><div class="no">E04</div></div>
+                <div class="et">门缝</div>
+              </div>
+              <div class="ecard" style="--a:#2A1820;--b:#B07C86">
+                <div class="eimg"><img src="art/poster-bus.png" style="object-position:50% 52%"><div class="sh"></div><div class="no">E05</div></div>
+                <div class="et">末班</div>
+              </div>
+              <div class="ecard" style="--a:#4A4438;--b:#E8DCC4">
+                <div class="eimg"><img src="art/still-alley.png" style="object-position:72% 44%"><div class="sh"></div><div class="no">E06</div></div>
+                <div class="et">空号</div>
+              </div>
+              <div class="ecard" style="--a:#3A1410;--b:#C9614A">
+                <div class="eimg"><img src="art/poster-sea.png" style="object-position:50% 44%"><div class="sh"></div><div class="no">E07</div></div>
+                <div class="et">退潮</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-head">
+              <h2>相似推荐</h2>
+              <span class="n">同一导演</span>
+              <a class="more">更多 <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+            </div>
+            <div class="track">
+              <div class="pcard" style="flex:0 0 126px;--a:#10262A;--b:#7FA9A4"><div class="art" style="width:126px;height:189px"><img src="art/poster-sea.png"></div><div class="pt" style="font-size:11.5px">海边的房间</div></div>
+              <div class="pcard" style="flex:0 0 126px;--a:#1B2A4A;--b:#7E96C4"><div class="art" style="width:126px;height:189px"><img src="art/poster-snow.png"></div><div class="pt" style="font-size:11.5px">雪线</div></div>
+              <div class="pcard" style="flex:0 0 126px;--a:#3A2408;--b:#E0A055"><div class="art" style="width:126px;height:189px"><img src="art/poster-corridor.png"></div><div class="pt" style="font-size:11.5px">第十三封信</div></div>
+              <div class="pcard" style="flex:0 0 126px;--a:#4A4438;--b:#E8DCC4"><div class="art" style="width:126px;height:189px"><img src="art/poster-chair.png"></div><div class="pt" style="font-size:11.5px">空椅子</div></div>
+              <div class="pcard" style="flex:0 0 126px;--a:#2A1820;--b:#B07C86"><div class="art" style="width:126px;height:189px"><img src="art/poster-pier.png"></div><div class="pt" style="font-size:11.5px">两个人的码头</div></div>
+              <div class="pcard" style="flex:0 0 126px;--a:#2E1608;--b:#E08A3C"><div class="art" style="width:126px;height:189px"><img src="art/poster-bus.png"></div><div class="pt" style="font-size:11.5px">末班车</div></div>
+              <div class="pcard" style="flex:0 0 126px;--a:#3A1410;--b:#C9614A"><div class="art" style="width:126px;height:189px"><img src="art/poster-eye.png"></div><div class="pt" style="font-size:11.5px">她的侧影</div></div>
+              <div class="pcard" style="flex:0 0 126px;--a:#1B2A4A;--b:#7E96C4"><div class="art" style="width:126px;height:189px"><img src="art/poster-snow.png" style="object-position:50% 30%"></div><div class="pt" style="font-size:11.5px">白昼将尽</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="notes">
+    <div><b>背景</b>　剧照提亮 24%，不再是纯黑；底部融进内容底色</div>
+    <div><b>海报</b>　182px 浮起压过背景，铁锈红调，和背景的暖光同族</div>
+    <div><b>技术标识</b>　4K / HDR / 音轨 / 字幕紧贴片名下方</div>
+    <div><b>选集</b>　每集给不同色相，当前集描白边 + 播放键</div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<!-- ============ 04 侧栏 ============ -->
+<div class="unit">
+  <div class="caption">
+    <span class="no">04</span>
+    <span class="tt">侧栏 / 两次状态与规则</span>
+    <span class="dd">鼠标移开收回 64px，移回展开 236px</span>
+  </div>
+
+  <div class="detail">
+    <div class="dside mini">
+      <div class="mk"><i></i></div>
+      <div class="ni on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></div>
+      <div class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 12h18"/></svg></div>
+      <div class="ni"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M8 22h8M12 19v3"/></svg></div>
+      <div class="ni"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.4 5.6.7-4.2 4 1.2 5.9L12 16.8 7 19l1.2-5.9-4.2-4 5.6-.7z"/></svg></div>
+      <div class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg></div>
+      <div class="ni" style="margin-top:8px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+      <div class="ni"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a3.8 3.8 0 017-2.1A3.8 3.8 0 0119 11c0 4.6-7 9-7 9z"/></svg></div>
+      <div class="ava">锐</div>
+    </div>
+
+    <div class="dside full">
+      <div class="brand">
+        <div class="mk"><i></i></div>
+        <div>
+          <div class="brand-name">幕间</div>
+          <div class="brand-sub">MUJIAN</div>
+        </div>
+      </div>
+      <div class="grp first">浏览</div>
+      <a class="nav active">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+        <span>发现</span>
+      </a>
+      <div class="subgroup">
+        <a class="sub on">今日推荐</a>
+        <a class="sub">新片上架</a>
+        <a class="sub">本周榜单</a>
+      </div>
+      <a class="nav">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 12h18"/></svg>
+        <span>电影</span><span class="badge">128</span>
+      </a>
+      <a class="nav">
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M8 22h8M12 19v3"/></svg>
+        <span>剧集</span><span class="badge">46</span>
+      </a>
+      <a class="nav">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.4 5.6.7-4.2 4 1.2 5.9L12 16.8 7 19l1.2-5.9-4.2-4 5.6-.7z"/></svg>
+        <span>动漫</span>
+      </a>
+      <div class="sb-foot">
+        <div class="avatar">锐</div>
+        <div class="nm">锐的工作台</div>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+      </div>
+
+      <div class="badge-n b1">1</div>
+      <div class="badge-n b2">2</div>
+      <div class="badge-n b3">3</div>
+      <div class="badge-n b4">4</div>
+    </div>
+
+    <div class="dnotes">
+      <div class="col fix">
+        <div class="h">侧栏 · <b>四条规则</b></div>
+        <div class="spec">
+          <div class="it"><span class="num">1</span><span class="tx"><b>分组标签</b>　10.5px 宽字距，比菜单项暗两档；用留白切区块，不画分割线。</span></div>
+          <div class="it"><span class="num">2</span><span class="tx"><b>选中态</b>　左侧 3px 白色竖条 + 9% 白色底 + 图标转白 + 文字加粗转白。纯黑白，靠明度分层。</span></div>
+          <div class="it"><span class="num">3</span><span class="tx"><b>二级层次</b>　展开在选中项正下方，缩进 42px，选中项前面一道 5px 白色短划，不加背景。</span></div>
+          <div class="it"><span class="num">4</span><span class="tx"><b>底部固定</b>　用户与设置钉在底边；服务器状态单独一组，带在线/休眠指示点。</span></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="h">排版 · <b>全站无衬线 · 纯黑白</b></div>
+        <div class="type-demo">
+          <div class="td"><span class="lbl">片名</span><span class="v">长夜将尽</span></div>
+          <div class="td"><span class="lbl">分区</span><span class="v sm">继续观看</span></div>
+          <div class="td"><span class="lbl">界面</span><span class="v sans">128 部 · 4.2 TB · 客厅 NAS</span></div>
+        </div>
+        <div class="icon-spec">
+          <div class="mk big"><i></i></div>
+          <div class="sizes">
+            <div class="mk" style="width:56px;height:56px"><i></i></div>
+            <div class="mk" style="width:32px;height:32px"><i></i></div>
+            <div class="mk" style="width:20px;height:20px"><i></i></div>
+            <div class="mk" style="width:14px;height:14px"><i></i></div>
+            <div class="sz">56 / 32 / 20 / 14</div>
+          </div>
+          <div class="igeo">
+            <b>图标</b>　圆角方块，两根全圆头竖条是幕布<br>
+            下面一道横杠是台口，和竖条同宽同圆头<br>
+            全部尺寸按百分比画，缩到 14px 不糊
+          </div>
+        </div>
+        <div class="rule-line">
+          圆角 <b>图标 28% / 海报 8px / 按钮 6px / 侧栏块 6px</b><br>
+          栅格 <b>8px</b>　内容边距 <b>40px</b>　行间距 <b>26px</b><br>
+          强调色就是白本身，只用在：<b>选中态、进度、评分</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div><b>收起 / 展开</b>　由鼠标位置触发，不做手动开关——恢复你上次说的自动隐藏</div>
+    <div><b>收起态</b>　只留图标，选中项仍有白色竖条，不丢定位</div>
+    <div><b>分界</b>　侧栏 #050506 对内容 #0D0D10，1px 线，切换时结构不会糊在一起</div>
+  </div>
+</div>
+
+</body>
+</html>
