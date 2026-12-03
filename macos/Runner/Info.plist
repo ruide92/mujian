@@ -61,9 +61,12 @@
 	<false/>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
+	<!-- Our own appcast. It does not exist yet: until a release feed and its
+	     EdDSA key pair are published, update checks find nothing, which is the
+	     correct state for this fork. The upstream SUPublicEDKey is deliberately
+	     gone - keeping it would let payloads signed for the upstream product
+	     validate as ours, and we cannot sign with their private key. -->
 	<key>SUFeedURL</key>
-	<string>https://cdn.jsdelivr.net/gh/edde746/plezy@appcast/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>q7t6eu1txRrqv1PeWDCRV95rFxnmD/D3GZWbUPMwUyU=</string>
+	<string>https://cdn.jsdelivr.net/gh/ruide92/mujian@appcast/appcast.xml</string>
 </dict>
 </plist>

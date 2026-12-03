@@ -15,8 +15,13 @@ import 'base_shared_preferences_service.dart';
 /// via auto_updater for native update dialogs and in-app installs.
 /// On all other platforms: falls back to GitHub API check + browser link dialog.
 class UpdateService {
-  static const String _githubRepo = 'edde746/plezy';
-  static const String _feedUrl = 'https://cdn.jsdelivr.net/gh/edde746/plezy@appcast/appcast.xml';
+  /// Our own repository. This pointed at the upstream project, which is not a
+  /// cosmetic leftover: with `ENABLE_UPDATE_CHECK` on, the app asked upstream's
+  /// appcast whether a newer Plezy existed and would have offered to install
+  /// it over this build. Both the native feed and the GitHub fallback now stay
+  /// inside the fork.
+  static const String _githubRepo = 'ruide92/mujian';
+  static const String _feedUrl = 'https://cdn.jsdelivr.net/gh/ruide92/mujian@appcast/appcast.xml';
 
   static const String _keySkippedVersion = 'update_skipped_version';
   static const String _keyLastCheckTime = 'update_last_check_time';

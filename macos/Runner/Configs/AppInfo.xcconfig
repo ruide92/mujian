@@ -1,6 +1,12 @@
+// PRODUCT_NAME drives the .app filename, the Dock label and the About panel.
+// It was still the upstream product name, which is why a Mac build introduced
+// itself as Plezy.
+PRODUCT_NAME = Mujian
 
-PRODUCT_NAME = Plezy
-
+// Left as-is on purpose: the bundle identifier decides where the app's
+// preferences and container live, so changing it orphans every setting on an
+// install that already exists. Renaming it is a data-migration decision, not a
+// find-and-replace.
 PRODUCT_BUNDLE_IDENTIFIER = com.edde746.plezy
 
-PRODUCT_COPYRIGHT = Copyright © 2025 edde746
+PRODUCT_COPYRIGHT = Copyright © 2026 Mujian
