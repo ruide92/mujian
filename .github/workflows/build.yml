@@ -216,6 +216,13 @@ jobs:
       id-token: write
       attestations: write
       contents: read
+    # Signing needs an Apple Developer ID and a Sparkle key. Without them this
+    # job still builds and packages, and ships an unsigned DMG; the alternative
+    # is a red job on any fork with no certificates to import. Declared at job
+    # level because a step's own `env` is not what its `if` reads.
+    env:
+      MACOS_CERT_P12: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
+      SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -252,7 +259,21 @@ jobs:
       - name: Build macOS
         run: flutter build macos --release ${{ env.RELEASE_DART_DEFINES }} --dart-define=SUPPORTER_MODE=unlocked --split-debug-info=debug-info/macos
 
+      # Every packaging step below names Mujian.app. If PRODUCT_NAME in
+      # macos/Runner/Configs/AppInfo.xcconfig drifts, they would all fail on a
+      # missing path instead of saying why.
+      - name: Verify the built bundle is named for this product
+        run: |
+          APP=build/macos/Build/Products/Release/Mujian.app
+          if [ ! -d "$APP" ]; then
+            echo "::error::$APP is missing; PRODUCT_NAME no longer matches the packaging steps" >&2
+            ls -1 build/macos/Build/Products/Release >&2 || true
+            exit 1
+          fi
+          echo "Bundle: $APP"
+
       - name: Import Code Signing Certificate
+        if: env.MACOS_CERT_P12 != ''
         env:
           MACOS_CERTIFICATE_BASE64: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -272,6 +293,7 @@ jobs:
           security list-keychains -d user -s $KEYCHAIN_PATH login.keychain
 
       - name: Sign Application
+        if: env.MACOS_CERT_P12 != ''
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -312,6 +334,7 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 
       - name: Notarize Application
+        if: env.MACOS_CERT_P12 != ''
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
