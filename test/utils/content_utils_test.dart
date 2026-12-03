@@ -54,6 +54,24 @@ void main() {
       expect(formatContentRating('1/foo'), '1/foo');
       expect(formatContentRating('a/foo'), 'a/foo');
     });
+
+    test('strips a colon country tag', () {
+      expect(formatContentRating('US:TV-MA'), 'TV-MA');
+      expect(formatContentRating('us:R'), 'R');
+      // A hyphenated regional code is the certificate itself, not a prefix.
+      expect(formatContentRating('KR-12'), 'KR-12');
+    });
+
+    test('collapses the two spellings of one rating Emby sends', () {
+      // The server joins regional ratings with " / ", so one title arrives as
+      // "US:R / US:Rated R" — the same certificate twice, in two spellings.
+      expect(formatContentRating('US:R / US:Rated R'), 'R');
+      expect(formatContentRating('Rated PG-13'), 'PG-13');
+    });
+
+    test('keeps genuinely different regional ratings', () {
+      expect(formatContentRating('US:R / gb/18'), 'R / 18');
+    });
   });
 
   group('MediaItemTypes.shouldHideSpoiler', () {

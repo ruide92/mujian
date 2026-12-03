@@ -44,18 +44,39 @@ class ContentTypeHelper {
   }
 }
 
-/// Utility function to format content ratings by removing country prefixes
+/// Utility function to format content ratings by removing country prefixes.
+///
+/// A server can carry more than one regional rating on one title: Emby stores
+/// `US:R / US:Rated R`, and a naive single-prefix strip left that reading as
+/// `R / Rated R` — the same certificate twice. Every segment is normalised on
+/// its own and the duplicates collapse, so the two-spelling case renders as a
+/// single `R`.
 String formatContentRating(String? contentRating) {
   if (contentRating == null || contentRating.isEmpty) {
     return '';
   }
 
-  final regex = RegExp(r'^[a-z]{2,3}/(.+)$', caseSensitive: false);
-  final match = regex.firstMatch(contentRating);
+  // `us/PG-13`, `US:TV-MA` — a country tag in front of the certificate.
+  final countryPrefix = RegExp(r'^[a-z]{2,3}\s*[/:]\s*', caseSensitive: false);
+  // `Rated R` is the long spelling of `R`.
+  final ratedPrefix = RegExp(r'^rated\s+', caseSensitive: false);
 
-  if (match != null && match.groupCount >= 1) {
-    return match.group(1) ?? contentRating;
+  String normalise(String segment) {
+    var value = segment.trim().replaceFirst(countryPrefix, '').trim();
+    final shortened = value.replaceFirst(ratedPrefix, '').trim();
+    if (shortened.isNotEmpty) value = shortened;
+    return value;
   }
 
-  return contentRating;
+  final seen = <String>{};
+  final parts = <String>[];
+  // Only a spaced slash separates two certificates (`US:R / US:Rated R`).
+  // An unspaced one is part of the value itself (`1/foo`), so it stays whole.
+  for (final segment in contentRating.split(RegExp(r'\s+/\s+'))) {
+    final value = normalise(segment);
+    if (value.isEmpty || !seen.add(value.toLowerCase())) continue;
+    parts.add(value);
+  }
+
+  return parts.isEmpty ? contentRating : parts.join(' / ');
 }
