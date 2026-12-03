@@ -298,7 +298,7 @@ final class _FakeWorld extends _World {
     required Duration shareDurationWait,
   }) => WatchTogetherProvider(
     partyFactory: relay.party,
-    clientName: () async => 'Plezy/9.9.9',
+    clientName: () async => 'Mujian/9.9.9',
     displayName: () => name,
     profileId: () => profileId,
     clientFor: clientFor,
@@ -403,7 +403,7 @@ void main() {
           {for (final p in view.provider.participants) p.peerId: p.name},
           {h.peerId: 'Host', g.peerId: 'Guest One'},
         );
-        expect(view.provider.participants.map((p) => p.client).toSet(), {'Plezy/9.9.9'});
+        expect(view.provider.participants.map((p) => p.client).toSet(), {'Mujian/9.9.9'});
       }
       expect(world.relay.sent('join').single['name'], 'Guest One');
       await world.noticed<JoinedNotice>(h, 'the host is told', (n) => n.name == 'Guest One');
@@ -419,21 +419,21 @@ void main() {
       }
     });
 
-    _roomTest('a code without a room is refused, and a display name without text is Plezy', (world) async {
+    _roomTest('a code without a room is refused, and a display name without text is Mujian', (world) async {
       final h = world.member('\u202E\n');
       await world.settle(h.provider.createRoom());
       final g = world.guest();
 
       expect(await world.refusal(g.provider.joinRoom('K7M-Q2Y')), owp.ErrorCode.roomNotFound);
       expect(g.provider.isInSession, isFalse);
-      expect(h.provider.participants.single.name, 'Plezy');
+      expect(h.provider.participants.single.name, 'Mujian');
     });
 
-    _roomTest('a build without a package version creates rooms as Plezy/unknown', (world) async {
+    _roomTest('a build without a package version creates rooms as Mujian/unknown', (world) async {
       // A distro package that splits the Linux bundle leaves package_info_plus
-      // no version.json, and the SDK refuses a `client` of `Plezy/` (#3074).
+      // no version.json, and the SDK refuses a `client` of `Mujian/` (#3074).
       PackageInfo.setMockInitialValues(
-        appName: 'Plezy',
+        appName: 'Mujian',
         packageName: 'com.plezy.test',
         version: '',
         buildNumber: '',
@@ -445,7 +445,7 @@ void main() {
       world._members.add(h);
 
       expect(await world.settle(h.provider.createRoom()), FakeOwpRelay.code);
-      expect(h.provider.participants.single.client, 'Plezy/${AppVersion.unknown}');
+      expect(h.provider.participants.single.client, 'Mujian/${AppVersion.unknown}');
     });
 
     _roomTest('host transfer, control mode and lock; a guest is refused host commands', (world) async {
@@ -995,7 +995,7 @@ final class _RealWorld extends _World {
     required TitleCopyFinder? findCopies,
     required Duration shareDurationWait,
   }) => WatchTogetherProvider(
-    clientName: () async => 'Plezy/9.9.9',
+    clientName: () async => 'Mujian/9.9.9',
     displayName: () => name,
     customRelayBaseUrl: () => baseUrl,
     profileId: () => profileId,

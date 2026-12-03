@@ -1224,7 +1224,7 @@ class Translations$profiles$zh extends Translations$profiles$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get addPlezyProfile => '添加 幕间 用户资料';
+	@override String get addLocalProfile => '添加 幕间 用户资料';
 	@override String get switchingProfile => '正在切换用户资料…';
 	@override String get deleteThisProfileTitle => '删除此用户资料？';
 	@override String deleteThisProfileMessage({required Object displayName}) => '移除 ${displayName}。连接不会受影响。';
@@ -1554,7 +1554,9 @@ class Translations$startup$zh extends Translations$startup$en {
 	@override String get repairSucceeded => '存储已修复';
 	@override String get repairNeedsRestart => '存储已修复 — 需要重启';
 	@override String get restartRequiredBody => '你的数据已修复，但 幕间 需要重新启动后才能使用。请关闭 幕间 并重新打开。';
-	@override String get quitPlezy => '退出 幕间';
+	@override String get quitApp => '退出 幕间';
+	@override String get trayShowWindow => '显示主窗口';
+	@override String get trayExit => '退出幕间';
 	@override String get repairFailed => '修复失败';
 	@override String get repairKeptSignIns => '你的服务器和个人资料仍然保持登录状态。';
 	@override String get repairLostSignIns => '保护已保存登录信息的密钥无法恢复。你需要重新登录每个服务器和个人资料。';
@@ -4480,7 +4482,7 @@ extension on TranslationsZh {
 			'mpvConfig.removeLine' => '移除行',
 			'mpvConfig.embeddedVoHint' => 'Linux 上会忽略 vo、gpu-context 和 gpu-api：嵌入式视频始终通过视频平面上的 vo=libmpv 渲染，而 gpu-next（ArtCNN 等计算着色器需要它）无法以嵌入式方式运行。',
 			'dialog.confirmAction' => '确认操作',
-			'profiles.addPlezyProfile' => '添加 幕间 用户资料',
+			'profiles.addLocalProfile' => '添加 幕间 用户资料',
 			'profiles.switchingProfile' => '正在切换用户资料…',
 			'profiles.deleteThisProfileTitle' => '删除此用户资料？',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => '移除 ${displayName}。连接不会受影响。',
@@ -4813,7 +4815,9 @@ extension on TranslationsZh {
 			'startup.repairSucceeded' => '存储已修复',
 			'startup.repairNeedsRestart' => '存储已修复 — 需要重启',
 			'startup.restartRequiredBody' => '你的数据已修复，但 幕间 需要重新启动后才能使用。请关闭 幕间 并重新打开。',
-			'startup.quitPlezy' => '退出 幕间',
+			'startup.quitApp' => '退出 幕间',
+			'startup.trayShowWindow' => '显示主窗口',
+			'startup.trayExit' => '退出幕间',
 			'startup.repairFailed' => '修复失败',
 			'startup.repairKeptSignIns' => '你的服务器和个人资料仍然保持登录状态。',
 			'startup.repairLostSignIns' => '保护已保存登录信息的密钥无法恢复。你需要重新登录每个服务器和个人资料。',
@@ -5009,10 +5013,10 @@ extension on TranslationsZh {
 			'liveTv.whatsOn' => '正在播出',
 			'liveTv.watchChannel' => '观看频道',
 			'liveTv.favorites' => '收藏',
-			'liveTv.reorderFavorites' => '重新排序收藏',
-			'liveTv.noFavoriteChannels' => '没有收藏的频道',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.reorderFavorites' => '重新排序收藏',
+			'liveTv.noFavoriteChannels' => '没有收藏的频道',
 			'liveTv.noFavoriteChannelsHint' => '显示所有频道，然后长按某个频道将其加入收藏。',
 			'liveTv.showAllChannels' => '显示所有频道',
 			'liveTv.favoritesLoadFailed' => '无法加载收藏。请检查网络连接后重试。',
@@ -5523,10 +5527,10 @@ extension on TranslationsZh {
 			'videoSettings.audioOutputSurround' => '环绕声',
 			'videoSettings.audioOutputSpatial' => '空间音频',
 			'videoSettings.audioOutputStereo' => '立体声',
-			'videoSettings.audioNormalization' => '响度标准化',
-			'videoSettings.audioNormalizationDisablesPassthrough' => '将音频解码为 PCM；开启时直通关闭',
 			_ => null,
 		} ?? switch (path) {
+			'videoSettings.audioNormalization' => '响度标准化',
+			'videoSettings.audioNormalizationDisablesPassthrough' => '将音频解码为 PCM；开启时直通关闭',
 			'performanceOverlay.color' => '颜色',
 			'performanceOverlay.performance' => '性能',
 			'performanceOverlay.buffer' => '缓冲',

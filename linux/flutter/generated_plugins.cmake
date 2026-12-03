@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   os_media_controls
   screen_retriever_linux
   sentry_flutter
+  tray_manager
   universal_gamepad
   url_launcher_linux
   window_manager

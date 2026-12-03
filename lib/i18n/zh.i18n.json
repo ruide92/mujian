@@ -1080,7 +1080,7 @@
     "confirmAction": "确认操作"
   },
   "profiles": {
-    "addPlezyProfile": "添加 幕间 用户资料",
+    "addLocalProfile": "添加 幕间 用户资料",
     "switchingProfile": "正在切换用户资料…",
     "deleteThisProfileTitle": "删除此用户资料？",
     "deleteThisProfileMessage": "移除 ${displayName}。连接不会受影响。",
@@ -1461,7 +1461,9 @@
     "repairSucceeded": "存储已修复",
     "repairNeedsRestart": "存储已修复 — 需要重启",
     "restartRequiredBody": "你的数据已修复，但 幕间 需要重新启动后才能使用。请关闭 幕间 并重新打开。",
-    "quitPlezy": "退出 幕间",
+    "quitApp": "退出 幕间",
+    "trayShowWindow": "显示主窗口",
+    "trayExit": "退出幕间",
     "repairFailed": "修复失败",
     "repairKeptSignIns": "你的服务器和个人资料仍然保持登录状态。",
     "repairLostSignIns": "保护已保存登录信息的密钥无法恢复。你需要重新登录每个服务器和个人资料。",

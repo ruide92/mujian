@@ -100,14 +100,14 @@ void main() {
     });
 
     test('accepts a directory inside the configured custom download root', () {
-      final task = _rootTask('t', 'srv:item-1', '/Volumes/External/Plezy/Movies/Arrival (2016)');
+      final task = _rootTask('t', 'srv:item-1', '/Volumes/External/Mujian/Movies/Arrival (2016)');
 
       expect(
         isRelocatedRootTaskDirectory(
           task: task,
           rootBasePath: rootBase,
           baseAppDirPath: baseAppDir,
-          customRootPath: '/Volumes/External/Plezy',
+          customRootPath: '/Volumes/External/Mujian',
         ),
         isFalse,
       );
@@ -118,7 +118,7 @@ void main() {
         taskId: 't',
         url: 'https://example.test/video.mp4',
         filename: 'video.mp4',
-        directoryUri: Uri.parse('content://com.android.externalstorage.documents/tree/usb%3APlezy'),
+        directoryUri: Uri.parse('content://com.android.externalstorage.documents/tree/usb%3AMujian'),
         metaData: 'srv:item-1',
       );
 

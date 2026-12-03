@@ -39,6 +39,7 @@ import 'services/assistive_technology_service.dart';
 import 'services/device_performance.dart';
 import 'services/video_decode_capabilities.dart';
 import 'services/macos_window_service.dart';
+import 'services/window_bounds_service.dart';
 import 'services/native_window_service.dart';
 import 'services/fullscreen_state_manager.dart';
 import 'services/settings_service.dart';
@@ -962,6 +963,7 @@ Future<_StartupDependencies> _initializeStartup(SettingsService settings) async 
       await _optionalGatePhase(StartupPhase.windowManager, () async {
         await windowManager.ensureInitialized();
         if (Platform.isMacOS) await MacOSWindowService.setupCustomTitlebar();
+        await WindowBoundsService.instance.restoreAndListen();
       });
     }
 
@@ -1088,7 +1090,7 @@ Future<void> _logEnvironmentDiagnostics() async {
     await Future.sync(() => Sentry.configureScope((scope) => scope.setTag('renderer', rendererName ?? 'unknown')));
   }
   appLogger.i(
-    'Plezy v${appVersion.label}$commitSuffix$renderer'
+    'Mujian v${appVersion.label}$commitSuffix$renderer'
     ' [effects: ${DevicePerformance.describeSync()}]',
   );
   appLogger.i('Display: ${DevicePerformance.describeDisplay()}');

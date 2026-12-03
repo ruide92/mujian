@@ -1225,7 +1225,7 @@ class _Translations$profiles$zh_Hant extends Translations$profiles$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String get addPlezyProfile => '新增 幕間 使用者設定檔';
+	@override String get addLocalProfile => '新增 幕間 使用者設定檔';
 	@override String get switchingProfile => '正在切換使用者設定檔…';
 	@override String get deleteThisProfileTitle => '刪除此使用者設定檔？';
 	@override String deleteThisProfileMessage({required Object displayName}) => '將移除 ${displayName}。連線資訊將不受影響。';
@@ -1555,7 +1555,9 @@ class _Translations$startup$zh_Hant extends Translations$startup$zh {
 	@override String get repairSucceeded => '儲存空間已修復';
 	@override String get repairNeedsRestart => '儲存空間已修復 — 需要重新啟動';
 	@override String get restartRequiredBody => '您的資料已修復，但 幕間 必須重新啟動才能使用。請關閉 幕間 後重新開啟。';
-	@override String get quitPlezy => '退出 幕間';
+	@override String get quitApp => '退出 幕間';
+	@override String get trayShowWindow => '顯示主視窗';
+	@override String get trayExit => '退出幕間';
 	@override String get repairFailed => '修復失敗';
 	@override String get repairKeptSignIns => '您的伺服器與使用者設定檔仍保持登入狀態。';
 	@override String get repairLostSignIns => '保護已儲存登入資訊的金鑰無法復原。您必須重新登入每個伺服器與使用者設定檔。';
@@ -4481,7 +4483,7 @@ extension on TranslationsZhHant {
 			'mpvConfig.removeLine' => '移除行',
 			'mpvConfig.embeddedVoHint' => '在 Linux 上會忽略 vo、gpu-context 和 gpu-api：嵌入式影片一律透過影片平面上的 vo=libmpv 轉譯，而 gpu-next（ArtCNN 等計算著色器需要它）無法以嵌入式方式執行。',
 			'dialog.confirmAction' => '確認操作',
-			'profiles.addPlezyProfile' => '新增 幕間 使用者設定檔',
+			'profiles.addLocalProfile' => '新增 幕間 使用者設定檔',
 			'profiles.switchingProfile' => '正在切換使用者設定檔…',
 			'profiles.deleteThisProfileTitle' => '刪除此使用者設定檔？',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => '將移除 ${displayName}。連線資訊將不受影響。',
@@ -4814,7 +4816,9 @@ extension on TranslationsZhHant {
 			'startup.repairSucceeded' => '儲存空間已修復',
 			'startup.repairNeedsRestart' => '儲存空間已修復 — 需要重新啟動',
 			'startup.restartRequiredBody' => '您的資料已修復，但 幕間 必須重新啟動才能使用。請關閉 幕間 後重新開啟。',
-			'startup.quitPlezy' => '退出 幕間',
+			'startup.quitApp' => '退出 幕間',
+			'startup.trayShowWindow' => '顯示主視窗',
+			'startup.trayExit' => '退出幕間',
 			'startup.repairFailed' => '修復失敗',
 			'startup.repairKeptSignIns' => '您的伺服器與使用者設定檔仍保持登入狀態。',
 			'startup.repairLostSignIns' => '保護已儲存登入資訊的金鑰無法復原。您必須重新登入每個伺服器與使用者設定檔。',
@@ -5010,10 +5014,10 @@ extension on TranslationsZhHant {
 			'liveTv.whatsOn' => '正在播出',
 			'liveTv.watchChannel' => '觀看頻道',
 			'liveTv.favorites' => '最愛',
-			'liveTv.reorderFavorites' => '重新排序最愛頻道',
-			'liveTv.noFavoriteChannels' => '沒有最愛頻道',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.reorderFavorites' => '重新排序最愛頻道',
+			'liveTv.noFavoriteChannels' => '沒有最愛頻道',
 			'liveTv.noFavoriteChannelsHint' => '顯示所有頻道，然後長按頻道即可將其加入最愛。',
 			'liveTv.showAllChannels' => '顯示所有頻道',
 			'liveTv.favoritesLoadFailed' => '無法載入最愛頻道。請檢查網路連線後重試。',
@@ -5524,10 +5528,10 @@ extension on TranslationsZhHant {
 			'videoSettings.audioOutputSurround' => '環繞聲',
 			'videoSettings.audioOutputSpatial' => '空間音訊',
 			'videoSettings.audioOutputStereo' => '立體聲',
-			'videoSettings.audioNormalization' => '音量標準化',
-			'videoSettings.audioNormalizationDisablesPassthrough' => '將音訊解碼為 PCM；開啟時直通關閉',
 			_ => null,
 		} ?? switch (path) {
+			'videoSettings.audioNormalization' => '音量標準化',
+			'videoSettings.audioNormalizationDisablesPassthrough' => '將音訊解碼為 PCM；開啟時直通關閉',
 			'performanceOverlay.color' => '色彩',
 			'performanceOverlay.performance' => '效能',
 			'performanceOverlay.buffer' => '緩衝',

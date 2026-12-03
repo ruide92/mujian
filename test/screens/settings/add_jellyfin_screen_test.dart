@@ -40,7 +40,7 @@ Widget _testApp(Widget home) => MaterialApp(theme: monoTheme(MonoPalette.dark), 
 
 JellyfinConnectionAuthService _jellyfinAuthService({bool quickConnectEnabled = false, Duration? initiateDelay}) {
   return JellyfinConnectionAuthService(
-    clientName: 'Plezy',
+    clientName: 'Mujian',
     clientVersion: 'test',
     deviceName: 'TestDevice',
     testHttpClientFactory: () => MockClient((request) async {
@@ -75,7 +75,7 @@ JellyfinConnectionAuthService _jellyfinAuthService({bool quickConnectEnabled = f
 
 JellyfinConnectionAuthService _jellyfinAuthServiceForBareHost() {
   return JellyfinConnectionAuthService(
-    clientName: 'Plezy',
+    clientName: 'Mujian',
     clientVersion: 'test',
     deviceName: 'TestDevice',
     testHttpClientFactory: () => MockClient((request) async {
@@ -108,7 +108,7 @@ JellyfinConnectionAuthService _successfulAuthService({required bool quickConnect
   };
 
   return JellyfinConnectionAuthService(
-    clientName: 'Plezy',
+    clientName: 'Mujian',
     clientVersion: 'test',
     deviceName: 'Opaque Device',
     testHttpClientFactory: () => MockClient((request) async {

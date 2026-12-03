@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 import '../i18n/strings.g.dart';
 import '../services/app_exit_service.dart';
+import '../services/desktop_tray_service.dart';
 import '../services/tvos_system_navigation_service.dart';
 import '../services/update_service.dart';
 import '../utils/app_logger.dart';
@@ -551,6 +552,8 @@ class _MainScreenState extends State<MainScreen>
     if (PlatformDetector.isDesktopOS()) {
       windowManager.addListener(this);
       windowManager.setPreventClose(true);
+      // App-scoped and idempotent: a rebuilt MainScreen reuses the live icon.
+      unawaited(DesktopTrayService.instance.ensureInitialized());
     }
 
     // Synchronize _lastHasLiveTv with provider before building screens
@@ -1106,7 +1109,17 @@ class _MainScreenState extends State<MainScreen>
   }
 
   @override
-  void onWindowClose() => _requestDesktopExit();
+  void onWindowClose() {
+    // Closing the window parks the app in the notification area, which is what
+    // the tray icon is for; an explicit Quit from the tray sets [isQuitting]
+    // and falls through to the real shutdown below.
+    final tray = DesktopTrayService.instance;
+    if (tray.isAvailable && !tray.isQuitting) {
+      unawaited(tray.hideToTray());
+      return;
+    }
+    _requestDesktopExit();
+  }
 
   /// Quits through the root exit observer so exit teardown runs. Shared by the
   /// window close button and the root press-back-again exit; overlapping

@@ -404,7 +404,7 @@ void main() {
     test('keeps a custom download root absolute because it does not move with the app', () async {
       final settings = await SettingsService.getInstance();
       await settings.write(SettingsService.customDownloadPathType, 'file');
-      final customRoot = p.join(tmpRoot.path, 'external', 'PlezyDownloads');
+      final customRoot = p.join(tmpRoot.path, 'external', 'MujianDownloads');
       await settings.write(SettingsService.customDownloadPath, customRoot);
 
       final dss = DownloadStorageService.instance;

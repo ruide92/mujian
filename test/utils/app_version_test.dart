@@ -3,7 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:plezy/utils/app_version.dart';
 
 PackageInfo _packageInfo({required String version, String buildNumber = '160'}) =>
-    PackageInfo(appName: 'Plezy', packageName: 'com.example.plezy', version: version, buildNumber: buildNumber);
+    PackageInfo(appName: 'Mujian', packageName: 'com.example.plezy', version: version, buildNumber: buildNumber);
 
 void main() {
   test('reports the package version and build number, trimmed', () async {

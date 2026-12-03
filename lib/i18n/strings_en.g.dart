@@ -3066,7 +3066,7 @@ class Translations$profiles$en {
 	// Translations
 
 	/// en: 'Add Mujian profile'
-	String get addPlezyProfile => 'Add Mujian profile';
+	String get addLocalProfile => 'Add Mujian profile';
 
 	/// en: 'Switching profile…'
 	String get switchingProfile => 'Switching profile…';
@@ -3866,7 +3866,13 @@ class Translations$startup$en {
 	String get restartRequiredBody => 'Your data was repaired, but Mujian has to start fresh before it can use it. Close Mujian and open it again.';
 
 	/// en: 'Quit Mujian'
-	String get quitPlezy => 'Quit Mujian';
+	String get quitApp => 'Quit Mujian';
+
+	/// en: 'Show window'
+	String get trayShowWindow => 'Show window';
+
+	/// en: 'Quit Mujian'
+	String get trayExit => 'Quit Mujian';
 
 	/// en: 'Repair failed'
 	String get repairFailed => 'Repair failed';
@@ -9370,7 +9376,7 @@ extension on Translations {
 			'mpvConfig.removeLine' => 'Remove line',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context and gpu-api are ignored on Linux: embedded video always renders through vo=libmpv on the video plane, and gpu-next (which compute shaders like ArtCNN need) cannot run embedded.',
 			'dialog.confirmAction' => 'Confirm Action',
-			'profiles.addPlezyProfile' => 'Add Mujian profile',
+			'profiles.addLocalProfile' => 'Add Mujian profile',
 			'profiles.switchingProfile' => 'Switching profile…',
 			'profiles.deleteThisProfileTitle' => 'Delete this profile?',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => 'Remove ${displayName}. Connections aren\'t affected.',
@@ -9707,7 +9713,9 @@ extension on Translations {
 			'startup.repairSucceeded' => 'Storage repaired',
 			'startup.repairNeedsRestart' => 'Storage repaired — restart required',
 			'startup.restartRequiredBody' => 'Your data was repaired, but Mujian has to start fresh before it can use it. Close Mujian and open it again.',
-			'startup.quitPlezy' => 'Quit Mujian',
+			'startup.quitApp' => 'Quit Mujian',
+			'startup.trayShowWindow' => 'Show window',
+			'startup.trayExit' => 'Quit Mujian',
 			'startup.repairFailed' => 'Repair failed',
 			'startup.repairKeptSignIns' => 'Your servers and profiles are still signed in.',
 			'startup.repairLostSignIns' => 'The key protecting your saved sign-ins could not be recovered. You will have to sign in to every server and profile again.',
@@ -9895,10 +9903,10 @@ extension on Translations {
 			'liveTv.now' => 'Now',
 			'liveTv.today' => 'Today',
 			'liveTv.tomorrow' => 'Tomorrow',
-			'liveTv.midnight' => 'Midnight',
-			'liveTv.overnight' => 'Overnight',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.midnight' => 'Midnight',
+			'liveTv.overnight' => 'Overnight',
 			'liveTv.morning' => 'Morning',
 			'liveTv.daytime' => 'Daytime',
 			'liveTv.evening' => 'Evening',
@@ -10409,10 +10417,10 @@ extension on Translations {
 			'videoSettings.hdrToneMappingCompositor' => 'Compositor',
 			'videoSettings.hdrToneMappingCompositorDescription' => 'Pass the source\'s HDR metadata through and let the desktop compositor map it.',
 			'videoSettings.hdrToneMappingPlayer' => 'Player',
-			'videoSettings.hdrToneMappingPlayerDescription' => 'Map to the display\'s peak brightness in the player, then tell the compositor the result.',
-			'videoSettings.hdrToneMappingFailed' => 'Couldn\'t change HDR tone mapping — the previous mode is still active.',
 			_ => null,
 		} ?? switch (path) {
+			'videoSettings.hdrToneMappingPlayerDescription' => 'Map to the display\'s peak brightness in the player, then tell the compositor the result.',
+			'videoSettings.hdrToneMappingFailed' => 'Couldn\'t change HDR tone mapping — the previous mode is still active.',
 			'videoSettings.audioOutput' => 'Audio Output',
 			'videoSettings.performanceOverlay' => 'Performance Overlay',
 			'videoSettings.audioOutputDolbyAtmos' => 'Dolby Atmos',

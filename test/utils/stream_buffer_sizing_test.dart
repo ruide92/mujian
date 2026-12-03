@@ -47,12 +47,12 @@ void main() {
         isFalse,
       );
       expect(
-        readsUncachedLocalFile('file:///storage/1A2B-3C4D/Plezy/Movie.mkv', platform: TargetPlatform.android),
+        readsUncachedLocalFile('file:///storage/1A2B-3C4D/Mujian/Movie.mkv', platform: TargetPlatform.android),
         isFalse,
       );
       expect(
         readsUncachedLocalFile(
-          'content://com.android.externalstorage.documents/tree/primary%3APlezy/document/primary%3APlezy%2FMovie.mkv',
+          'content://com.android.externalstorage.documents/tree/primary%3AMujian/document/primary%3AMujian%2FMovie.mkv',
           platform: TargetPlatform.android,
         ),
         isFalse,
