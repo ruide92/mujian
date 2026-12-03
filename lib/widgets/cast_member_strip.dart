@@ -5,10 +5,10 @@ import '../focus/card_focus_scope.dart';
 import '../focus/dpad_navigator.dart';
 import '../focus/key_event_utils.dart';
 import '../media/media_server_client.dart';
-import '../services/settings_service.dart';
 import '../theme/mono_tokens.dart';
-import '../utils/grid_size_calculator.dart';
+import '../utils/layout_constants.dart';
 import '../utils/media_image_helper.dart';
+import '../utils/platform_detector.dart';
 import '../utils/scroll_utils.dart';
 import 'focus_builders.dart';
 import 'horizontal_scroll_with_arrows.dart';
@@ -47,23 +47,32 @@ class CastMemberStrip extends StatefulWidget {
     this.debugLabel = 'cast_row',
   });
 
-  /// Card width matching the poster grids' cell width for the user's
-  /// density setting.
+  /// Card width for the strip — a headshot, not a poster cell.
+  ///
+  /// This used to be the poster grid's cell width, which on a wide window at a
+  /// comfortable density is 240px+ once the sidebar is subtracted: a cast row
+  /// of three enormous faces that read as the page's main content. Cast is a
+  /// supporting section, and every player that shows one (Plex, Jellyfin,
+  /// VidHub) keeps the portrait between 70 and 100dp so a dozen names fit
+  /// across without scrolling. The density setting still governs the poster
+  /// grids it was meant for; it no longer drags the cast row along with it.
   static double responsiveCardWidth(BuildContext context) {
-    final density = SettingsService.instance.read(SettingsService.libraryDensity);
-    final availableWidth = MediaQuery.sizeOf(context).width;
-    return GridSizeCalculator.getCellWidth(availableWidth, context, density);
+    if (PlatformDetector.isTV()) return 96;
+    final width = MediaQuery.sizeOf(context).width;
+    if (ScreenBreakpoints.isDesktopOrLarger(width)) return 92;
+    if (width >= ScreenBreakpoints.mobile) return 84;
+    return 72;
   }
 
   /// The strip's fixed height for a given card width:
   /// image + inner padding + text area + list padding + focus scale headroom.
   ///
   /// The text area is measured from the theme rather than hard-coded. It holds
-  /// a two-line name ([TextTheme.bodyMedium]) and a one-line role
-  /// ([TextTheme.bodySmall]) separated by 2px; the old literal of 66 was
-  /// exactly that sum at the Latin line heights, and went 6px short the moment
-  /// the type scale got CJK-sized line heights — which surfaced as an overflow
-  /// stripe under every cast member on a narrow page.
+  /// a one-line name ([TextTheme.bodyMedium]) and a one-line role
+  /// ([TextTheme.bodySmall]) separated by 2px. The name used to wrap to two
+  /// lines, which — with the portrait at poster size — made each member a
+  /// 300dp block; a single ellipsized line is how the role is read anywhere
+  /// else, and the second line was nearly always empty space.
   static double heightForCardWidth(BuildContext context, double cardWidth) {
     final theme = Theme.of(context);
     final scaler = MediaQuery.textScalerOf(context);
@@ -73,7 +82,10 @@ class CastMemberStrip extends StatefulWidget {
     }
 
     final textArea =
-        _nameGap + lines(theme.textTheme.bodyMedium, 2) + _nameRoleGap + lines(theme.textTheme.bodySmall, 1);
+        _nameGap + lines(theme.textTheme.bodyMedium, 1) + _nameRoleGap + lines(theme.textTheme.bodySmall, 1);
+    // +10 is the ListView's vertical padding (5 top, 5 bottom), not slack: the
+    // strip's SizedBox is what the list lays its items out inside, so a height
+    // that ignores the padding overflows the text column by exactly that much.
     return cardWidth + _innerPadding * 2 + textArea + 10;
   }
 
@@ -82,7 +94,6 @@ class CastMemberStrip extends StatefulWidget {
 
   /// Gap between the name and the role line.
   static const double _nameRoleGap = 2;
-
 
   static double _itemExtentForCardWidth(double cardWidth) => cardWidth + _innerPadding * 2 + 4;
 
@@ -249,7 +260,7 @@ class CastMemberStripState extends State<CastMemberStrip> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(member.name, style: nameStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                Text(member.name, style: nameStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
                                 if (member.secondary != null) ...[
                                   const SizedBox(height: CastMemberStrip._nameRoleGap),
                                   Text(

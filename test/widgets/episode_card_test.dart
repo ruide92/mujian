@@ -147,6 +147,75 @@ void main() {
     expect(stillRect.bottom, lessThanOrEqualTo(titleRect.top));
     expect(stillRect.width, greaterThan(stillRect.height));
   });
+
+  testWidgets('grid mode drops the synopsis to stay a scannable tile', (tester) async {
+    // Density contract: the season grid shows several episodes at once, so a
+    // tile carries a picture, a title and a meta line — no body copy. The
+    // synopsis under every still is what made a five-across grid read like a
+    // two-episode screen; the row layout still shows it.
+    final summary = 'A synopsis long enough that two lines of it would double the tile height.';
+    final episode = testMediaItem(
+      id: 'dense_grid_episode',
+      backend: MediaBackend.plex,
+      kind: MediaKind.episode,
+      title: 'Dense Tile',
+      index: 3,
+      summary: summary,
+      durationMs: 44 * 60 * 1000,
+    );
+
+    await _pumpEpisodeCard(tester, episode, gridMode: true);
+
+    expect(find.text(summary), findsNothing);
+    expect(find.text('3. Dense Tile'), findsOneWidget);
+    final cardHeight = tester.getSize(find.byType(EpisodeCard)).height;
+    final stillHeight = tester.getSize(find.byType(AspectRatio).first).height;
+    // Caption band stays within a title + one meta line.
+    expect(cardHeight - stillHeight, lessThan(60));
+  });
+
+  testWidgets('grid mode clamps the meta to one line so a row of tiles aligns', (tester) async {
+    // Tiles in a row are laid out with CrossAxisAlignment.start and no fixed
+    // height. An episode carrying more metadata than its neighbours (this one
+    // has a size label and a quality label) used to wrap onto a second line,
+    // grow its own tile and pull the whole row out of alignment.
+    final episode = testMediaItem(
+      id: 'heavy_meta_episode',
+      backend: MediaBackend.plex,
+      kind: MediaKind.episode,
+      title: 'Heavily Tagged Tile',
+      index: 7,
+      durationMs: 48 * 60 * 1000,
+      mediaVersions: const [
+        MediaVersion(
+          id: 'source',
+          videoResolution: '1080',
+          parts: [
+            MediaPart(
+              id: 'part-1',
+              sizeBytes: 1960 * 1024 * 1024,
+              streams: [
+                MediaStream(id: 'audio', kind: MediaStreamKind.audio, codec: 'aac', channels: 6, selected: true),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+
+    await _pumpEpisodeCard(tester, episode, gridMode: true);
+
+    final meta = tester.widget<Text>(
+      find.ancestor(of: find.text('1.91 GB'), matching: find.byWidgetPredicate((w) => w is Text && w.textSpan != null)),
+    );
+    expect(meta.maxLines, 1);
+    expect(meta.overflow, TextOverflow.ellipsis);
+
+    final cardHeight = tester.getSize(find.byType(EpisodeCard)).height;
+    final stillHeight = tester.getSize(find.byType(AspectRatio).first).height;
+    // Caption band stays a title plus exactly one meta line, size label and all.
+    expect(cardHeight - stillHeight, lessThan(60));
+  });
 }
 
 Future<void> _pumpEpisodeCard(WidgetTester tester, MediaItem episode, {bool gridMode = false}) async {

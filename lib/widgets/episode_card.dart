@@ -72,32 +72,32 @@ class EpisodeCard extends StatefulWidget {
 class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<EpisodeCard> {
   MediaItem _effectiveEpisode(BuildContext context) => context.withFreshWatchState(widget.episode);
 
-  Widget _buildEpisodeMetaRow(BuildContext context, MediaItem episode, List<String> qualityLabels) {
+  /// Duration, air date, rating and quality chips for an episode.
+  ///
+  /// [singleLine] clamps the whole line to one ellipsized row. The grid relies
+  /// on it: tiles in a row are laid out with `CrossAxisAlignment.start` and no
+  /// fixed height, so an episode carrying more metadata than its neighbours
+  /// (a size label, say) wrapped onto a second line, grew its own tile, and
+  /// broke the row's baselines — the caption block juts out under the still.
+  Widget _buildEpisodeMetaRow(
+    BuildContext context,
+    MediaItem episode,
+    List<String> qualityLabels, {
+    bool singleLine = false,
+  }) {
     final mutedStyle = Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, fontSize: 12);
-    final children = <Widget>[];
-
-    void addSeparator() {
-      if (children.isEmpty) return;
-      children.add(
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text('•', style: mutedStyle),
-        ),
-      );
-    }
+    final chips = <Widget>[];
 
     if (episode.durationMs != null) {
-      children.add(Text(formatDurationTimestamp(Duration(milliseconds: episode.durationMs!)), style: mutedStyle));
+      chips.add(Text(formatDurationTimestamp(Duration(milliseconds: episode.durationMs!)), style: mutedStyle));
     }
 
     if (episode.originallyAvailableAt != null) {
-      addSeparator();
-      children.add(Text(formatFullDate(episode.originallyAvailableAt!), style: mutedStyle));
+      chips.add(Text(formatFullDate(episode.originallyAvailableAt!), style: mutedStyle));
     }
 
     if (episode.userRating != null && episode.userRating! > 0) {
-      addSeparator();
-      children.add(
+      chips.add(
         Row(
           mainAxisSize: .min,
           children: [
@@ -118,10 +118,39 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
     }
 
     for (final label in qualityLabels) {
-      addSeparator();
-      children.add(Text(label, style: mutedStyle));
+      chips.add(Text(label, style: mutedStyle));
     }
 
+    if (chips.isEmpty) return const SizedBox.shrink();
+
+    if (singleLine) {
+      final spans = <InlineSpan>[];
+      for (var i = 0; i < chips.length; i++) {
+        if (i > 0) spans.add(TextSpan(text: '  •  ', style: mutedStyle));
+        // Each chip stays its own widget — the rating chip is an icon plus a
+        // number — so the paragraph never re-wraps it mid-glyph.
+        spans.add(WidgetSpan(alignment: .middle, child: chips[i]));
+      }
+      return Text.rich(
+        TextSpan(children: spans),
+        style: mutedStyle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    final children = <Widget>[];
+    for (final chip in chips) {
+      if (children.isNotEmpty) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text('•', style: mutedStyle),
+          ),
+        );
+      }
+      children.add(chip);
+    }
     return Wrap(crossAxisAlignment: .center, runSpacing: 4, children: children);
   }
 
@@ -173,7 +202,10 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(FocusTheme.defaultBorderRadius),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                // Grid tiles give their artwork the full card width, so the
+                // vertical padding that insets the row form would leave a bare
+                // strip above the still.
+                padding: widget.gridMode ? EdgeInsets.zero : const EdgeInsets.symmetric(vertical: 4),
                 child: widget.gridMode
                     ? _buildGridBody(context, episode, shouldBlur: shouldBlur, qualityLabels: qualityLabels)
                     : _buildRowBody(context, episode, shouldBlur: shouldBlur, qualityLabels: qualityLabels),
@@ -185,92 +217,95 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
     );
   }
 
-  /// VidHub-style layout: a 16:9 still across the card with the title, meta
-  /// and resume bar underneath. Meant to be placed several per row.
+  /// VidHub-style layout: a 16:9 still across the card with the title and meta
+  /// line underneath. Meant to be placed several per row.
+  ///
+  /// No synopsis here. It was the single largest thing on the tile — two lines
+  /// of body copy under every still — and it is what turned a five-across
+  /// season grid back into a two-episode screen. A viewer picking an episode
+  /// scans pictures and titles; the summary is one click away on the episode
+  /// itself, and the row layout (one tile, full width) still shows it.
   Widget _buildGridBody(
     BuildContext context,
     MediaItem episode, {
     required bool shouldBlur,
     required List<String> qualityLabels,
   }) {
-    final mutedStyle = Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, fontSize: 12);
     final titleText = episode.index != null ? '${episode.index}. ${episode.title ?? ''}' : (episode.title ?? '');
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 8, 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.all(Radius.circular(6)),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  shouldBlur
-                      ? ClipRect(
-                          child: ImageFiltered(
-                            imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                            child: _buildEpisodeThumbnail(episode),
-                          ),
-                        )
-                      : _buildEpisodeThumbnail(episode),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.25)],
-                      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // The still bleeds to the card's edges; only the copy is inset, so the
+        // tile reads as artwork with a caption rather than a framed thumbnail.
+        ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                shouldBlur
+                    ? ClipRect(
+                        child: ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                          child: _buildEpisodeThumbnail(episode),
+                        ),
+                      )
+                    : _buildEpisodeThumbnail(episode),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Colors.black.withValues(alpha: 0.25)],
                     ),
                   ),
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), shape: BoxShape.circle),
-                      child: const AppIcon(Symbols.play_arrow_rounded, fill: 1, color: Colors.white, size: 20),
+                ),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), shape: BoxShape.circle),
+                    child: const AppIcon(Symbols.play_arrow_rounded, fill: 1, color: Colors.white, size: 18),
+                  ),
+                ),
+                Positioned.fill(
+                  child: WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
+                ),
+                if ((episode.viewOffsetMs ?? 0) > 0 && (episode.durationMs ?? 0) > 0)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: MediaProgressBar(
+                      viewOffset: episode.viewOffsetMs!,
+                      duration: episode.durationMs!,
+                      minHeight: 3,
                     ),
                   ),
-                  Positioned.fill(
-                    child: WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
-                  ),
-                  if ((episode.viewOffsetMs ?? 0) > 0 && (episode.durationMs ?? 0) > 0)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: MediaProgressBar(
-                        viewOffset: episode.viewOffsetMs!,
-                        duration: episode.durationMs!,
-                        minHeight: 3,
-                      ),
-                    ),
-                ],
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(9, 6, 9, 7),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titleText,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: .bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
+              const SizedBox(height: 2),
+              _buildEpisodeMetaRow(context, episode, qualityLabels, singleLine: true),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            titleText,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: .bold),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (!shouldBlur && episode.summary != null && episode.summary!.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              episode.summary!,
-              style: mutedStyle?.copyWith(height: 1.25),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-          const SizedBox(height: 4),
-          _buildEpisodeMetaRow(context, episode, qualityLabels),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

@@ -71,8 +71,9 @@ void main() {
   });
 
   testWidgets('renders member images with the square grid-cell decode budget', (tester) async {
-    // Cast cards are poster-cell sized; the small avatar budget decodes them
-    // below retina resolution and blurs them (issue #1591).
+    // Cast portraits decode through the square (grid-cell) budget rather than
+    // the small avatar one, which would decode them below retina resolution
+    // and blur them (issue #1591).
     await tester.pumpWidget(
       MaterialApp(
         theme: monoTheme(MonoPalette.dark),
@@ -85,6 +86,30 @@ void main() {
     for (final image in images) {
       expect(image.imageType, ImageType.square);
     }
+  });
+
+  testWidgets('keeps a portrait a headshot, not a poster cell', (tester) async {
+    // Regression guard: the card width used to be the poster grid's cell width
+    // (140-280 by density), so a cast row was three or four poster-sized faces.
+    // A supported section stays between 70 and 100dp whatever the density
+    // setting says, and the strip's height follows the portrait.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1600, 1000);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: monoTheme(MonoPalette.dark),
+        home: Scaffold(body: CastMemberStrip(members: _members)),
+      ),
+    );
+
+    for (final image in tester.widgetList<OptimizedMediaImage>(find.byType(OptimizedMediaImage))) {
+      expect(image.width, lessThanOrEqualTo(96));
+      expect(image.width, greaterThanOrEqualTo(70));
+    }
+    expect(tester.getSize(find.byType(CastMemberStrip)).height, lessThan(200));
   });
 
   testWidgets('clamps its focus index when the member list changes', (tester) async {

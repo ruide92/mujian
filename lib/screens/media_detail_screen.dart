@@ -1189,9 +1189,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     TextAlign? textAlign,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    final baseStyle = withDisplaySerif(
-      Theme.of(context).textTheme.displaySmall ?? const TextStyle(),
-    )!.copyWith(
+    final baseStyle = withDisplaySerif(Theme.of(context).textTheme.displaySmall ?? const TextStyle())!.copyWith(
       color: color ?? colorScheme.onSurface,
       fontWeight: fontWeight,
       fontSize: fontSize,
@@ -2753,10 +2751,21 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     }
   }
 
-  /// Get the responsive card width used by seasons/extras/cast rows.
-  /// Delegates to the cast strip's calculator so the dpad scroll math and
-  /// the rendered cards can never disagree.
-  double _getResponsiveCardWidth() => CastMemberStrip.responsiveCardWidth(context);
+  /// Width of one extras (trailer / clip) tile.
+  ///
+  /// Extras used to borrow [CastMemberStrip.responsiveCardWidth], which in turn
+  /// was the poster grid's cell width — "one number describes every horizontal
+  /// row" only held while all three rows really were the same size. Cast is a
+  /// headshot row now, and a 92dp clip thumbnail is unreadable, so a 16:9 extra
+  /// keeps a tile of its own: wide enough to see a frame, narrow enough that
+  /// several sit side by side.
+  double _extrasCardWidth() {
+    if (PlatformDetector.isTV()) return 240;
+    final width = MediaQuery.sizeOf(context).width;
+    if (ScreenBreakpoints.isDesktopOrLarger(width)) return 236;
+    if (width >= ScreenBreakpoints.mobile) return 204;
+    return 176;
+  }
 
   void _showSeasonTabContextMenu(int index, {Offset? position}) {
     final key = _seasonContextMenuKeys.putIfAbsent(index, () => GlobalKey<MediaContextMenuState>());
@@ -2962,7 +2971,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
         scrollListToIndex(
           _extrasScrollController,
           _focusedExtraIndex,
-          itemExtent: _getResponsiveCardWidth() + 4,
+          itemExtent: _extrasCardWidth() + 4,
           leadingPadding: 0,
         );
       }
@@ -2977,7 +2986,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
         scrollListToIndex(
           _extrasScrollController,
           _focusedExtraIndex,
-          itemExtent: _getResponsiveCardWidth() + 4,
+          itemExtent: _extrasCardWidth() + 4,
           leadingPadding: 0,
         );
       }
@@ -3230,13 +3239,22 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     );
   }
 
-  /// How many landscape episode tiles fit in [width]. Two on a normal desktop
-  /// details column, three on a wide window; one below the tablet breakpoint.
+  /// How many landscape episode tiles fit in [width].
+  ///
+  /// The old breakpoints (3 above 1100, 2 above 560) gave a tile ~380dp on a
+  /// desktop details column, and each tile also carried a two-line synopsis, so
+  /// one screen showed a single row: two episodes. A season is a list of
+  /// instalments, not a feed — Plex, Jellyfin and VidHub all run 5-6 landscape
+  /// thumbs across a desktop column with just a title and a meta line under
+  /// each. This derives the count from a target tile width instead of picking
+  /// breakpoints, so the density follows the window rather than the guess.
   int _episodeGridColumns(double width, {required bool isTv}) {
+    // TV walks a vertical list one tile at a time with the D-pad.
     if (isTv) return 1;
-    if (width >= 1100) return 3;
-    if (width >= 560) return 2;
-    return 1;
+    const gap = 12.0;
+    const targetTileWidth = 200.0;
+    final columns = ((width + gap) / (targetTileWidth + gap)).floor();
+    return columns.clamp(1, 6);
   }
 
   bool _shouldUseLastEpisodeFocusNode({
@@ -5278,7 +5296,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   }
 
   Widget _buildExtrasSectionContent() {
-    final cardWidth = _getResponsiveCardWidth();
+    final cardWidth = _extrasCardWidth();
     // 16:9 aspect ratio for clip thumbnails (cardWidth includes 8px padding on each side)
     final posterHeight = (cardWidth - 16) * (9 / 16);
     final containerHeight = posterHeight + 52;
