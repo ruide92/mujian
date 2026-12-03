@@ -311,7 +311,9 @@ release_condition = release_if.group(1) if release_if else ""
 for build_input in (
     "build_android",
     "build_ios",
-    "build_macos",
+    # build_macos is deliberately absent: it defaults to false because Mac
+    # packages are built on the Macs, and a release must not be blocked by a
+    # platform this project does not build in CI.
     "build_windows",
     "build_linux",
 ):
