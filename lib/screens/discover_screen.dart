@@ -751,7 +751,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   void _jumpToHeroPage(int index) {
     if (!_heroController.hasClients || _heroItems.isEmpty) return;
     final clamped = index.clamp(0, _heroItems.length - 1);
-    _heroController.animateToPage(_pageFor(clamped), duration: tokens(context).slow, curve: Curves.easeInOut);
+    _animateHeroTo(_pageFor(clamped));
     // Restart the dwell timer so the page the user just chose is not advanced
     // away a moment later.
     _startAutoScroll();
@@ -768,11 +768,23 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         return;
       }
 
-      // Validate current index is within bounds before calculating next page
+      // Advance in PAGE space, not item space. The deck pads one mirror page
+      // at each end (page 0 and page count-1): stepping the real last page to
+      // the trailing mirror lets ScrollEndNotification settle it onto page 1,
+      // so the ring turns forward forever. Using `(index+1) % length` here
+      // mapped the last item straight back to page 1 and produced a visible
+      // multi-page rewind instead of a loop. Non-deck layouts have no mirrors,
+      // so they still wrap by item.
       if (_heroIndex.value >= _heroItems.length) _heroIndex.value = 0;
 
-      final nextPage = (_heroIndex.value + 1) % _heroItems.length;
-      _heroController.animateToPage(_pageFor(nextPage), duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+      final int nextPage;
+      if (_deckMirrors > 0) {
+        final currentPage = _heroController.page?.round() ?? _pageFor(_heroIndex.value);
+        nextPage = currentPage + 1; // may be the trailing mirror page
+      } else {
+        nextPage = _pageFor((_heroIndex.value + 1) % _heroItems.length);
+      }
+      _animateHeroTo(nextPage, duration: const Duration(milliseconds: 500));
       // Wait for page transition to complete before resetting progress
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted && !_isAutoScrollPaused) {
@@ -1699,17 +1711,51 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   /// The item a deck page at [page] shows; negative on the leading mirror.
   int _itemFor(int page) => page - (_deckMirrors ~/ 2);
 
+  /// Guard against re-entrant settling. ScrollEndNotification fires again for
+  /// the jump itself; without this, a mirror page at the edge kept re-entering
+  /// the settle path and the deck locked up at the last slide.
+  bool _isSettlingMirror = false;
+
   /// Called when the deck comes to rest: a mirror page is swapped for the real
   /// page it duplicates, in place, so the ring can keep turning that way.
   void _settleDeckMirror() {
     if (_deckMirrors == 0 || !mounted || !_heroController.hasClients) return;
+    if (_isSettlingMirror) return;
     final pageCount = _heroItems.length + _deckMirrors;
     final page = _heroController.page;
     if (page == null) return;
+
+    final int? target;
     if (page < 0.5) {
-      _heroController.jumpToPage(pageCount - 2);
+      target = pageCount - 2; // last real slide
     } else if (page > pageCount - 1.5) {
-      _heroController.jumpToPage(1);
+      target = 1; // first real slide
+    } else {
+      return;
+    }
+
+    _isSettlingMirror = true;
+    // Keep the logical index in sync before the jump so a pending auto-scroll
+    // tick computes its next page from the settled slide, not the mirror.
+    _heroIndex.value = _wrap(_itemFor(target), _heroItems.length);
+    _heroController.jumpToPage(target);
+    // jumpToPage emits its own ScrollEndNotification; clear the guard only
+    // after that notification has been delivered.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _isSettlingMirror = false;
+    });
+  }
+
+  /// Animate to a hero page. Mirror pages are settled by ScrollEndNotification
+  /// via [_settleDeckMirror]; do not settle from the animation's own completion
+  /// — jumping while the scroll activity is still finishing gets swallowed.
+  void _animateHeroTo(int page, {Duration? duration, Curve? curve}) {
+    if (duration == null) {
+      _heroController.animateToPage(page,
+          duration: tokens(context).slow, curve: curve ?? Curves.easeInOut);
+    } else {
+      _heroController.animateToPage(page,
+          duration: duration, curve: curve ?? Curves.easeInOut);
     }
   }
 
@@ -1846,27 +1892,33 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       count >= 4 ? ValueKey<String>(item.globalKey) : ValueKey<String>('deck-page-$page');
 
   Widget _buildHeroDeckCard(MediaItem heroItem, double heroHeight, double d, Size size, {required Key key}) {
-    const sideScale = 0.62;
+    // The neighbours sit clearly under the gate poster, then slide out from
+    // beneath it as the deck turns: a stacked deck, not edge-to-edge pages.
+    const sideScale = 0.72;
+    const tuck = 0.28; // fraction of a side poster hidden under the gate
     final inGate = (1 - d.abs()).clamp(0.0, 1.0);
     final scale = sideScale + ((1 - sideScale) * inGate);
     final sideWidth = size.width * sideScale;
-    // Ten per cent of a side poster's width lies under the main one.
-    final reach = size.width / 2 + (sideWidth / 2) - (sideWidth * 0.10);
+    final reach = size.width / 2 + (sideWidth / 2) - (sideWidth * tuck);
     final (art, text) = _deckCardPartsFor(heroItem, heroHeight, size);
     return Transform.translate(
       key: key,
       offset: Offset(d * reach, 0),
       child: Transform.scale(
         scale: scale,
-        child: SizedBox(
-          width: size.width,
-          height: size.height,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              art,
-              Opacity(opacity: inGate, child: text),
-            ],
+        child: Opacity(
+          // A tucked poster is dimmed; it brightens as it is drawn into the gate.
+          opacity: 0.62 + (0.38 * inGate),
+          child: SizedBox(
+            width: size.width,
+            height: size.height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                art,
+                Opacity(opacity: inGate, child: text),
+              ],
+            ),
           ),
         ),
       ),
@@ -1894,7 +1946,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       navigateToMediaItem(context, heroItems[_wrap(_itemFor(page), heroItems.length)], playDirectly: true);
       return;
     }
-    _heroController.animateToPage(page, duration: tokens(context).slow, curve: Curves.easeInOut);
+    _animateHeroTo(page);
     _startAutoScroll();
   }
 
