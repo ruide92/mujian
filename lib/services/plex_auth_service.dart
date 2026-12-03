@@ -18,6 +18,7 @@ import '../utils/json_utils.dart';
 import '../utils/media_server_timeouts.dart';
 import '../utils/media_server_http_client.dart';
 import '../utils/poll_with_backoff.dart';
+import '../utils/private_network.dart';
 import '../utils/url_utils.dart';
 
 /// Redacts the middle of an IP address or hostname for safe logging.
@@ -642,15 +643,15 @@ class PlexServer {
   bool _isUnpublishedPublicCleartextUrl(String url) {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.scheme.toLowerCase() != 'http') return false;
-    return _candidateForUrl(url) == null && !_isLocalOrPrivateHost(_normalizedHost(uri.host));
+    return _candidateForUrl(url) == null && !isLocalOrPrivateHost(normalizeHost(uri.host));
   }
 
   PlexNetworkClass _classifyCustomPreferredUrl(String url) {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.scheme.toLowerCase() != 'https') return PlexNetworkClass.unknown;
 
-    final host = _normalizedHost(uri.host);
-    if (host.isEmpty || _isLocalOrPrivateHost(host)) return PlexNetworkClass.unknown;
+    final host = normalizeHost(uri.host);
+    if (host.isEmpty || isLocalOrPrivateHost(host)) return PlexNetworkClass.unknown;
 
     // A manually entered HTTPS reverse-proxy hostname behaves like a remote
     // endpoint for failover: LAN candidates often cannot be reached from it.
@@ -907,7 +908,7 @@ class PlexServer {
   /// public address flagged local (a server with a public interface) is
   /// reachable across the internet, and remote/relay endpoints always are.
   static bool _isLanConnection(PlexConnection connection) =>
-      connection.local && !connection.relay && _isLocalOrPrivateHost(_normalizedHost(connection.address));
+      connection.local && !connection.relay && isLocalOrPrivateHost(normalizeHost(connection.address));
 
   static bool _allowsHttpFallback(PlexConnection connection) {
     if (connection.protocol != 'https' || !_isLanConnection(connection)) return false;
@@ -944,54 +945,8 @@ class PlexServer {
       return false;
     }
 
-    final address = _normalizedHost(connection.address);
+    final address = normalizeHost(connection.address);
     return address.isNotEmpty && uri.host.toLowerCase() == address;
-  }
-
-  static String _normalizedHost(String host) {
-    final bare = host.startsWith('[') && host.endsWith(']') ? host.substring(1, host.length - 1) : host;
-    return bare.toLowerCase();
-  }
-
-  static bool _isLocalOrPrivateHost(String host) {
-    final address = InternetAddress.tryParse(host);
-    if (address != null) return _isPrivateOrLocalAddress(address);
-
-    if (host == 'localhost' || !host.contains('.')) return true;
-    if (host.endsWith('.local') ||
-        host.endsWith('.lan') ||
-        host.endsWith('.home.arpa') ||
-        host.endsWith('.internal') ||
-        host.endsWith('.ts.net')) {
-      return true;
-    }
-
-    return false;
-  }
-
-  static bool _isPrivateOrLocalAddress(InternetAddress address) {
-    final bytes = address.rawAddress;
-    if (address.type == InternetAddressType.IPv4 && bytes.length == 4) {
-      final a = bytes.first;
-      final b = bytes[1];
-      return a == 0 ||
-          a == 10 ||
-          (a == 100 && b >= 64 && b <= 127) ||
-          a == 127 ||
-          (a == 169 && b == 254) ||
-          (a == 172 && b >= 16 && b <= 31) ||
-          (a == 192 && b == 168);
-    }
-
-    if (address.type == InternetAddressType.IPv6 && bytes.length == 16) {
-      final first = bytes.first;
-      final second = bytes[1];
-      final isLoopback = bytes.take(15).every((b) => b == 0) && bytes[15] == 1;
-      final isUnspecified = bytes.every((b) => b == 0);
-      return isLoopback || isUnspecified || (first & 0xfe) == 0xfc || (first == 0xfe && (second & 0xc0) == 0x80);
-    }
-
-    return false;
   }
 
   /// Returns true if the address is known to be unreachable from external
@@ -1114,7 +1069,7 @@ class PlexConnection {
   /// `UnknownHostException`. Preferring IPv4 keeps every stack on an endpoint
   /// they all resolve while still using IPv6 when nothing else answers.
   bool get isIPv6 =>
-      ipv6 || InternetAddress.tryParse(PlexServer._normalizedHost(address))?.type == InternetAddressType.IPv6;
+      ipv6 || InternetAddress.tryParse(normalizeHost(address))?.type == InternetAddressType.IPv6;
 
   PlexNetworkClass get networkClass {
     if (relay) return PlexNetworkClass.relay;
