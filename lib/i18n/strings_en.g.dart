@@ -2283,6 +2283,9 @@ class Translations$rateSheet$en {
 	/// en: 'Saved'
 	String get saved => 'Saved';
 
+	/// en: 'Could not update favorites. Check your connection and try again.'
+	String get favoriteFailed => 'Could not update favorites. Check your connection and try again.';
+
 	/// en: 'No match found'
 	String get notAvailable => 'No match found';
 
@@ -2840,8 +2843,8 @@ class Translations$messages$en {
 	/// en: 'Playback failed'
 	String get serverLimitTitle => 'Playback failed';
 
-	/// en: 'Server error (HTTP 500). A bandwidth/transcoding limit likely rejected this session. Ask the owner to adjust it.'
-	String get serverLimitBody => 'Server error (HTTP 500). A bandwidth/transcoding limit likely rejected this session. Ask the owner to adjust it.';
+	/// en: 'Server error (HTTP 500). The server refused this session: usually a bandwidth/transcoding limit, or it cannot read the file right now (the file's storage is offline). If it keeps happening, check the server's transcode limits and whether the storage is reachable.'
+	String get serverLimitBody => 'Server error (HTTP 500). The server refused this session: usually a bandwidth/transcoding limit, or it cannot read the file right now (the file\'s storage is offline). If it keeps happening, check the server\'s transcode limits and whether the storage is reachable.';
 
 	/// en: 'Try transcoding'
 	String get serverLimitTranscode => 'Try transcoding';
@@ -9136,6 +9139,7 @@ extension on Translations {
 			'rateSheet.favorite' => 'Favorite',
 			'rateSheet.favorited' => 'Favorited',
 			'rateSheet.saved' => 'Saved',
+			'rateSheet.favoriteFailed' => 'Could not update favorites. Check your connection and try again.',
 			'rateSheet.notAvailable' => 'No match found',
 			'rateSheet.noConnectedServices' => 'Connect a service in Settings to rate there.',
 			'accessibility.mediaCardMovie' => ({required Object title}) => '${title}, movie',
@@ -9313,7 +9317,7 @@ extension on Translations {
 			'messages.failedPlayback' => ({required Object action, required Object error}) => 'Failed to ${action}: ${error}',
 			'messages.switchingToCompatiblePlayer' => 'Switching to compatible player...',
 			'messages.serverLimitTitle' => 'Playback failed',
-			'messages.serverLimitBody' => 'Server error (HTTP 500). A bandwidth/transcoding limit likely rejected this session. Ask the owner to adjust it.',
+			'messages.serverLimitBody' => 'Server error (HTTP 500). The server refused this session: usually a bandwidth/transcoding limit, or it cannot read the file right now (the file\'s storage is offline). If it keeps happening, check the server\'s transcode limits and whether the storage is reachable.',
 			'messages.serverLimitTranscode' => 'Try transcoding',
 			'messages.mediaUnreadableTitle' => 'File unavailable',
 			'messages.mediaUnreadableBody' => 'The server found this item but could not read its file (HTTP 404). The file was probably moved, deleted, or its storage is offline. Ask the server owner to check the file and rescan the library.',
@@ -9388,9 +9392,9 @@ extension on Translations {
 			'profiles.signOutPlexMessage' => ({required Object displayName}) => 'Remove ${displayName} and all Plex Home users? Sign back in anytime.',
 			'profiles.signOutPlexDeleteDownloads' => 'Also delete downloads',
 			'profiles.signOutPlexDeleteDownloadsDescription' => 'Otherwise they stay on this device and come back when you sign back in to this account.',
-			'profiles.signedOutPlex' => 'Signed out of Plex.',
 			_ => null,
 		} ?? switch (path) {
+			'profiles.signedOutPlex' => 'Signed out of Plex.',
 			'profiles.signOutFailed' => 'Sign out failed.',
 			'profiles.sectionTitle' => 'Profiles',
 			'profiles.summarySingle' => 'Add profiles to mix managed users and local identities',
@@ -9902,9 +9906,9 @@ extension on Translations {
 			'liveTv.programsSection' => 'Programs',
 			'liveTv.now' => 'Now',
 			'liveTv.today' => 'Today',
-			'liveTv.tomorrow' => 'Tomorrow',
 			_ => null,
 		} ?? switch (path) {
+			'liveTv.tomorrow' => 'Tomorrow',
 			'liveTv.midnight' => 'Midnight',
 			'liveTv.overnight' => 'Overnight',
 			'liveTv.morning' => 'Morning',
@@ -10416,9 +10420,9 @@ extension on Translations {
 			'videoSettings.hdrToneMapping' => 'HDR Tone Mapping',
 			'videoSettings.hdrToneMappingCompositor' => 'Compositor',
 			'videoSettings.hdrToneMappingCompositorDescription' => 'Pass the source\'s HDR metadata through and let the desktop compositor map it.',
-			'videoSettings.hdrToneMappingPlayer' => 'Player',
 			_ => null,
 		} ?? switch (path) {
+			'videoSettings.hdrToneMappingPlayer' => 'Player',
 			'videoSettings.hdrToneMappingPlayerDescription' => 'Map to the display\'s peak brightness in the player, then tell the compositor the result.',
 			'videoSettings.hdrToneMappingFailed' => 'Couldn\'t change HDR tone mapping — the previous mode is still active.',
 			'videoSettings.audioOutput' => 'Audio Output',

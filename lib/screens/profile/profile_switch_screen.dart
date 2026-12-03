@@ -17,6 +17,7 @@ import '../../profiles/profile_connection.dart';
 import '../../profiles/profile_merge.dart';
 import '../../services/app_exit_service.dart';
 import '../../theme/mono_tokens.dart';
+import '../../utils/dialogs.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_menu.dart';
 import '../../widgets/backend_badge.dart';
@@ -104,17 +105,43 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 sliver: SliverToBoxAdapter(
-                  child: FocusableWrapper(
-                    disableScale: true,
-                    borderRadius: 100,
-                    useBackgroundFocus: true,
-                    descendantsAreFocusable: false,
-                    onSelect: _switching ? null : _addLocalProfile,
-                    child: OutlinedButton.icon(
-                      onPressed: _switching ? null : _addLocalProfile,
-                      icon: const AppIcon(Symbols.person_add_rounded, fill: 1),
-                      label: Text(t.profiles.addLocalProfile),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FocusableWrapper(
+                        disableScale: true,
+                        borderRadius: 100,
+                        useBackgroundFocus: true,
+                        descendantsAreFocusable: false,
+                        onSelect: _switching ? null : _addLocalProfile,
+                        child: OutlinedButton.icon(
+                          onPressed: _switching ? null : _addLocalProfile,
+                          icon: const AppIcon(Symbols.person_add_rounded, fill: 1),
+                          label: Text(t.profiles.addLocalProfile),
+                        ),
+                      ),
+                      // Signing out of the account is an account-level action,
+                      // not a per-profile one, so it lives below the two list
+                      // actions rather than in a tile's menu. It used to sit in
+                      // the home toolbar's account menu; on desktop that menu is
+                      // gone (the sidebar owns identity), and this screen is
+                      // where the sidebar's account row leads.
+                      if (profiles.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        FocusableWrapper(
+                          disableScale: true,
+                          borderRadius: 100,
+                          useBackgroundFocus: true,
+                          descendantsAreFocusable: false,
+                          onSelect: _switching ? null : _logoutAccount,
+                          child: TextButton.icon(
+                            onPressed: _switching ? null : _logoutAccount,
+                            icon: const AppIcon(Symbols.logout_rounded, fill: 1),
+                            label: Text(t.common.logout),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
@@ -124,6 +151,20 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
         ],
       ),
     );
+  }
+
+  /// Sign out of the whole account, with the same confirmation the toolbar's
+  /// account menu used to show.
+  Future<void> _logoutAccount() async {
+    final confirm = await showConfirmDialog(
+      context,
+      title: t.common.logout,
+      message: t.messages.logoutConfirm,
+      confirmText: t.common.logout,
+      isDestructive: true,
+    );
+    if (!confirm || !mounted) return;
+    await logoutAllProfiles(context);
   }
 
   FocusNode _profileFocusNode(Profile profile) {

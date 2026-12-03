@@ -820,6 +820,7 @@
     "favorite": "Favorite",
     "favorited": "Favorited",
     "saved": "Saved",
+    "favoriteFailed": "Could not update favorites. Check your connection and try again.",
     "notAvailable": "No match found",
     "noConnectedServices": "Connect a service in Settings to rate there."
   },
@@ -1013,7 +1014,7 @@
     "failedPlayback": "Failed to ${action}: ${error}",
     "switchingToCompatiblePlayer": "Switching to compatible player...",
     "serverLimitTitle": "Playback failed",
-    "serverLimitBody": "Server error (HTTP 500). A bandwidth/transcoding limit likely rejected this session. Ask the owner to adjust it.",
+    "serverLimitBody": "Server error (HTTP 500). The server refused this session: usually a bandwidth/transcoding limit, or it cannot read the file right now (the file's storage is offline). If it keeps happening, check the server's transcode limits and whether the storage is reachable.",
     "serverLimitTranscode": "Try transcoding",
     "mediaUnreadableTitle": "File unavailable",
     "mediaUnreadableBody": "The server found this item but could not read its file (HTTP 404). The file was probably moved, deleted, or its storage is offline. Ask the server owner to check the file and rescan the library.",

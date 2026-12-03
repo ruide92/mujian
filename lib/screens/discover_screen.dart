@@ -17,6 +17,7 @@ import '../focus/input_mode_tracker.dart';
 import '../focus/key_event_utils.dart';
 
 import '../media/media_item.dart';
+import '../media/media_rating.dart';
 import '../media/media_kind.dart';
 import '../media/media_item_types.dart';
 import '../media/media_server_client.dart';
@@ -33,6 +34,10 @@ import '../widgets/system_clock.dart';
 import '../providers/discover_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/watch_state_store.dart';
+import '../widgets/media_rating_badge.dart';
+import '../widgets/rating_bottom_sheet.dart';
+import '../widgets/overlay_sheet.dart';
+import '../navigation/main_screen_scope.dart';
 import '../widgets/hub_section.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/clickable_cursor.dart';
@@ -55,7 +60,6 @@ import '../mixins/tab_visibility_aware.dart';
 import '../i18n/strings.g.dart';
 import '../utils/app_logger.dart';
 import '../utils/dialogs.dart';
-import '../utils/formatters.dart';
 import '../utils/hub_icons.dart';
 import '../utils/media_navigation_helper.dart';
 import '../utils/provider_extensions.dart';
@@ -77,6 +81,13 @@ import '../widgets/companion_remote/remote_session_dialog.dart';
 import 'companion_remote/mobile_remote_screen.dart';
 import 'sessions_screen.dart';
 import 'settings/home_rows_screen.dart';
+
+/// Height of the hero's action row: the save disc is the tallest thing in it.
+///
+/// The deck reserves exactly this much space in the card's copy block and draws
+/// the live row in a layer above the page hit-areas ([_heroActionAnchor]); the
+/// two must agree or the buttons sit off their slot.
+const double _heroActionRowHeight = 46.0;
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
@@ -189,6 +200,16 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   final ValueNotifier<double> _indicatorProgress = ValueNotifier(0.0);
   bool _isAutoScrollPaused = false;
   bool _heroFocusPausedAutoScroll = false;
+
+  /// Hovering the hero holds it still.
+  ///
+  /// Autoscroll turns the page every 8s. Without this the poster under the
+  /// pointer — and the button the pointer is travelling toward — can slide
+  /// away mid-click, which was survivable while the only control was a
+  /// resume button in the middle of the copy and is not now that the save
+  /// button sits at the same edge. Mirrors the TV focus pause below: cancel on
+  /// enter, restart on exit unless the user paused it with the corner button.
+  bool _heroHoverPausedAutoScroll = false;
   final TvSpotlightController _spotlight = TvSpotlightController();
   bool _isTabVisible = true;
 
@@ -559,12 +580,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   /// One hub row. Kept as a named builder so the sliver list stays readable.
   /// There is deliberately no paired/columnar variant: every comparable app
   /// (Infuse, VidHub, Plex, Jellyfin, Netflix, Apple TV) stacks full-width rows.
-  Widget _buildHub(
-    MediaHub hub,
-    int index, {
-    required int rowsBeforeHubs,
-    required bool showServerName,
-  }) {
+  Widget _buildHub(MediaHub hub, int index, {required int rowsBeforeHubs, required bool showServerName}) {
     return HubSection(
       key: index < _orderedHubKeys.length ? _orderedHubKeys[index] : null,
       hub: hub,
@@ -629,7 +645,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       _heroController.jumpToPage(_pageFor(0));
     }
     // Focus hero when fresh content lands, but only if no modal route is on top
-    if (isNewLoad && !PlatformDetector.isTV() && _heroItems.isNotEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
+    if (isNewLoad &&
+        !PlatformDetector.isTV() &&
+        _heroItems.isNotEmpty &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
       _heroFocusNode.requestFocus();
     }
 
@@ -668,6 +687,24 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       _heroFocusPausedAutoScroll = false;
       if (_isTabVisible && !_isAutoScrollPaused) _startAutoScroll();
     }
+  }
+
+  /// Pointer counterpart of [_onHeroFocusChanged]: enter cancels the timer,
+  /// exit restarts it unless the user paused with the corner button.
+  void _handleHeroHoverChanged(bool hovered) {
+    if (hovered) {
+      if (_heroHoverPausedAutoScroll) return;
+      _heroHoverPausedAutoScroll = true;
+      if (_isAutoScrollPaused) return;
+      _autoScrollTimer?.cancel();
+      _stopIndicatorProgress();
+      return;
+    }
+    if (!_heroHoverPausedAutoScroll) return;
+    _heroHoverPausedAutoScroll = false;
+    // Re-read the tab gate: the pointer can leave after the tab was hidden,
+    // and starting a timer on a hidden tab is the bug #1784 was about.
+    if (_isTabVisible && !_isAutoScrollPaused) _startAutoScroll();
   }
 
   /// Handle key events for the hero section.
@@ -761,6 +798,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _autoScrollTimer?.cancel();
     if (PlatformDetector.isTV()) return;
     if (_isAutoScrollPaused) return;
+    // A page change (drag, dot tap, deck turn) restarts the dwell timer, but
+    // the pointer may still be resting on the hero.
+    if (_heroHoverPausedAutoScroll) return;
 
     _startIndicatorProgress();
     _autoScrollTimer = Timer.periodic(_heroAutoScrollDuration, (timer) {
@@ -843,6 +883,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _pendingTvBrowseRailFocus = false;
     _autoScrollTimer?.cancel();
     _stopIndicatorProgress();
+    // The pointer is still where it was when the tab is hidden (a covering
+    // route does not move it), and a MouseRegion that never sees the exit
+    // would leave the hover pause latched — the carousel would come back
+    // frozen. Clearing it here means the tab resumes as it was left.
+    _heroHoverPausedAutoScroll = false;
   }
 
   @override
@@ -993,6 +1038,21 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     }
 
     Navigator.push(context, buildSettingsRoute());
+  }
+
+  /// Whether the shell is already showing the active profile somewhere else on
+  /// this screen — specifically the sidebar's account row.
+  ///
+  /// The rail renders that row when it is not offline, not TV, and a profile is
+  /// active (see `SideNavigationRail`'s `activeProfile`), and it is mounted only
+  /// inside [MainScreenFocusScope]. Checking for the scope rather than for a
+  /// platform keeps the two in step: a narrow window that drops the sidebar
+  /// automatically gets the toolbar avatar back.
+  bool _hasSidebarAccountRow(BuildContext context) {
+    if (PlatformDetector.isTV()) return false;
+    if (!PlatformDetector.shouldUseSideNavigation(context)) return false;
+    if (MainScreenFocusScope.of(context, listen: false) == null) return false;
+    return context.watch<ActiveProfileProvider?>()?.active != null;
   }
 
   /// Build the [FocusableAction] wrapping the user menu.
@@ -1224,8 +1284,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       onPressed: () => _serverActivitiesButtonKey.currentState?.togglePanel(),
                       child: ServerActivitiesButton(key: _serverActivitiesButtonKey),
                     ),
-                  // User menu — profiles + sign out
-                  _buildUserMenuAction(context),
+                  // Account menu. On the desktop shell the sidebar already
+                  // carries the active profile at its foot, opening the same
+                  // screen this menu leads to — one avatar per screen, not two.
+                  // Mobile has no sidebar and TV hides the rail's account row,
+                  // so both keep it here, which is also why this is a build
+                  // condition and not a deleted widget.
+                  if (!_hasSidebarAccountRow(context)) _buildUserMenuAction(context),
                 ],
               );
             },
@@ -1553,140 +1618,174 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         onKeyEvent: _handleHeroKeyEvent,
         child: SizedBox(
           height: heroHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              if (!useDeck) Positioned.fill(child: _buildHeroBackdrop(heroHeight)),
-              if (useDeck)
-                NotificationListener<ScrollEndNotification>(
-                  onNotification: (_) {
-                    _settleDeckMirror();
-                    return false;
-                  },
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: AnimatedBuilder(
-                            animation: _heroController,
-                            builder: (context, _) => _buildHeroDeckStage(heroHeight),
+          child: MouseRegion(
+            onEnter: (_) => _handleHeroHoverChanged(true),
+            onExit: (_) => _handleHeroHoverChanged(false),
+            child: LayoutBuilder(
+              builder: (context, heroConstraints) {
+                final heroWidth = heroConstraints.maxWidth;
+                final screenWidth = MediaQuery.sizeOf(context).width;
+                final isLargeScreen = ScreenBreakpoints.isWideTabletOrLarger(screenWidth);
+                final compact = !isTv && heroHeight < 450;
+                final actionAnchor = _heroActionAnchor(
+                  heroWidth: heroWidth,
+                  viewportFraction: _heroController.viewportFraction,
+                  isTv: isTv,
+                  compact: compact,
+                  isLargeScreen: isLargeScreen,
+                );
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    if (!useDeck) Positioned.fill(child: _buildHeroBackdrop(heroHeight)),
+                    if (useDeck)
+                      NotificationListener<ScrollEndNotification>(
+                        onNotification: (_) {
+                          _settleDeckMirror();
+                          return false;
+                        },
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: AnimatedBuilder(
+                                  animation: _heroController,
+                                  builder: (context, _) => _buildHeroDeckStage(heroHeight),
+                                ),
+                              ),
+                            ),
+                            PageView.builder(
+                              controller: _heroController,
+                              itemCount: heroItems.length + _deckMirrors,
+                              onPageChanged: _onHeroPageChanged,
+                              itemBuilder: (context, page) => _buildHeroDeckHitArea(page),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      // The controller pages narrower on a desktop OS; a window
+                      // narrow enough to drop the sidebar keeps full-width text
+                      // pages, so the viewport is widened back under a clip.
+                      LayoutBuilder(
+                        builder: (context, constraints) => ClipRect(
+                          child: Center(
+                            child: SizedBox(
+                              width: constraints.maxWidth / _heroController.viewportFraction,
+                              height: heroHeight,
+                              child: PageView.builder(
+                                controller: _heroController,
+                                itemCount: heroItems.length,
+                                onPageChanged: _onHeroPageChanged,
+                                itemBuilder: (context, index) => _buildHeroItem(heroItems[index], heroHeight),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                      PageView.builder(
-                        controller: _heroController,
-                        itemCount: heroItems.length + _deckMirrors,
-                        onPageChanged: _onHeroPageChanged,
-                        itemBuilder: (context, page) => _buildHeroDeckHitArea(page),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                // The controller pages narrower on a desktop OS; a window
-                // narrow enough to drop the sidebar keeps full-width text
-                // pages, so the viewport is widened back under a clip.
-                LayoutBuilder(
-                  builder: (context, constraints) => ClipRect(
-                    child: Center(
-                      child: SizedBox(
-                        width: constraints.maxWidth / _heroController.viewportFraction,
-                        height: heroHeight,
-                        child: PageView.builder(
-                          controller: _heroController,
-                          itemCount: heroItems.length,
-                          onPageChanged: _onHeroPageChanged,
-                          itemBuilder: (context, index) => _buildHeroItem(heroItems[index], heroHeight),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              // Page indicators with animated progress and pause/play button.
-              // Hidden on TV only (issue #600: pointer-only control unreachable
-              // via d-pad) — never gated on transient input mode, which back-key
-              // events, BT keyboards, and gamepads can flip on phones/desktop.
-              // The desktop deck has no dots: its pause control sits in the corner.
-              if (!isTv && !useDeck)
-                Positioned(
-                  bottom: 16,
-                  left: -26,
-                  right: 0,
-                  // Centered on the same safe width as the hero item above it.
-                  child: SafeArea(
-                    top: false,
-                    bottom: false,
-                    child: Row(
-                      mainAxisAlignment: .center,
-                      children: [
-                        _buildHeroPauseButton(),
-                        const SizedBox(width: 8),
-                        ValueListenableBuilder<int>(
-                          valueListenable: _heroIndex,
-                          builder: (context, heroIndex, _) {
-                            final range = _getVisibleDotRange();
-                            return Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: List.generate(range.end - range.start + 1, (i) {
-                                final index = range.start + i;
-                                final isActive = heroIndex == index;
-                                final dotSize = _getDotSize(index, range.start, range.end);
+                    // Page indicators with animated progress and pause/play button.
+                    // Hidden on TV only (issue #600: pointer-only control unreachable
+                    // via d-pad) — never gated on transient input mode, which back-key
+                    // events, BT keyboards, and gamepads can flip on phones/desktop.
+                    // The desktop deck has no dots: its pause control sits in the corner.
+                    if (!isTv && !useDeck)
+                      Positioned(
+                        bottom: 16,
+                        left: -26,
+                        right: 0,
+                        // Centered on the same safe width as the hero item above it.
+                        child: SafeArea(
+                          top: false,
+                          bottom: false,
+                          child: Row(
+                            mainAxisAlignment: .center,
+                            children: [
+                              _buildHeroPauseButton(),
+                              const SizedBox(width: 8),
+                              ValueListenableBuilder<int>(
+                                valueListenable: _heroIndex,
+                                builder: (context, heroIndex, _) {
+                                  final range = _getVisibleDotRange();
+                                  return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: List.generate(range.end - range.start + 1, (i) {
+                                      final index = range.start + i;
+                                      final isActive = heroIndex == index;
+                                      final dotSize = _getDotSize(index, range.start, range.end);
 
-                                return GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => _jumpToHeroPage(index),
-                                  child: isActive
-                                    ? ValueListenableBuilder<double>(
-                                        valueListenable: _indicatorProgress,
-                                        builder: (context, progress, child) {
-                                          final maxWidth = dotSize * 3;
-                                          final fillWidth = dotSize + ((maxWidth - dotSize) * progress);
-                                          final onSurface = Theme.of(context).colorScheme.onSurface;
-                                          return Container(
-                                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                                            width: maxWidth,
-                                            height: dotSize,
-                                            decoration: BoxDecoration(
-                                              color: onSurface.withValues(alpha: 0.4),
-                                              borderRadius: BorderRadius.circular(dotSize / 2),
-                                            ),
-                                            child: Align(
-                                              alignment: .centerLeft,
-                                              child: Container(
-                                                width: fillWidth,
+                                      return GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => _jumpToHeroPage(index),
+                                        child: isActive
+                                            ? ValueListenableBuilder<double>(
+                                                valueListenable: _indicatorProgress,
+                                                builder: (context, progress, child) {
+                                                  final maxWidth = dotSize * 3;
+                                                  final fillWidth = dotSize + ((maxWidth - dotSize) * progress);
+                                                  final onSurface = Theme.of(context).colorScheme.onSurface;
+                                                  return Container(
+                                                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                                                    width: maxWidth,
+                                                    height: dotSize,
+                                                    decoration: BoxDecoration(
+                                                      color: onSurface.withValues(alpha: 0.4),
+                                                      borderRadius: BorderRadius.circular(dotSize / 2),
+                                                    ),
+                                                    child: Align(
+                                                      alignment: .centerLeft,
+                                                      child: Container(
+                                                        width: fillWidth,
+                                                        height: dotSize,
+                                                        decoration: BoxDecoration(
+                                                          color: onSurface,
+                                                          borderRadius: BorderRadius.circular(dotSize / 2),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              )
+                                            : AnimatedContainer(
+                                                duration: tokens(context).slow,
+                                                curve: Curves.easeInOut,
+                                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                                width: dotSize,
                                                 height: dotSize,
                                                 decoration: BoxDecoration(
-                                                  color: onSurface,
+                                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
                                                   borderRadius: BorderRadius.circular(dotSize / 2),
                                                 ),
                                               ),
-                                            ),
-                                          );
-                                        },
-                                      )
-                                    : AnimatedContainer(
-                                        duration: tokens(context).slow,
-                                        curve: Curves.easeInOut,
-                                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                                        width: dotSize,
-                                        height: dotSize,
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
-                                          borderRadius: BorderRadius.circular(dotSize / 2),
-                                        ),
-                                      ),
-                                    );
-                              }),
-                            );
+                                      );
+                                    }),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    if (useDeck) Positioned(right: 16, bottom: 12, child: _buildHeroPauseButton()),
+                    // The deck's page hit-areas sit above the cards and claim the
+                    // whole page, so a button drawn inside a card is a picture of a
+                    // button. The real row is drawn here, above them; the card keeps
+                    // only its slot. See [_heroActionAnchor].
+                    if (useDeck && isLargeScreen)
+                      Positioned(
+                        left: actionAnchor.left,
+                        bottom: actionAnchor.bottom,
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _heroIndex,
+                          builder: (context, index, _) {
+                            if (heroItems.isEmpty) return const SizedBox.shrink();
+                            return _buildHeroActions(heroItems[index.clamp(0, heroItems.length - 1)]);
                           },
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (useDeck)
-                Positioned(right: 16, bottom: 12, child: _buildHeroPauseButton()),
-            ],
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -1751,11 +1850,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   /// — jumping while the scroll activity is still finishing gets swallowed.
   void _animateHeroTo(int page, {Duration? duration, Curve? curve}) {
     if (duration == null) {
-      _heroController.animateToPage(page,
-          duration: tokens(context).slow, curve: curve ?? Curves.easeInOut);
+      _heroController.animateToPage(page, duration: tokens(context).slow, curve: curve ?? Curves.easeInOut);
     } else {
-      _heroController.animateToPage(page,
-          duration: duration, curve: curve ?? Curves.easeInOut);
+      _heroController.animateToPage(page, duration: duration, curve: curve ?? Curves.easeInOut);
     }
   }
 
@@ -1795,10 +1892,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   (Widget, Widget) _deckCardPartsFor(MediaItem heroItem, double heroHeight, Size size) {
     final theme = Theme.of(context);
     if (_deckCardParts.length > 24) _deckCardParts.clear();
-    return _deckCardParts.putIfAbsent(
-      (heroItem.globalKey, heroHeight, size.width, size.height, theme),
-      () => _buildDeckCardParts(heroItem, heroHeight, size),
-    );
+    return _deckCardParts.putIfAbsent((
+      heroItem.globalKey,
+      heroHeight,
+      size.width,
+      size.height,
+      theme,
+    ), () => _buildDeckCardParts(heroItem, heroHeight, size));
   }
 
   (Widget, Widget) _buildDeckCardParts(MediaItem heroItem, double heroHeight, Size size) {
@@ -1844,8 +1944,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         ),
       ),
     );
-    // Only the poster in the gate carries the title and buttons.
-    return (art, _buildHeroItem(heroItem, heroHeight));
+    // Only the poster in the gate carries the title and buttons. The buttons
+    // themselves are drawn above the page hit-areas — see [_heroActionAnchor] —
+    // so the card reserves their slot instead of painting a dead copy.
+    return (art, _buildHeroItem(heroItem, heroHeight, reserveActions: true));
   }
 
   /// The desktop hero, painted as a stack. The poster in the gate is on top
@@ -1867,14 +1969,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth * _heroController.viewportFraction, constraints.maxHeight);
-        final cards = [
-          for (final k in pages) (k, heroItems[_wrap(_itemFor(k), heroItems.length)]),
-        ]..sort((a, b) => (b.$1 - page).abs().compareTo((a.$1 - page).abs()));
+        final cards = [for (final k in pages) (k, heroItems[_wrap(_itemFor(k), heroItems.length)])]
+          ..sort((a, b) => (b.$1 - page).abs().compareTo((a.$1 - page).abs()));
         return Stack(
           alignment: .center,
           clipBehavior: .hardEdge,
           children: [
-            for (final (k, item) in cards) _buildHeroDeckCard(item, heroHeight, k - page, size, key: _deckCardKey(heroItems.length, item, k)),
+            for (final (k, item) in cards)
+              _buildHeroDeckCard(item, heroHeight, k - page, size, key: _deckCardKey(heroItems.length, item, k)),
           ],
         );
       },
@@ -1929,11 +2031,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   /// plays it; a click on one of the posters tucked under brings it round.
   Widget _buildHeroDeckHitArea(int page) {
     return ClickableCursor(
-      child: GestureDetector(
-        behavior: .opaque,
-        onTap: () => _activateDeckPage(page),
-        child: const SizedBox.expand(),
-      ),
+      child: GestureDetector(behavior: .opaque, onTap: () => _activateDeckPage(page), child: const SizedBox.expand()),
     );
   }
 
@@ -2052,7 +2150,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     );
   }
 
-  Widget _buildHeroItem(MediaItem heroItem, double heroHeight) {
+  Widget _buildHeroItem(MediaItem heroItem, double heroHeight, {bool reserveActions = false}) {
     final heroClient = _getMediaClientForItem(heroItem);
     final isEpisode = heroItem.isEpisode;
     final showName = heroItem.grandparentTitle ?? heroItem.displayTitle;
@@ -2087,6 +2185,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
     final contentTypeLabel = heroItem.isMovie ? t.discover.movie : t.discover.tvShow;
 
+    final metaStyle = TextStyle(color: colorScheme.onSurface, fontSize: isTv ? 18 : 14, fontWeight: .w600);
+
     final hideSpoilers = SettingsService.instance.read(SettingsService.hideSpoilers);
     final shouldHideSpoiler = hideSpoilers && heroItem.shouldHideSpoiler;
 
@@ -2113,13 +2213,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               // but still clears the page indicator row (bottom 16, ~18 tall)
               // that sits over every handheld hero.
               Positioned(
-                bottom: isTv
-                    ? 88
-                    : compact
-                    ? 44
-                    : isLargeScreen
-                    ? 80
-                    : 50,
+                bottom: _heroCopyBottomInset(isTv: isTv, compact: compact, isLargeScreen: isLargeScreen),
                 left: 0,
                 right: isTv
                     ? screenWidth * 0.36
@@ -2133,12 +2227,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   top: false,
                   bottom: false,
                   child: Padding(
-                    padding: .symmetric(
-                      horizontal: isTv
-                          ? TvLayoutConstants.horizontalInset
-                          : isLargeScreen
-                          ? 40
-                          : 24,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _heroCopyHorizontalInset(isTv: isTv, isLargeScreen: isLargeScreen),
                     ),
                     child: Align(
                       alignment: alignLeft ? Alignment.centerLeft : Alignment.center,
@@ -2150,7 +2240,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                           // eye can find the next line's start. Every serious
                           // player caps the hero copy; 680 keeps two lines of
                           // Chinese at a comfortable measure.
-                          maxWidth: isTv ? TvLayoutConstants.heroContentMaxWidth : isLargeScreen ? 680 : double.infinity,
+                          maxWidth: isTv
+                              ? TvLayoutConstants.heroContentMaxWidth
+                              : isLargeScreen
+                              ? 680
+                              : double.infinity,
                         ),
                         child: Column(
                           crossAxisAlignment: alignLeft ? CrossAxisAlignment.start : CrossAxisAlignment.center,
@@ -2184,26 +2278,48 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               ),
                             ),
 
-                            // Metadata as dot-separated text with content type
-                            if (heroItem.year != null || heroItem.contentRating != null || heroItem.rating != null) ...[
-                              const SizedBox(height: 16),
-                              Text(
-                                [
-                                  contentTypeLabel,
-                                  if (heroItem.rating != null) '★ ${formatRating(heroItem.rating!)}',
-                                  if (heroItem.contentRating != null) formatContentRating(heroItem.contentRating!),
-                                  if (heroItem.year != null) heroItem.year.toString(),
-                                ].join(' • '),
-                                style: TextStyle(
-                                  color: colorScheme.onSurface,
-                                  fontSize: isTv ? 18 : 14,
-                                  fontWeight: .w600,
+                            // Metadata: content type, every attributed score,
+                            // certificate, year.
+                            //
+                            // This used to be one hand-built string with a
+                            // single anonymous "★ 8.1". That number is Plex's
+                            // scalar `rating`, which the Plex Movie agent
+                            // usually fills from Rotten Tomatoes — so the one
+                            // score on screen was the Tomatometer printed
+                            // without its name, and there was no way to tell a
+                            // critic score from an audience score. The badges
+                            // carry the brand mark and the source's own format
+                            // (92%, 8.1, 74), and the bare star survives only as
+                            // the fallback for backends that report a number
+                            // with no provenance.
+                            //
+                            // Always built: hub rows often arrive without
+                            // ratings (see [_HeroRatingBadges]), and the badges
+                            // land a moment later — an enclosing `if` on the
+                            // item's current scores would have removed the slot
+                            // they need to appear in.
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              alignment: alignLeft ? WrapAlignment.start : WrapAlignment.center,
+                              children: [
+                                Text(contentTypeLabel, style: metaStyle),
+                                _HeroRatingBadges(
+                                  item: heroItem,
+                                  client: heroClient,
+                                  textStyle: metaStyle,
+                                  foregroundColor: colorScheme.onSurface,
+                                  iconSize: isTv ? 18 : 15,
                                 ),
-                                textAlign: alignLeft ? TextAlign.left : TextAlign.center,
-                              ),
-                            ],
+                                if (heroItem.contentRating != null)
+                                  Text(formatContentRating(heroItem.contentRating!), style: metaStyle),
+                                if (heroItem.year != null) Text(heroItem.year.toString(), style: metaStyle),
+                              ],
+                            ),
 
-                            if (!alignLeft) ...[const SizedBox(height: 20), _buildSmartPlayButton(heroItem)],
+                            if (!alignLeft) ...[const SizedBox(height: 20), _buildHeroActions(heroItem)],
 
                             if (heroItem.summary != null && !shouldHideSpoiler) ...[
                               const SizedBox(height: 12),
@@ -2249,7 +2365,17 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                               ),
                             ],
 
-                            if (alignLeft) ...[SizedBox(height: isTv ? 28 : 20), _buildSmartPlayButton(heroItem)],
+                            if (alignLeft) ...[
+                              SizedBox(height: isTv ? 28 : 20),
+                              // The deck keeps the row's space here but draws
+                              // the real row above the page hit-areas; see
+                              // [_heroActionAnchor]. Without the slot the copy
+                              // below the meta line would jump on every slide.
+                              if (reserveActions)
+                                SizedBox(height: _heroActionRowHeight, width: _heroActionRowHeight)
+                              else
+                                _buildHeroActions(heroItem),
+                            ],
                           ],
                         ),
                       ),
@@ -2264,6 +2390,57 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     );
   }
 
+  /// The hero's action row: resume/open, then the save affordance.
+  ///
+  /// Two actions, not four. "Add to playlist", "shuffle" and the rest live on
+  /// the detail page and the context menu — the first screen is for deciding
+  /// what to watch, and every control added here taxes that decision.
+  Widget _buildHeroActions(MediaItem heroItem) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildSmartPlayButton(heroItem),
+        const SizedBox(width: 10),
+        _HeroSaveAction(item: heroItem, client: _getMediaClientForItem(heroItem)),
+      ],
+    );
+  }
+
+  /// Where the hero copy block starts, measured from the hero's bottom edge.
+  double _heroCopyBottomInset({required bool isTv, required bool compact, required bool isLargeScreen}) => isTv
+      ? 88
+      : compact
+      ? 44
+      : isLargeScreen
+      ? 80
+      : 50;
+
+  /// Horizontal inset of the hero copy inside its card.
+  double _heroCopyHorizontalInset({required bool isTv, required bool isLargeScreen}) =>
+      isTv ? TvLayoutConstants.horizontalInset : (isLargeScreen ? 40 : 24);
+
+  /// Where the action row sits, in hero-local coordinates.
+  ///
+  /// The deck paints each card — artwork, copy and buttons — inside a stack of
+  /// cards narrower than the hero, and the page hit-areas sit above that stack
+  /// and swallow pointer events whole: a button drawn there is a picture of a
+  /// button. So the deck reserves the row's space in the card and draws the
+  /// real row once more in a layer above the hit-areas. Both sides read this
+  /// anchor, so the reserved slot and the live row cannot drift apart.
+  ({double left, double bottom}) _heroActionAnchor({
+    required double heroWidth,
+    required double viewportFraction,
+    required bool isTv,
+    required bool compact,
+    required bool isLargeScreen,
+  }) {
+    final cardLeft = (heroWidth - (heroWidth * viewportFraction)) / 2;
+    return (
+      left: cardLeft + _heroCopyHorizontalInset(isTv: isTv, isLargeScreen: isLargeScreen),
+      bottom: _heroCopyBottomInset(isTv: isTv, compact: compact, isLargeScreen: isLargeScreen),
+    );
+  }
+
   Widget _buildSmartPlayButton(MediaItem rawHeroItem) {
     return Builder(
       builder: (context) {
@@ -2275,8 +2452,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         // The hero now pitches unseen titles, which can be a whole series. A
         // series has no single file to start, so the button opens the episode
         // list instead of lying about it — the label and icon follow suit.
-        final opensSeries =
-            heroItem.kind == MediaKind.show || heroItem.kind == MediaKind.season;
+        final opensSeries = heroItem.kind == MediaKind.show || heroItem.kind == MediaKind.season;
 
         final minutesLeft = hasProgress ? ((heroItem.durationMs! - heroItem.viewOffsetMs!) / 60_000).round() : 0;
 
@@ -2364,6 +2540,247 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           },
         );
       },
+    );
+  }
+}
+
+/// The hero's second action: 收藏 where the backend models favourites, ★评分
+/// where it does not.
+///
+/// The two are not interchangeable. Plex has no user favourites at all —
+/// [MediaServerClient.setFavorite] throws `UnsupportedError` there and
+/// `ServerCapabilities.plex.userFavorites` is false — while Jellyfin and Emby
+/// have favourites and no numeric rating. Painting one heart for both would
+/// leave a dead button on every Plex library, so the icon and the write follow
+/// the server's capabilities, exactly like the rating chip on the detail page.
+class _HeroSaveAction extends StatefulWidget {
+  const _HeroSaveAction({required this.item, required this.client});
+
+  final MediaItem item;
+  final MediaServerClient? client;
+
+  @override
+  State<_HeroSaveAction> createState() => _HeroSaveActionState();
+}
+
+class _HeroSaveActionState extends State<_HeroSaveAction> {
+  bool _hovered = false;
+  bool _busy = false;
+
+  /// Local echoes of the two writable states. The item handed in is a copy
+  /// from the provider and never mutates, so the button has to remember what
+  /// it just wrote; the next provider refresh replaces this widget's item and
+  /// the fields are re-read from it.
+  late bool _favorite = widget.item.isFavorite == true;
+  late double? _rating = widget.item.userRating;
+
+  @override
+  void didUpdateWidget(_HeroSaveAction oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Adopt the server's word whenever it actually changed, and only then:
+    // a provider refresh hands over a new item instance every load, so
+    // re-reading unconditionally would wipe a write the user just made and
+    // the toggle would appear to bounce back.
+    if (oldWidget.item.isFavorite != widget.item.isFavorite) {
+      _favorite = widget.item.isFavorite == true;
+    }
+    if (oldWidget.item.userRating != widget.item.userRating) {
+      _rating = widget.item.userRating;
+    }
+    if (oldWidget.item.globalKey != widget.item.globalKey) {
+      _favorite = widget.item.isFavorite == true;
+      _rating = widget.item.userRating;
+    }
+  }
+
+  bool get _supportsFavorites => widget.client?.capabilities.userFavorites ?? false;
+  bool get _supportsRating => widget.client?.capabilities.numericUserRating ?? false;
+
+  bool get _ratingActive => (_rating ?? 0) > 0;
+
+  Future<void> _toggleFavorite() async {
+    final client = widget.client;
+    if (client == null || _busy) return;
+    final next = !_favorite;
+    setState(() {
+      _favorite = next;
+      _busy = true;
+    });
+    try {
+      await client.setFavorite(widget.item, next);
+    } catch (error) {
+      appLogger.w('Hero favourite failed for ${widget.item.globalKey}: $error');
+      if (!mounted) return;
+      setState(() => _favorite = !next);
+      showErrorSnackBar(context, t.rateSheet.favoriteFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openRatingSheet() async {
+    final client = widget.client;
+    if (client == null) return;
+    final item = context.withFreshWatchState(widget.item);
+    Widget builder(BuildContext sheetContext) => RatingBottomSheet(
+      item: item,
+      serverClient: client,
+      onServerRatingChanged: (value) {
+        if (mounted) setState(() => _rating = value);
+      },
+      onServerFavoriteChanged: (value) {
+        if (mounted) setState(() => _favorite = value);
+      },
+    );
+
+    // The home tab lives inside the shell's OverlaySheetHost, so the sheet
+    // rises from the same place every other sheet does; the modal is the
+    // fallback for a hero rendered outside that host (tests, deep links).
+    final controller = OverlaySheetController.maybeOf(context);
+    if (controller != null) {
+      await controller.show(showDragHandle: true, builder: builder);
+      return;
+    }
+    await showModalBottomSheet<void>(context: context, showDragHandle: true, builder: builder);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The hero's buttons are pointer/touch targets: nothing in this row is in
+    // the D-pad focus chain, so on a ten-foot UI the control would be visible
+    // and unreachable. TV keeps the single honest action it already had.
+    if (PlatformDetector.isTV()) return const SizedBox.shrink();
+    if (!_supportsFavorites && !_supportsRating) return const SizedBox.shrink();
+    if (widget.client == null) return const SizedBox.shrink();
+
+    // Plex can rate but not favourite; Jellyfin can favourite but not rate.
+    final usesFavorite = _supportsFavorites && !_supportsRating;
+    final active = usesFavorite ? _favorite : _ratingActive;
+    // One glyph, two fill states — the app's convention for every toggle it
+    // draws (see the Watch Together button). Mixing a border variant with a
+    // fill axis paints the outline twice on some symbol sets.
+    final icon = usesFavorite ? Symbols.favorite_rounded : Symbols.star_rounded;
+    final label = usesFavorite ? (active ? t.rateSheet.favorited : t.rateSheet.favorite) : t.mediaMenu.rate;
+    // The disc is the tallest thing in the row, so it sets the row's height.
+    const size = _heroActionRowHeight;
+
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        toggled: usesFavorite ? active : null,
+        label: label,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _busy ? null : (usesFavorite ? _toggleFavorite : _openRatingSheet),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOut,
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                // Glass, not a second white pill: the play button is the
+                // primary action and must stay the loudest thing in the row.
+                color: Colors.white.withValues(alpha: _hovered ? 0.24 : 0.14),
+                border: Border.all(color: Colors.white.withValues(alpha: _hovered ? 0.34 : 0.22)),
+              ),
+              child: Center(
+                child: AppIcon(
+                  icon,
+                  fill: active ? 1 : 0,
+                  size: 22,
+                  color: active && usesFavorite ? const Color(0xFFFF5A6E) : Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The hero's score row, with a fetch behind it.
+///
+/// Hub responses are not detail responses: on Emby the home rows answer from
+/// `/Items/Latest`-shaped payloads that carry no `CommunityRating` /
+/// `CriticRating`, so every hero slide would show a bare "电视剧 2026" and the
+/// badges would look broken. The item's own `/Items/{id}` response does carry
+/// them (and the app's API cache already stores those responses), so an item
+/// that arrives without scores asks for its detail once and fills the row in
+/// when it lands.
+///
+/// One request per item, per screen lifetime: the state lives with the card, so
+/// a page turn re-uses what was already resolved, and the rating sheet's own
+/// writes never re-trigger it.
+class _HeroRatingBadges extends StatefulWidget {
+  const _HeroRatingBadges({
+    required this.item,
+    required this.client,
+    required this.textStyle,
+    required this.foregroundColor,
+    required this.iconSize,
+  });
+
+  final MediaItem item;
+  final MediaServerClient? client;
+  final TextStyle textStyle;
+  final Color foregroundColor;
+  final double iconSize;
+
+  @override
+  State<_HeroRatingBadges> createState() => _HeroRatingBadgesState();
+}
+
+class _HeroRatingBadgesState extends State<_HeroRatingBadges> {
+  List<MediaRatingSource>? _ratings;
+
+  @override
+  void initState() {
+    super.initState();
+    _ratings = mediaRatingsFor(widget.item);
+    if (_ratings!.isEmpty) unawaited(_fetchScores());
+  }
+
+  @override
+  void didUpdateWidget(_HeroRatingBadges oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.globalKey == widget.item.globalKey) return;
+    _ratings = mediaRatingsFor(widget.item);
+    if (_ratings!.isEmpty) unawaited(_fetchScores());
+  }
+
+  Future<void> _fetchScores() async {
+    final client = widget.client;
+    if (client == null) return;
+    final key = widget.item.globalKey;
+    try {
+      final detail = await client.fetchItem(widget.item.id);
+      if (!mounted || widget.item.globalKey != key || detail == null) return;
+      final ratings = mediaRatingsFor(detail, fallbackItem: widget.item);
+      if (ratings.isEmpty) return;
+      setState(() => _ratings = ratings);
+    } catch (error) {
+      // A missing score is not worth a banner on the first screen; the row
+      // simply stays as it arrived.
+      appLogger.d('Hero scores unavailable for $key: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ratings = _ratings;
+    if (ratings == null || ratings.isEmpty) return const SizedBox.shrink();
+    return InlineRatingBadges(
+      ratings: ratings,
+      textStyle: widget.textStyle,
+      foregroundColor: widget.foregroundColor,
+      iconSize: widget.iconSize,
     );
   }
 }

@@ -94,6 +94,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final Translations$seerr$zh seerr = Translations$seerr$zh.internal(_root);
 	@override late final Translations$services$zh services = Translations$services$zh.internal(_root);
 	@override late final Translations$addServer$zh addServer = Translations$addServer$zh.internal(_root);
+	@override late final Translations$deepLinks$zh deepLinks = Translations$deepLinks$zh.internal(_root);
 }
 
 // Path: app
@@ -894,6 +895,7 @@ class Translations$mediaMenu$zh extends Translations$mediaMenu$en {
 	@override String get deleteScopeUnverifiedNoFileInfo => '你的服务器没有提供此项目的文件详情，因此 幕间 无法确认此操作会删除哪些文件。删除范围可能超出上面提到的项目。';
 	@override String get mediaDeletedSuccessfully => '媒体项已成功删除';
 	@override String get mediaFailedToDelete => '删除媒体项失败';
+	@override String get mediaDeletionDisabledOnServer => '此服务器已关闭媒体删除。请在服务器的媒体库设置中打开「允许删除媒体」。';
 	@override String get rate => '评分';
 	@override String get playFromBeginning => '从头播放';
 	@override String get playVersion => '播放版本…';
@@ -911,6 +913,7 @@ class Translations$rateSheet$zh extends Translations$rateSheet$en {
 	@override String get favorite => '收藏';
 	@override String get favorited => '已收藏';
 	@override String get saved => '已保存';
+	@override String get favoriteFailed => '无法更新收藏，请检查网络连接后重试。';
 	@override String get notAvailable => '未找到匹配项';
 	@override String get noConnectedServices => '在设置中连接服务，即可在此评分。';
 }
@@ -1034,6 +1037,8 @@ class Translations$videoControls$zh extends Translations$videoControls$en {
 	@override String get rotationLockButton => '旋转锁定';
 	@override String get lockScreen => '锁定屏幕';
 	@override String get screenLockButton => '屏幕锁定';
+	@override String get tapToUnlock => '点击解锁';
+	@override String get tapAgainToUnlock => '再次点击解锁';
 	@override String get timelineSlider => '视频时间轴';
 	@override String get volumeSlider => '音量滑块';
 	@override String endsAt({required Object time}) => '结束时间：${time}';
@@ -1126,7 +1131,8 @@ class Translations$messages$zh extends Translations$messages$en {
 	@override String failedPlayback({required Object action, required Object error}) => '无法执行“${action}”：${error}';
 	@override String get switchingToCompatiblePlayer => '正在切换到兼容的播放器…';
 	@override String get serverLimitTitle => '播放失败';
-	@override String get serverLimitBody => '服务器错误（HTTP 500）。此次会话可能因带宽或转码限制而被拒绝。请联系服务器所有者调整限制。';
+	@override String get serverLimitBody => '服务器错误（HTTP 500）。服务器拒绝了此次会话：常见原因是带宽或转码限制，也可能是它此刻读不到影片文件（文件源或网盘未就绪）。若持续出现，请检查服务器的转码限制与文件存储是否在线。';
+	@override String get serverLimitTranscode => '改用转码';
 	@override String get mediaUnreadableTitle => '文件不可用';
 	@override String get mediaUnreadableBody => '服务器找到了此项目，但无法读取其文件（HTTP 404）。文件可能已被移动、删除，或其存储已离线。请联系服务器管理员检查文件并重新扫描媒体库。';
 	@override String get serverBusyTitle => '视频流不可用';
@@ -1367,6 +1373,7 @@ class Translations$discover$zh extends Translations$discover$en {
 	@override String get continueWatching => '继续观看';
 	@override String continueWatchingIn({required Object library}) => '${library} 中继续观看';
 	@override String get watchHistory => '观看历史';
+	@override String get selectVersion => '选择版本';
 	@override String get nextUp => '接下来';
 	@override String nextUpIn({required Object library}) => '${library} 中接下来';
 	@override String get recentlyAdded => '最近添加';
@@ -1461,11 +1468,13 @@ class Translations$libraries$zh extends Translations$libraries$en {
 	@override String get showLibrary => '显示媒体库';
 	@override String get hideLibrary => '隐藏媒体库';
 	@override String get libraryOptions => '媒体库选项';
+	@override String get shuffleLibrary => '随机播放媒体库';
 	@override String get content => '媒体库内容';
 	@override String get selectLibrary => '选择媒体库';
 	@override String filtersWithCount({required Object count}) => '筛选器（${count}）';
 	@override String get noRecommendations => '暂无推荐';
 	@override String get noCollections => '此媒体库中没有合集';
+	@override String get noGenres => '此媒体库没有类型';
 	@override String get noFoldersFound => '未找到文件夹';
 	@override String get folders => '文件夹';
 	@override late final Translations$libraries$tabs$zh tabs = Translations$libraries$tabs$zh.internal(_root);
@@ -1664,6 +1673,7 @@ class Translations$liveTv$zh extends Translations$liveTv$en {
 	@override String channelNumber({required Object number}) => '频道 ${number}';
 	@override String get unknownChannel => '未知频道';
 	@override String get live => '直播';
+	@override String get premiereBadge => '新';
 	@override String get reloadGuide => '重新加载节目指南';
 	@override String get searchGuide => '搜索节目指南';
 	@override String get searchHint => '搜索频道和节目';
@@ -2188,6 +2198,7 @@ class Translations$performanceOverlay$zh extends Translations$performanceOverlay
 	@override String get cacheLimit => '缓存限制';
 	@override String get speed => '速度';
 	@override String get player => '播放器';
+	@override String get playMethod => '播放方式';
 	@override String get memory => '内存';
 	@override String get uiFps => 'UI FPS';
 	@override String get fps => 'FPS';
@@ -2536,6 +2547,32 @@ class Translations$addServer$zh extends Translations$addServer$en {
 	@override String redirectUnsupportedEnterFinal({required Object product}) => '服务器重定向到了不受支持的 URL。请直接输入最终的 ${product} URL。';
 }
 
+// Path: deepLinks
+class Translations$deepLinks$zh extends Translations$deepLinks$en {
+	Translations$deepLinks$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get invalid => '这不是有效的幕间链接。';
+	@override String profileNotFound({required Object profile}) => '没有匹配「${profile}」的资料。';
+	@override String get serverUnavailable => '无法通过此链接访问服务器。';
+	@override String get notFound => '在你的媒体库中找不到这部作品。';
+	@override String get unsupportedItem => '此链接的内容无法播放。';
+	@override String get noLiveTv => '此链接没有可用的电视直播服务器。';
+	@override String channelNotFound({required Object channel}) => '找不到频道「${channel}」。';
+	@override String get showLink => '显示链接';
+	@override String get showProfileLink => '显示资料链接';
+	@override String get dialogTitle => '链接';
+	@override String get showHint => '打开此链接会播放下一集。加上 &mode=shuffle 可随机播放整部剧。';
+	@override String get movieHint => '打开此链接会播放这部电影。';
+	@override String get episodeHint => '打开此链接会播放这一集。';
+	@override String get profileHint => '打开此链接会切换到该资料。';
+	@override String openAsProfile({required Object name}) => '以 ${name} 身份打开';
+	@override String get copy => '复制';
+	@override String get copied => '链接已复制';
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$zh extends Translations$appIcon$names$en {
 	Translations$appIcon$names$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2815,6 +2852,7 @@ class Translations$libraries$tabs$zh extends Translations$libraries$tabs$en {
 	@override String get recommended => '推荐';
 	@override String get browse => '浏览';
 	@override String get collections => '合集';
+	@override String get genres => '类型';
 	@override String get playlists => '播放列表';
 }
 
@@ -4237,6 +4275,7 @@ extension on TranslationsZh {
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => '你的服务器没有提供此项目的文件详情，因此 幕间 无法确认此操作会删除哪些文件。删除范围可能超出上面提到的项目。',
 			'mediaMenu.mediaDeletedSuccessfully' => '媒体项已成功删除',
 			'mediaMenu.mediaFailedToDelete' => '删除媒体项失败',
+			'mediaMenu.mediaDeletionDisabledOnServer' => '此服务器已关闭媒体删除。请在服务器的媒体库设置中打开「允许删除媒体」。',
 			'mediaMenu.rate' => '评分',
 			'mediaMenu.playFromBeginning' => '从头播放',
 			'mediaMenu.playVersion' => '播放版本…',
@@ -4245,6 +4284,7 @@ extension on TranslationsZh {
 			'rateSheet.favorite' => '收藏',
 			'rateSheet.favorited' => '已收藏',
 			'rateSheet.saved' => '已保存',
+			'rateSheet.favoriteFailed' => '无法更新收藏，请检查网络连接后重试。',
 			'rateSheet.notAvailable' => '未找到匹配项',
 			'rateSheet.noConnectedServices' => '在设置中连接服务，即可在此评分。',
 			'accessibility.mediaCardMovie' => ({required Object title}) => '${title}, 电影',
@@ -4332,6 +4372,8 @@ extension on TranslationsZh {
 			'videoControls.rotationLockButton' => '旋转锁定',
 			'videoControls.lockScreen' => '锁定屏幕',
 			'videoControls.screenLockButton' => '屏幕锁定',
+			'videoControls.tapToUnlock' => '点击解锁',
+			'videoControls.tapAgainToUnlock' => '再次点击解锁',
 			'videoControls.timelineSlider' => '视频时间轴',
 			'videoControls.volumeSlider' => '音量滑块',
 			'videoControls.endsAt' => ({required Object time}) => '结束时间：${time}',
@@ -4420,7 +4462,8 @@ extension on TranslationsZh {
 			'messages.failedPlayback' => ({required Object action, required Object error}) => '无法执行“${action}”：${error}',
 			'messages.switchingToCompatiblePlayer' => '正在切换到兼容的播放器…',
 			'messages.serverLimitTitle' => '播放失败',
-			'messages.serverLimitBody' => '服务器错误（HTTP 500）。此次会话可能因带宽或转码限制而被拒绝。请联系服务器所有者调整限制。',
+			'messages.serverLimitBody' => '服务器错误（HTTP 500）。服务器拒绝了此次会话：常见原因是带宽或转码限制，也可能是它此刻读不到影片文件（文件源或网盘未就绪）。若持续出现，请检查服务器的转码限制与文件存储是否在线。',
+			'messages.serverLimitTranscode' => '改用转码',
 			'messages.mediaUnreadableTitle' => '文件不可用',
 			'messages.mediaUnreadableBody' => '服务器找到了此项目，但无法读取其文件（HTTP 404）。文件可能已被移动、删除，或其存储已离线。请联系服务器管理员检查文件并重新扫描媒体库。',
 			'messages.serverBusyTitle' => '视频流不可用',
@@ -4494,13 +4537,13 @@ extension on TranslationsZh {
 			'profiles.signOutPlexMessage' => ({required Object displayName}) => '要移除 ${displayName} 和所有 Plex Home 用户吗？可随时重新登录。',
 			'profiles.signOutPlexDeleteDownloads' => '同时删除下载内容',
 			'profiles.signOutPlexDeleteDownloadsDescription' => '否则下载内容将保留在此设备上，并在你重新登录此账户时恢复。',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.signedOutPlex' => '已退出 Plex 登录。',
 			'profiles.signOutFailed' => '退出登录失败。',
 			'profiles.sectionTitle' => '用户资料',
 			'profiles.summarySingle' => '添加用户资料，以便同时使用受管理用户和本地用户身份',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} 个用户资料 · 当前：${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} 个用户资料',
 			'profiles.removeConnectionTitle' => '移除连接？',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '移除 ${displayName} 对 ${connectionLabel} 的访问权限。其他用户资料仍可使用此连接。',
@@ -4623,6 +4666,7 @@ extension on TranslationsZh {
 			'discover.continueWatching' => '继续观看',
 			'discover.continueWatchingIn' => ({required Object library}) => '${library} 中继续观看',
 			'discover.watchHistory' => '观看历史',
+			'discover.selectVersion' => '选择版本',
 			'discover.nextUp' => '接下来',
 			'discover.nextUpIn' => ({required Object library}) => '${library} 中接下来',
 			'discover.recentlyAdded' => '最近添加',
@@ -4701,16 +4745,19 @@ extension on TranslationsZh {
 			'libraries.showLibrary' => '显示媒体库',
 			'libraries.hideLibrary' => '隐藏媒体库',
 			'libraries.libraryOptions' => '媒体库选项',
+			'libraries.shuffleLibrary' => '随机播放媒体库',
 			'libraries.content' => '媒体库内容',
 			'libraries.selectLibrary' => '选择媒体库',
 			'libraries.filtersWithCount' => ({required Object count}) => '筛选器（${count}）',
 			'libraries.noRecommendations' => '暂无推荐',
 			'libraries.noCollections' => '此媒体库中没有合集',
+			'libraries.noGenres' => '此媒体库没有类型',
 			'libraries.noFoldersFound' => '未找到文件夹',
 			'libraries.folders' => '文件夹',
 			'libraries.tabs.recommended' => '推荐',
 			'libraries.tabs.browse' => '浏览',
 			'libraries.tabs.collections' => '合集',
+			'libraries.tabs.genres' => '类型',
 			'libraries.tabs.playlists' => '播放列表',
 			'libraries.groupings.title' => '分组',
 			'libraries.groupings.all' => '全部',
@@ -4995,6 +5042,7 @@ extension on TranslationsZh {
 			'liveTv.channelNumber' => ({required Object number}) => '频道 ${number}',
 			'liveTv.unknownChannel' => '未知频道',
 			'liveTv.live' => '直播',
+			'liveTv.premiereBadge' => '新',
 			'liveTv.reloadGuide' => '重新加载节目指南',
 			'liveTv.searchGuide' => '搜索节目指南',
 			'liveTv.searchHint' => '搜索频道和节目',
@@ -5003,6 +5051,8 @@ extension on TranslationsZh {
 			'liveTv.programsSection' => '节目',
 			'liveTv.now' => '现在',
 			'liveTv.today' => '今天',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.tomorrow' => '明天',
 			'liveTv.midnight' => '午夜',
 			'liveTv.overnight' => '凌晨',
@@ -5013,8 +5063,6 @@ extension on TranslationsZh {
 			'liveTv.whatsOn' => '正在播出',
 			'liveTv.watchChannel' => '观看频道',
 			'liveTv.favorites' => '收藏',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.reorderFavorites' => '重新排序收藏',
 			'liveTv.noFavoriteChannels' => '没有收藏的频道',
 			'liveTv.noFavoriteChannelsHint' => '显示所有频道，然后长按某个频道将其加入收藏。',
@@ -5517,6 +5565,8 @@ extension on TranslationsZh {
 			'videoSettings.hdrToneMapping' => 'HDR 色调映射',
 			'videoSettings.hdrToneMappingCompositor' => '合成器',
 			'videoSettings.hdrToneMappingCompositorDescription' => '直接传递源的 HDR 元数据，并由桌面合成器进行映射。',
+			_ => null,
+		} ?? switch (path) {
 			'videoSettings.hdrToneMappingPlayer' => '播放器',
 			'videoSettings.hdrToneMappingPlayerDescription' => '在播放器中映射到显示器的峰值亮度，然后将结果告知合成器。',
 			'videoSettings.hdrToneMappingFailed' => '无法更改 HDR 色调映射——仍在使用之前的模式。',
@@ -5527,8 +5577,6 @@ extension on TranslationsZh {
 			'videoSettings.audioOutputSurround' => '环绕声',
 			'videoSettings.audioOutputSpatial' => '空间音频',
 			'videoSettings.audioOutputStereo' => '立体声',
-			_ => null,
-		} ?? switch (path) {
 			'videoSettings.audioNormalization' => '响度标准化',
 			'videoSettings.audioNormalizationDisablesPassthrough' => '将音频解码为 PCM；开启时直通关闭',
 			'performanceOverlay.color' => '颜色',
@@ -5572,6 +5620,7 @@ extension on TranslationsZh {
 			'performanceOverlay.cacheLimit' => '缓存限制',
 			'performanceOverlay.speed' => '速度',
 			'performanceOverlay.player' => '播放器',
+			'performanceOverlay.playMethod' => '播放方式',
 			'performanceOverlay.memory' => '内存',
 			'performanceOverlay.uiFps' => 'UI FPS',
 			'performanceOverlay.fps' => 'FPS',
@@ -5861,6 +5910,23 @@ extension on TranslationsZh {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '服务器重定向到了其他主机。请直接输入最终的 ${product} URL。',
 			'addServer.redirectInsecure' => '服务器从 HTTPS 重定向到了不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '服务器重定向到了不受支持的 URL。请直接输入最终的 ${product} URL。',
+			'deepLinks.invalid' => '这不是有效的幕间链接。',
+			'deepLinks.profileNotFound' => ({required Object profile}) => '没有匹配「${profile}」的资料。',
+			'deepLinks.serverUnavailable' => '无法通过此链接访问服务器。',
+			'deepLinks.notFound' => '在你的媒体库中找不到这部作品。',
+			'deepLinks.unsupportedItem' => '此链接的内容无法播放。',
+			'deepLinks.noLiveTv' => '此链接没有可用的电视直播服务器。',
+			'deepLinks.channelNotFound' => ({required Object channel}) => '找不到频道「${channel}」。',
+			'deepLinks.showLink' => '显示链接',
+			'deepLinks.showProfileLink' => '显示资料链接',
+			'deepLinks.dialogTitle' => '链接',
+			'deepLinks.showHint' => '打开此链接会播放下一集。加上 &mode=shuffle 可随机播放整部剧。',
+			'deepLinks.movieHint' => '打开此链接会播放这部电影。',
+			'deepLinks.episodeHint' => '打开此链接会播放这一集。',
+			'deepLinks.profileHint' => '打开此链接会切换到该资料。',
+			'deepLinks.openAsProfile' => ({required Object name}) => '以 ${name} 身份打开',
+			'deepLinks.copy' => '复制',
+			'deepLinks.copied' => '链接已复制',
 			_ => null,
 		};
 	}
