@@ -56,7 +56,7 @@ def validate_windows_signing(block: str) -> None:
         "Windows signing must use the enforced root dependency lock",
     )
     require(
-        "dart run auto_updater:sign_update plezy-windows-installer.exe $keyPath"
+        "dart run auto_updater:sign_update mujian-windows-installer.exe $keyPath"
         in signing,
         "Windows signing must execute the locked auto_updater package",
     )
@@ -139,7 +139,6 @@ for expected in (
     "if: matrix.flutter_setup == 'git'",
     "uses: ./.github/actions/setup-flutter-git",
     "flutter pub get --enforce-lockfile --no-example",
-    "--dart-define=SENTRY_DIST=github-windows-${{ matrix.arch }}",
     "--split-debug-info=debug-info/windows-${{ matrix.arch }}",
     "name: windows-${{ matrix.arch }}-build",
     "path: build/windows/${{ matrix.arch }}/runner/Release/",
@@ -229,7 +228,6 @@ for expected in (
     "flutter-version: ${{ env.FLUTTER_VERSION }}",
     "flutter pub get --enforce-lockfile --no-example",
     "lib/${{ matrix.pkg_config_arch }}/pkgconfig",
-    "--dart-define=SENTRY_DIST=github-linux-${{ matrix.arch }}",
     "--split-debug-info=debug-info/linux-${{ matrix.arch }}",
     "BUILD_DIR=\"$BUNDLE_DIR\"",
     "ARCH_SUFFIX=${{ matrix.arch }}",
@@ -349,8 +347,8 @@ require(
 trusted_ref = job("validate-trusted-ref")
 require("permissions: {}" in trusted_ref, "trusted-ref validation must have no token permissions")
 require(
-    '"$GITHUB_REF" != "refs/heads/main"' in trusted_ref,
-    "trusted-ref validation must reject non-main refs",
+    '"$GITHUB_REF" != "refs/heads/mujian"' in trusted_ref,
+    "trusted-ref validation must reject refs other than the release branch",
 )
 for protected_job in (
     "build-android",

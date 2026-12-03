@@ -37,7 +37,7 @@ CMAKE = ROOT / "windows/CMakeLists.txt"
 PUBSPEC = ROOT / "pubspec.yaml"
 WORKFLOW = ROOT / ".github/workflows/build.yml"
 MSIX_STEP = "Build Store package (MSIX)"
-BUNDLE = "plezy-windows.msixbundle"
+BUNDLE = "mujian-windows.msixbundle"
 # Partner Center reserves these identity values and derives the package family name.
 IDENTITY_NAME = "edde746.Plezy"
 PUBLISHER = "CN=AA9C53CB-AD3C-48DA-B3E3-D1E8986D4E25"

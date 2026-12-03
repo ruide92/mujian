@@ -252,7 +252,7 @@ foreach ($Architecture in $BuildDirs.Keys) {
     )
 }
 
-$Bundle = Join-Path $ResolvedOutput "plezy-windows.msixbundle"
+$Bundle = Join-Path $ResolvedOutput "mujian-windows.msixbundle"
 Write-Host "`nBundling $($BuildDirs.Count) package(s)..." -ForegroundColor Cyan
 Invoke-SdkTool -Tool $MakeAppx -Arguments @(
     "bundle", "/d", $PackageDir, "/p", $Bundle, "/bv", $MsixVersion, "/o"
