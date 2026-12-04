@@ -122,6 +122,31 @@ void main() {
       expect(updated.baseUrls, ['https://jellyfin.lan:8096', 'https://jellyfin.example.com']);
     });
 
+    test('playbackBaseUrl prefers a public candidate for remote HTTP sources', () {
+      final privateActive = base.copyWith(
+        baseUrl: 'http://100.66.222.41:6908',
+        baseUrls: ['http://100.66.222.41:6908', 'https://emby.example.com'],
+      );
+
+      expect(privateActive.playbackBaseUrl(remoteHttpSource: false), 'http://100.66.222.41:6908');
+      expect(privateActive.playbackBaseUrl(remoteHttpSource: true), 'https://emby.example.com');
+    });
+
+    test('playbackBaseUrl keeps the active address when it is already public', () {
+      final publicActive = base.copyWith(
+        baseUrl: 'https://emby.example.com',
+        baseUrls: ['https://emby.example.com', 'http://100.66.222.41:6908'],
+      );
+
+      expect(publicActive.playbackBaseUrl(remoteHttpSource: true), 'https://emby.example.com');
+    });
+
+    test('playbackBaseUrl leaves a lone private address unchanged', () {
+      final privateOnly = base.copyWith(baseUrl: 'http://100.66.222.41:6908', baseUrls: ['http://100.66.222.41:6908']);
+
+      expect(privateOnly.playbackBaseUrl(remoteHttpSource: true), 'http://100.66.222.41:6908');
+    });
+
     test('copyWith preserves an existing primary image tag by default', () {
       final tagged = base.copyWith(primaryImageTag: 'old');
 

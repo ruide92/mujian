@@ -216,12 +216,14 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
   }
 
   @override
-  String _withApiKey(String urlOrPath) {
-    final uri = JellyfinImageAbsolutizer.joinUri(baseUrl: connection.baseUrl, urlOrPath: urlOrPath);
+  String _withApiKey(String urlOrPath) => _withApiKeyAt(connection.baseUrl, urlOrPath);
+
+  String _withApiKeyAt(String baseUrl, String urlOrPath) {
+    final uri = JellyfinImageAbsolutizer.joinUri(baseUrl: baseUrl, urlOrPath: urlOrPath);
     // A server-supplied absolute URL can point at another host (a remote
     // subtitle provider, a tuner); the token only ever goes to the server's
     // own origin.
-    final base = Uri.tryParse(connection.baseUrl);
+    final base = Uri.tryParse(baseUrl);
     if (base == null || uri.scheme != base.scheme || uri.host != base.host || uri.port != base.port) {
       return uri.toString();
     }
@@ -274,6 +276,14 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
       trickplay: bundle.trickplay,
       mediaIndex: bundle.selectedSourceIndex,
     );
+    final sourcePath = bundle.selectedSource['Path'];
+    final remoteHttpSource =
+        (sourcePath is String && (sourcePath.startsWith('http://') || sourcePath.startsWith('https://'))) ||
+        bundle.selectedSource['IsRemote'] == true;
+    final streamBaseUrl = connection.playbackBaseUrl(remoteHttpSource: remoteHttpSource);
+    if (streamBaseUrl != connection.baseUrl) {
+      appLogger.d('Remote media source; streaming through the public base URL');
+    }
     var effectiveSourceId = bundle.selectedSourceId;
     var effectiveContainer = bundle.container;
 
@@ -404,7 +414,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         playSessionId = urlSessionId != null && urlSessionId.isNotEmpty
             ? urlSessionId
             : (negotiatedSessionId is String ? negotiatedSessionId : null);
-        videoUrl = _withApiKey(transcodingUrl);
+        videoUrl = _withApiKeyAt(streamBaseUrl, transcodingUrl);
         playMethod = 'Transcode';
         isTranscoding = true;
       } else if (!wantsOriginal && chosenSource['SupportsDirectPlay'] != true) {
@@ -447,8 +457,25 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     // every official client does.
     final pinnedSourceId = _normalizedSourceId(effectiveSourceId);
     videoUrl ??= isTrack
-        ? buildAudioDirectStreamUrl(metadata.id, container: effectiveContainer, mediaSourceId: pinnedSourceId)
-        : buildDirectStreamUrl(metadata.id, container: effectiveContainer, mediaSourceId: pinnedSourceId);
+        ? buildJellyfinDirectStreamUrl(
+            baseUrl: streamBaseUrl,
+            accessToken: connection.accessToken,
+            tokenQueryParam: connection.dialect.tokenQueryParam,
+            deviceId: connection.deviceId,
+            itemId: metadata.id,
+            mediaSegment: 'Audio',
+            container: effectiveContainer,
+            mediaSourceId: pinnedSourceId,
+          )
+        : buildJellyfinDirectStreamUrl(
+            baseUrl: streamBaseUrl,
+            accessToken: connection.accessToken,
+            tokenQueryParam: connection.dialect.tokenQueryParam,
+            deviceId: connection.deviceId,
+            itemId: metadata.id,
+            container: effectiveContainer,
+            mediaSourceId: pinnedSourceId,
+          );
 
     return PlaybackInitializationResult(
       availableVersions: bundle.availableVersions,

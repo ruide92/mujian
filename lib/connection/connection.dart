@@ -3,6 +3,7 @@ import '../media/media_browser_dialect.dart';
 import '../models/plex/plex_home_user.dart';
 import '../services/plex_auth_service.dart';
 import '../utils/json_utils.dart';
+import '../utils/private_network.dart';
 import '../utils/url_utils.dart';
 
 /// A media server connection — a unit of authentication the user added.
@@ -260,6 +261,27 @@ class JellyfinConnection extends Connection {
       add(url);
     }
     return List.unmodifiable(result);
+  }
+
+  /// Base URL for fetching media bytes, which is not always [baseUrl].
+  ///
+  /// A server reached over LAN/Tailscale can answer metadata on its own port
+  /// while its STRM/remote sources are only served through the public reverse
+  /// proxy (for example emby2alist behind Nginx). When the selected source is
+  /// a remote HTTP file and this connection also lists a public candidate,
+  /// stream from that candidate instead of the private address.
+  String playbackBaseUrl({required bool remoteHttpSource}) {
+    if (!remoteHttpSource) return baseUrl;
+    final active = Uri.tryParse(baseUrl);
+    if (active == null || active.host.isEmpty || !isLocalOrPrivateHost(active.host)) {
+      return baseUrl;
+    }
+    for (final candidate in baseUrls) {
+      final uri = Uri.tryParse(candidate);
+      if (uri == null || uri.host.isEmpty) continue;
+      if (!isLocalOrPrivateHost(uri.host)) return candidate;
+    }
+    return baseUrl;
   }
 
   JellyfinConnection copyWith({
